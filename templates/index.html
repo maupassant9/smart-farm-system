@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESP32 传感器波形</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+<style>
+  body { font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+         margin: 0; background: #0f1419; color: #e6e6e6; }
+  header { padding: 16px 24px; display: flex; flex-wrap: wrap; gap: 12px;
+           align-items: center; justify-content: space-between; border-bottom: 1px solid #2a3038; }
+  h1 { font-size: 20px; margin: 0; }
+  .controls { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+  select, button { background: #1c232b; color: #e6e6e6; border: 1px solid #3a424c;
+                   border-radius: 6px; padding: 6px 10px; font-size: 14px; }
+  .status { font-size: 13px; color: #8b949e; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+         background: #3fb950; margin-right: 6px; }
+  .dot.off { background: #f85149; }
+  main { padding: 16px 24px; }
+  .cards { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+  .card { background: #161b22; border: 1px solid #2a3038; border-radius: 10px;
+          padding: 12px 16px; min-width: 140px; }
+  .card .name { font-size: 13px; color: #8b949e; }
+  .card .val { font-size: 26px; font-weight: 600; margin-top: 4px; }
+  .chart-box { background: #161b22; border: 1px solid #2a3038; border-radius: 10px;
+               padding: 12px; height: 60vh; }
+</style>
+</head>
+<body>
+<header>
+  <h1>ESP32 传感器实时波形</h1>
+  <div class="controls">
+    时间范围
+    <select id="range">
+      <option value="5">5 分钟</option>
+      <option value="10" selected>10 分钟</option>
+      <option value="60">1 小时</option>
+      <option value="360">6 小时</option>
+      <option value="1440">24 小时</option>
+    </select>
+    <button id="pause">暂停</button>
+  </div>
+  <div class="status"><span class="dot" id="dot"></span><span id="status">连接中…</span></div>
+</header>
+<main>
+  <div class="cards" id="cards"></div>
+  <div class="chart-box"><canvas id="chart"></canvas></div>
+</main>
+
+<script>
+const COLORS = ["#58a6ff", "#3fb950", "#f0883e", "#d2a8ff", "#ff7b72", "#e3b341"];
+const REFRESH_MS = 10000;   // 每 10 秒刷新一次，节省免费套餐的请求数
+let paused = false;
+
+const chart = new Chart(document.getElementById("chart"), {
+  type: "line",
+  data: { datasets: [] },
+  options: {
+    animation: false, responsive: true, maintainAspectRatio: false,
+    interaction: { mode: "nearest", axis: "x", intersect: false },
+    elements: { point: { radius: 0 }, line: { borderWidth: 2, tension: 0.25 } },
+    scales: {
+      x: { type: "time", ticks: { color: "#8b949e" }, grid: { color: "#21262d" } },
+      y: { ticks: { color: "#8b949e" }, grid: { color: "#21262d" } }
+    },
+    plugins: { legend: { labels: { color: "#e6e6e6" } } }
+  }
+});
+
+async function refresh() {
+  if (paused) return;
+  const minutes = document.getElementById("range").value;
+  try {
+    const res = await fetch(`/api/readings?minutes=${minutes}`);
+    const data = await res.json();
+    const names = Object.keys(data.sensors).sort();
+
+    chart.data.datasets = names.map((name, i) => ({
+      label: name,
+      data: data.sensors[name].map(([x, y]) => ({ x, y })),
+      borderColor: COLORS[i % COLORS.length],
+      backgroundColor: COLORS[i % COLORS.length]
+    }));
+    chart.update();
+
+    document.getElementById("cards").innerHTML = names.map((name, i) => {
+      const pts = data.sensors[name];
+      const last = pts.length ? pts[pts.length - 1][1].toFixed(2) : "--";
+      return `<div class="card"><div class="name">${name}</div>
+              <div class="val" style="color:${COLORS[i % COLORS.length]}">${last}</div></div>`;
+    }).join("");
+
+    const lastTs = Math.max(0, ...names.map(n => {
+      const p = data.sensors[n]; return p.length ? p[p.length - 1][0] : 0; }));
+    const ago = lastTs ? Math.round((data.server_time - lastTs) / 1000) : null;
+    const online = ago !== null && ago < 60;
+    document.getElementById("dot").className = "dot" + (online ? "" : " off");
+    document.getElementById("status").textContent =
+      ago === null ? "暂无数据" : `最后数据：${ago} 秒前` + (online ? "" : "（设备可能离线）");
+  } catch (e) {
+    document.getElementById("dot").className = "dot off";
+    document.getElementById("status").textContent = "无法连接服务器";
+  }
+}
+
+document.getElementById("range").onchange = refresh;
+document.getElementById("pause").onclick = (e) => {
+  paused = !paused;
+  e.target.textContent = paused ? "继续" : "暂停";
+  if (!paused) refresh();
+};
+refresh();
+setInterval(refresh, REFRESH_MS);
+</script>
+</body>
+</html>
