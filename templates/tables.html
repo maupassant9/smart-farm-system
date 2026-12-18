@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数据表浏览</title>
+<style>
+  body { font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+         margin: 0; background: #0f1419; color: #e6e6e6; }
+  header { padding: 16px 24px; display: flex; flex-wrap: wrap; gap: 16px;
+           align-items: center; justify-content: space-between; border-bottom: 1px solid #2a3038; }
+  h1 { font-size: 20px; margin: 0; }
+  a { color: #58a6ff; text-decoration: none; }
+  form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; }
+  select, button { background: #1c232b; color: #e6e6e6; border: 1px solid #3a424c;
+                   border-radius: 6px; padding: 6px 10px; font-size: 14px; }
+  main { padding: 16px 24px; }
+  .info { color: #8b949e; font-size: 14px; margin-bottom: 12px; }
+  .wrap { overflow-x: auto; border: 1px solid #2a3038; border-radius: 10px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { padding: 8px 12px; text-align: left; white-space: nowrap;
+           border-bottom: 1px solid #21262d; }
+  th { background: #161b22; position: sticky; top: 0; color: #8b949e; font-weight: 600; }
+  tr:hover td { background: #161b22; }
+  .pager { display: flex; gap: 8px; align-items: center; margin-top: 16px; font-size: 14px; }
+  .pager a, .pager span.btn { padding: 6px 12px; border: 1px solid #3a424c; border-radius: 6px; }
+  .pager span.btn { color: #484f58; }
+  .empty { padding: 40px; text-align: center; color: #8b949e; }
+</style>
+</head>
+<body>
+<header>
+  <h1>数据表浏览</h1>
+  <form method="get" action="/tables">
+    <label>表格
+      <select name="table" onchange="this.form.submit()">
+        {% for t in tables %}
+          <option value="{{ t }}" {% if t == table %}selected{% endif %}>{{ t }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>每页
+      <select name="per_page" onchange="this.form.submit()">
+        {% for n in [20, 50, 100, 200] %}
+          <option value="{{ n }}" {% if n == per_page %}selected{% endif %}>{{ n }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>排序
+      <select name="order" onchange="this.form.submit()">
+        <option value="desc" {% if order == 'desc' %}selected{% endif %}>最新在前</option>
+        <option value="asc"  {% if order == 'asc'  %}selected{% endif %}>最早在前</option>
+      </select>
+    </label>
+  </form>
+  <a href="/">← 返回波形页面</a>
+</header>
+<main>
+{% if not tables %}
+  <div class="empty">数据库里还没有任何表格。</div>
+{% else %}
+  <div class="info">表格 <b>{{ table }}</b>：共 {{ total }} 行，{{ columns|length }} 列，第 {{ page }} / {{ pages }} 页</div>
+  <div class="wrap">
+    <table>
+      <thead><tr>{% for c in columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>{% for v in row %}<td>{{ v|fmt(columns[loop.index0]) }}</td>{% endfor %}</tr>
+        {% else %}
+          <tr><td colspan="{{ columns|length or 1 }}" class="empty">这张表没有数据</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% set base = '/tables?table=' ~ (table|urlencode) ~ '&per_page=' ~ per_page ~ '&order=' ~ order %}
+  <div class="pager">
+    {% if page > 1 %}<a href="{{ base }}&page=1">首页</a><a href="{{ base }}&page={{ page - 1 }}">上一页</a>
+    {% else %}<span class="btn">首页</span><span class="btn">上一页</span>{% endif %}
+    <span>{{ page }} / {{ pages }}</span>
+    {% if page < pages %}<a href="{{ base }}&page={{ page + 1 }}">下一页</a><a href="{{ base }}&page={{ pages }}">末页</a>
+    {% else %}<span class="btn">下一页</span><span class="btn">末页</span>{% endif %}
+  </div>
+{% endif %}
+</main>
+</body>
+</html>
