@@ -100,6 +100,53 @@ def readings():
     return jsonify(sensors=result, server_time=time.time() * 1000)
 
 
+# ---------- 数据表浏览 ----------
+def list_tables(db):
+    rows = db.execute(
+        "SELECT name FROM sqlite_master WHERE type='table' "
+        "AND name NOT LIKE 'sqlite_%' ORDER BY name").fetchall()
+    return [r["name"] for r in rows]
+
+
+@app.get("/tables")
+def tables_page():
+    db = get_db()
+    tables = list_tables(db)
+    table = request.args.get("table") or (tables[0] if tables else None)
+    page = max(1, request.args.get("page", 1, type=int))
+    per_page = min(200, max(10, request.args.get("per_page", 50, type=int)))
+    order = request.args.get("order", "desc")
+
+    columns, rows, total, pages = [], [], 0, 1
+    if table is not None:
+        if table not in tables:                      # 表名只能从已有的表里选，防止 SQL 注入
+            return "表不存在", 404
+        q = '"' + table.replace('"', '""') + '"'     # 安全地引用表名
+        columns = [c["name"] for c in db.execute(f"PRAGMA table_info({q})")]
+        total = db.execute(f"SELECT COUNT(*) FROM {q}").fetchone()[0]
+        pages = max(1, (total + per_page - 1) // per_page)
+        page = min(page, pages)
+        direction = "ASC" if order == "asc" else "DESC"
+        rows = db.execute(
+            f"SELECT * FROM {q} ORDER BY rowid {direction} LIMIT ? OFFSET ?",
+            (per_page, (page - 1) * per_page)).fetchall()
+        rows = [list(r) for r in rows]
+
+    return render_template("tables.html", tables=tables, table=table,
+                           columns=columns, rows=rows, total=total, page=page,
+                           pages=pages, per_page=per_page, order=order)
+
+
+@app.template_filter("fmt")
+def fmt(value, column):
+    # ts 列是 Unix 时间戳，转成可读时间
+    if column == "ts" and isinstance(value, (int, float)):
+        return time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(value))
+    if isinstance(value, float):
+        return f"{value:.4g}"
+    return "NULL" if value is None else value
+
+
 @app.get("/health")
 def health():
     return jsonify(status="ok")
