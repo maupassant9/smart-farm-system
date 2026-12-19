@@ -25,6 +25,10 @@
   .pager { display: flex; gap: 8px; align-items: center; margin-top: 16px; font-size: 14px; }
   .pager a, .pager span.btn { padding: 6px 12px; border: 1px solid #3a424c; border-radius: 6px; }
   .pager span.btn { color: #484f58; }
+  .header-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .logout-form { margin: 0; }
+  .logout-button { cursor: pointer; border-color: #a34545; color: #ffb4b4; }
+  .logout-button:hover { background: #3a2228; }
   .empty { padding: 40px; text-align: center; color: #8b949e; }
 </style>
 </head>
@@ -53,7 +57,13 @@
       </select>
     </label>
   </form>
-  <a href="/">← 返回波形页面</a>
+  <div class="header-actions">
+    <a href="/">← 返回波形页面</a>
+    <form class="logout-form" method="post" action="{{ url_for('logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ logout_csrf_token }}">
+      <button class="logout-button" type="submit">退出登录</button>
+    </form>
+  </div>
 </header>
 <main>
 {% if not tables %}

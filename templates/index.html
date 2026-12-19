@@ -15,6 +15,9 @@
   .controls { display: flex; gap: 8px; align-items: center; font-size: 14px; }
   select, button { background: #1c232b; color: #e6e6e6; border: 1px solid #3a424c;
                    border-radius: 6px; padding: 6px 10px; font-size: 14px; }
+  .logout-form { margin: 0 0 0 8px; }
+  .logout-button { cursor: pointer; border-color: #a34545; color: #ffb4b4; }
+  .logout-button:hover { background: #3a2228; }
   .status { font-size: 13px; color: #8b949e; }
   .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%;
          background: #3fb950; margin-right: 6px; }
@@ -43,6 +46,10 @@
     </select>
     <button id="pause">暂停</button>
     <a href="/tables" style="color:#58a6ff;text-decoration:none;margin-left:8px">数据表 →</a>
+    <form class="logout-form" action="{{ url_for('logout') }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ logout_csrf_token }}">
+      <button class="logout-button" type="submit">退出登录</button>
+    </form>
   </div>
   <div class="status"><span class="dot" id="dot"></span><span id="status">连接中…</span></div>
 </header>
