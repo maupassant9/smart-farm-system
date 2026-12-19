@@ -35,33 +35,13 @@
 <header>
   <h1>数据表浏览</h1>
   <form method="get" action="/tables">
-    <label>表格
-      <select name="table" onchange="this.form.submit()">
-        {% for t in tables %}
-          <option value="{{ t }}" {% if t == table %}selected{% endif %}>{{ t }}</option>
-        {% endfor %}
-      </select>
-    </label>
-    <label>起始时间
-      <input type="datetime-local" name="start_time" value="{{ start_time }}" step="1">
-    </label>
-    <label>截止时间
-      <input type="datetime-local" name="end_time" value="{{ end_time }}" step="1">
-    </label>
+    <label>设备 <select name="device"><option value="">全部设备</option>{% for d in devices %}<option value="{{ d }}" {% if d == device %}selected{% endif %}>{{ d }}</option>{% endfor %}</select></label>
+    <label>传感器 <select name="sensor"><option value="">全部传感器</option>{% for x in sensors %}<option value="{{ x }}" {% if x == sensor %}selected{% endif %}>{{ x }}</option>{% endfor %}</select></label>
+    <label>起始时间 <input type="datetime-local" name="start_time" value="{{ start_time }}" step="1"></label>
+    <label>截止时间 <input type="datetime-local" name="end_time" value="{{ end_time }}" step="1"></label>
+    <label>每页 <select name="per_page">{% for n in [20,50,100,200] %}<option value="{{ n }}" {% if n == per_page %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></label>
+    <label>排序 <select name="order"><option value="desc" {% if order == 'desc' %}selected{% endif %}>最新在前</option><option value="asc" {% if order == 'asc' %}selected{% endif %}>最早在前</option></select></label>
     <button type="submit">筛选数据</button>
-    <label>每页
-      <select name="per_page" onchange="this.form.submit()">
-        {% for n in [20, 50, 100, 200] %}
-          <option value="{{ n }}" {% if n == per_page %}selected{% endif %}>{{ n }}</option>
-        {% endfor %}
-      </select>
-    </label>
-    <label>排序
-      <select name="order" onchange="this.form.submit()">
-        <option value="desc" {% if order == 'desc' %}selected{% endif %}>最新在前</option>
-        <option value="asc"  {% if order == 'asc'  %}selected{% endif %}>最早在前</option>
-      </select>
-    </label>
   </form>
   <a href="/">← 返回波形页面</a>
   {% if logout_csrf_token is defined %}
@@ -76,7 +56,7 @@
 {% if not tables %}
   <div class="empty">数据库里还没有任何表格。</div>
 {% else %}
-  <div class="info">表格 <b>{{ table }}</b>（所选时间范围）：共 {{ total }} 行，{{ columns|length }} 列，第 {{ page }} / {{ pages }} 页</div>
+  <div class="info">表格 <b>{{ table }}</b>（筛选结果）：共 {{ total }} 行，{{ columns|length }} 列，第 {{ page }} / {{ pages }} 页</div>
   <div class="wrap">
     <table>
       <thead><tr>{% for c in columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
@@ -89,7 +69,7 @@
       </tbody>
     </table>
   </div>
-  {% set base = '/tables?table=' ~ (table|urlencode) ~ '&per_page=' ~ per_page ~ '&order=' ~ order ~ '&start_time=' ~ (start_time|urlencode) ~ '&end_time=' ~ (end_time|urlencode) %}
+  {% set base = '/tables?table=readings&per_page=' ~ per_page ~ '&order=' ~ order ~ '&device=' ~ (device|urlencode) ~ '&sensor=' ~ (sensor|urlencode) ~ '&start_time=' ~ (start_time|urlencode) ~ '&end_time=' ~ (end_time|urlencode) %}
   <div class="pager">
     {% if page > 1 %}<a href="{{ base }}&page=1">首页</a><a href="{{ base }}&page={{ page - 1 }}">上一页</a>
     {% else %}<span class="btn">首页</span><span class="btn">上一页</span>{% endif %}

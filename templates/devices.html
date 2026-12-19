@@ -17,7 +17,7 @@
 </div>
 <section class="panel danger" style="margin-top:16px">
 <h2>危险操作：删除设备或传感器</h2>
-<p class="danger-note">删除会永久移除对应 SQLite 数据表及全部历史测量记录，无法通过页面恢复。请先备份 sensor.db。</p>
+<p class="danger-note">删除会永久移除 readings 表中对应设备或传感器的全部历史测量记录，并取消注册，无法通过页面恢复。请先备份 sensor.db。</p>
 <div class="grid">
 <form method="post" class="delete-form" data-kind="device">
 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
@@ -40,7 +40,7 @@
 <button type="submit">永久删除传感器及其数据</button>
 </form>
 </div></section>
-<section class="panel" style="margin-top:16px"><h2>已注册设备与传感器</h2><div class="table-wrap"><table><thead><tr><th>设备</th><th>传感器</th><th>SQLite 数据表</th></tr></thead><tbody>{% for item in registry %}<tr><td>{{ item.device }}</td><td>{{ item.sensor }}</td><td><code>{{ item.table_name }}</code></td></tr>{% else %}<tr><td colspan="3">暂无已注册的传感器</td></tr>{% endfor %}</tbody></table></div><p>已注册设备：{% if devices %}{{ devices|join('、') }}{% else %}暂无{% endif %}</p></section>
+<section class="panel" style="margin-top:16px"><h2>已注册设备与传感器</h2><div class="table-wrap"><table><thead><tr><th>设备</th><th>传感器</th></tr></thead><tbody>{% for item in registry %}<tr><td>{{ item.device }}</td><td>{{ item.sensor }}</td></tr>{% else %}<tr><td colspan="2">暂无已注册的传感器</td></tr>{% endfor %}</tbody></table></div><p>已注册设备：{% if devices %}{{ devices|join('、') }}{% else %}暂无{% endif %}</p></section>
 </main>
 <script>
 (() => {
@@ -78,7 +78,7 @@
       if (form.elements.namedItem('confirmation').value !== expected) {
         event.preventDefault(); alert('确认名称不匹配，未删除任何数据。'); return;
       }
-      if (!confirm('此操作将永久删除 ' + expected + ' 及对应的测量数据表，确定继续吗？')) {
+      if (!confirm('此操作将永久删除 ' + expected + ' 对应的全部测量记录，确定继续吗？')) {
         event.preventDefault();
       }
     });
