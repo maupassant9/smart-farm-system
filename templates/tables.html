@@ -25,10 +25,9 @@
   .pager { display: flex; gap: 8px; align-items: center; margin-top: 16px; font-size: 14px; }
   .pager a, .pager span.btn { padding: 6px 12px; border: 1px solid #3a424c; border-radius: 6px; }
   .pager span.btn { color: #484f58; }
-  .header-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
-  .logout-form { margin: 0; }
-  .logout-button { cursor: pointer; border-color: #a34545; color: #ffb4b4; }
-  .logout-button:hover { background: #3a2228; }
+  input[type="datetime-local"] { background:#1c232b;color:#e6e6e6;border:1px solid #3a424c;border-radius:6px;padding:6px;max-width:100%;color-scheme:dark; }
+  .logout-button {cursor:pointer;border-color:#a34545;color:#ffb4b4;}
+  .filter-error {color:#ff7b72;margin-bottom:12px;}
   .empty { padding: 40px; text-align: center; color: #8b949e; }
 </style>
 </head>
@@ -43,6 +42,13 @@
         {% endfor %}
       </select>
     </label>
+    <label>起始时间
+      <input type="datetime-local" name="start_time" value="{{ start_time }}" step="1">
+    </label>
+    <label>截止时间
+      <input type="datetime-local" name="end_time" value="{{ end_time }}" step="1">
+    </label>
+    <button type="submit">筛选数据</button>
     <label>每页
       <select name="per_page" onchange="this.form.submit()">
         {% for n in [20, 50, 100, 200] %}
@@ -57,19 +63,20 @@
       </select>
     </label>
   </form>
-  <div class="header-actions">
-    <a href="/">← 返回波形页面</a>
-    <form class="logout-form" method="post" action="{{ url_for('logout') }}">
-      <input type="hidden" name="csrf_token" value="{{ logout_csrf_token }}">
-      <button class="logout-button" type="submit">退出登录</button>
-    </form>
-  </div>
+  <a href="/">← 返回波形页面</a>
+  {% if logout_csrf_token is defined %}
+  <form action="{{ url_for('logout') }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ logout_csrf_token }}">
+    <button class="logout-button" type="submit">退出登录</button>
+  </form>
+  {% endif %}
 </header>
 <main>
+{% if error %}<div class="filter-error" role="alert">{{ error }}</div>{% endif %}
 {% if not tables %}
   <div class="empty">数据库里还没有任何表格。</div>
 {% else %}
-  <div class="info">表格 <b>{{ table }}</b>：共 {{ total }} 行，{{ columns|length }} 列，第 {{ page }} / {{ pages }} 页</div>
+  <div class="info">表格 <b>{{ table }}</b>（所选时间范围）：共 {{ total }} 行，{{ columns|length }} 列，第 {{ page }} / {{ pages }} 页</div>
   <div class="wrap">
     <table>
       <thead><tr>{% for c in columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
@@ -82,7 +89,7 @@
       </tbody>
     </table>
   </div>
-  {% set base = '/tables?table=' ~ (table|urlencode) ~ '&per_page=' ~ per_page ~ '&order=' ~ order %}
+  {% set base = '/tables?table=' ~ (table|urlencode) ~ '&per_page=' ~ per_page ~ '&order=' ~ order ~ '&start_time=' ~ (start_time|urlencode) ~ '&end_time=' ~ (end_time|urlencode) %}
   <div class="pager">
     {% if page > 1 %}<a href="{{ base }}&page=1">首页</a><a href="{{ base }}&page={{ page - 1 }}">上一页</a>
     {% else %}<span class="btn">首页</span><span class="btn">上一页</span>{% endif %}

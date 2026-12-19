@@ -1,0 +1,4 @@
+部署完成。访问 http://服务器IP:8000/
+ESP32 API_KEY: 55491bfb00e1c23b4ec396e25d5238440446a43ef82f41bcf494315458090e17
+配置文件: /etc/smart-farm.env
+警告：当前是 HTTP 模式，公网部署请配置 HTTPS 反向代理并将 COOKIE_SECURE 改为 1。
