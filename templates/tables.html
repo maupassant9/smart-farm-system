@@ -30,8 +30,12 @@
   .filter-error {color:#ff7b72;margin-bottom:12px;}
   .empty { padding: 40px; text-align: center; color: #8b949e; }
 </style>
+
+<style id="farm-nav-css">.farm-main-nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 20px}.farm-main-nav a{display:inline-block;padding:8px 13px;border:1px solid #4f91bb;border-radius:8px;color:#a7e2ff;text-decoration:none;font-weight:600;background:transparent}.farm-main-nav a:hover,.farm-main-nav a:focus-visible{background:#25445b;outline:2px solid #75caff;outline-offset:2px}</style>
 </head>
 <body>
+<nav class="farm-main-nav" aria-label="网站导航"><a href="/switches">开关控制</a><a href="/tables">数据表</a><a href="/devices">设备管理</a></nav>
+
 <header>
   <h1>数据表浏览</h1>
   <form method="get" action="/tables">

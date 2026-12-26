@@ -33,8 +33,12 @@
   .chart-box { background: #161b22; border: 1px solid #2a3038; border-radius: 10px;
                padding: 12px; height: 60vh; }
 </style>
+
+<style id="farm-nav-css">.farm-main-nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 20px}.farm-main-nav a{display:inline-block;padding:8px 13px;border:1px solid #4f91bb;border-radius:8px;color:#a7e2ff;text-decoration:none;font-weight:600;background:transparent}.farm-main-nav a:hover,.farm-main-nav a:focus-visible{background:#25445b;outline:2px solid #75caff;outline-offset:2px}</style>
 </head>
 <body>
+<nav class="farm-main-nav" aria-label="网站导航"><a href="/switches">开关控制</a><a href="/tables">数据表</a><a href="/devices">设备管理</a></nav>
+
 <header>
   <h1>ESP32 传感器实时波形</h1>
   <div class="controls">
@@ -48,8 +52,8 @@
       <option value="1440">24 小时</option>
     </select>
     <button id="pause">暂停</button>
-    <a href="/tables" style="color:#58a6ff;text-decoration:none;margin-left:8px">数据表 →</a>
-    <a href="/devices" style="color:#58a6ff;text-decoration:none;margin-left:8px">设备管理 →</a>
+    
+    
     {% if logout_csrf_token is defined %}
     <form method="post" action="{{ url_for('logout') }}" style="margin:0">
       <input type="hidden" name="csrf_token" value="{{ logout_csrf_token }}">

@@ -3,8 +3,12 @@
 <title>设备与传感器注册管理</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0f1419;color:#e6edf3;font-family:system-ui,"Microsoft YaHei",sans-serif}header{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid #30363d}h1{font-size:22px;margin:0}h2{font-size:17px;margin:0 0 14px}a{color:#58a6ff;text-decoration:none}main{max-width:1050px;margin:0 auto;padding:20px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.panel{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:20px}.panel p{color:#a8b2bf;font-size:14px;line-height:1.6}label{display:block;font-size:13px;color:#c4ccd6;margin:12px 0 5px}input,select,button{width:100%;padding:10px;border:1px solid #46515f;border-radius:7px;background:#0d1117;color:#e6edf3;font:inherit}button{margin-top:16px;background:#238636;border-color:#2ea043;cursor:pointer;font-weight:600}button:hover{background:#2ea043}.danger button{background:#922b35;border-color:#b44751}.danger button:hover{background:#b44751}.danger-note{color:#ffb4b4!important}.notice{padding:12px;border-radius:8px;background:#173822;color:#85e0a3;margin-bottom:15px}.error{padding:12px;border-radius:8px;background:#40252a;color:#ffb0b0;margin-bottom:15px}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #30363d;text-align:left;padding:10px;font-size:14px}th{color:#9ba8b6}code{color:#c4b5fd}nav{display:flex;gap:16px}@media(max-width:720px){.grid{grid-template-columns:1fr}main{padding:12px}}
-</style></head><body>
-<header><h1>设备与传感器注册管理</h1><nav><a href="/">返回波形页面</a><a href="/tables">数据表</a></nav></header>
+</style>
+<style id="farm-nav-css">.farm-main-nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 20px}.farm-main-nav a{display:inline-block;padding:8px 13px;border:1px solid #4f91bb;border-radius:8px;color:#a7e2ff;text-decoration:none;font-weight:600;background:transparent}.farm-main-nav a:hover,.farm-main-nav a:focus-visible{background:#25445b;outline:2px solid #75caff;outline-offset:2px}</style>
+</head><body>
+<nav class="farm-main-nav" aria-label="网站导航"><a href="/switches">开关控制</a><a href="/tables">数据表</a><a href="/devices">设备管理</a></nav>
+
+<header><h1>设备与传感器注册管理</h1><nav><a href="/">返回波形页面</a></nav></header>
 <main>
 <p>仅接收已注册的设备与传感器组合。修改名称会同步重命名对应的 SQLite 数据表，并保留历史测量数据。修改后请同步更新 ESP32 发送的名称。</p>
 {% if message %}<div class="notice" role="status">{{ message }}</div>{% endif %}

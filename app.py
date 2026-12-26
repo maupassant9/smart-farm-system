@@ -17,6 +17,7 @@ from werkzeug.security import check_password_hash
 from flask import session, redirect, url_for, render_template_string, abort
 from flask import Flask, g, jsonify, render_template, request, session, redirect, url_for, abort
 import secrets
+from switch_extension import install_switches
 
 DATA_DIR = os.environ.get("DATA_DIR", "./data")
 DB_PATH = os.path.join(DATA_DIR, "sensor.db")
@@ -29,6 +30,7 @@ MAX_POINTS = 2000                                         # 每次返回给网�
 
 os.makedirs(DATA_DIR, exist_ok=True)
 app = Flask(__name__)
+install_switches(app, DB_PATH)
 
 # 在部署环境中配置 SECRET_KEY、ADMIN_USERNAME、ADMIN_PASSWORD_HASH。
 SECRET_KEY = os.environ.get("SECRET_KEY")
@@ -96,7 +98,7 @@ def safe_next(target):
 
 @app.before_request
 def require_login():
-    if request.endpoint in {"login", "upload", "health", "static"}:
+    if request.endpoint in {"login", "upload", "health", "static", "device_switch_commands", "device_switch_ack"}:
         return None
     if not session.get("logged_in"):
         if request.path.startswith("/api/"):
