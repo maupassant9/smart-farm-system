@@ -10,6 +10,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 
 DEFAULT_URL = 'https://smart-farm-system-pgxrd0zl-maupassant9.cloady.io'
+DEFAULT_KEY = 'sf_ptrrlH2ygBAecITkeZlai3Fnd2o65Lxb'
 
 class App:
     def __init__(self, root):
@@ -20,7 +21,7 @@ class App:
         self.commands = []
         self.url = tk.StringVar(value=DEFAULT_URL)
         self.device = tk.StringVar(value='ESP32-01')
-        self.key = tk.StringVar()
+        self.key = tk.StringVar(value=DEFAULT_KEY)
         self.selected = tk.StringVar()
         self.state = tk.BooleanVar(value=False)
         self.version = tk.StringVar(value='')

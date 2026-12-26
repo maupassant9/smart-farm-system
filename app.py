@@ -18,6 +18,8 @@ from flask import session, redirect, url_for, render_template_string, abort
 from flask import Flask, g, jsonify, render_template, request, session, redirect, url_for, abort
 import secrets
 from switch_extension import install_switches
+from farm_map_extension import install_farm_map
+
 
 DATA_DIR = os.environ.get("DATA_DIR", "./data")
 DB_PATH = os.path.join(DATA_DIR, "sensor.db")
@@ -31,6 +33,7 @@ MAX_POINTS = 2000                                         # 每次返回给网�
 os.makedirs(DATA_DIR, exist_ok=True)
 app = Flask(__name__)
 install_switches(app, DB_PATH)
+install_farm_map(app, DB_PATH)
 
 # 在部署环境中配置 SECRET_KEY、ADMIN_USERNAME、ADMIN_PASSWORD_HASH。
 SECRET_KEY = os.environ.get("SECRET_KEY")

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数据表浏览</title>
+<style>
+  body { font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+         margin: 0; background: #0f1419; color: #e6e6e6; }
+  header { padding: 16px 24px; display: flex; flex-wrap: wrap; gap: 16px;
+           align-items: center; justify-content: space-between; border-bottom: 1px solid #2a3038; }
+  h1 { font-size: 20px; margin: 0; }
+  a { color: #58a6ff; text-decoration: none; }
+  form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; }
+  select, button { background: #1c232b; color: #e6e6e6; border: 1px solid #3a424c;
+                   border-radius: 6px; padding: 6px 10px; font-size: 14px; }
+  main { padding: 16px 24px; }
+  .info { color: #8b949e; font-size: 14px; margin-bottom: 12px; }
+  .wrap { overflow-x: auto; border: 1px solid #2a3038; border-radius: 10px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { padding: 8px 12px; text-align: left; white-space: nowrap;
+           border-bottom: 1px solid #21262d; }
+  th { background: #161b22; position: sticky; top: 0; color: #8b949e; font-weight: 600; }
+  tr:hover td { background: #161b22; }
+  .pager { display: flex; gap: 8px; align-items: center; margin-top: 16px; font-size: 14px; }
+  .pager a, .pager span.btn { padding: 6px 12px; border: 1px solid #3a424c; border-radius: 6px; }
+  .pager span.btn { color: #484f58; }
+  input[type="datetime-local"] { background:#1c232b;color:#e6e6e6;border:1px solid #3a424c;border-radius:6px;padding:6px;max-width:100%;color-scheme:dark; }
+  .logout-button {cursor:pointer;border-color:#a34545;color:#ffb4b4;}
+  .filter-error {color:#ff7b72;margin-bottom:12px;}
+  .empty { padding: 40px; text-align: center; color: #8b949e; }
+</style>
+
+<style id="farm-nav-css">.farm-main-nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 20px}.farm-main-nav a{display:inline-block;padding:8px 13px;border:1px solid #4f91bb;border-radius:8px;color:#a7e2ff;text-decoration:none;font-weight:600;background:transparent}.farm-main-nav a:hover,.farm-main-nav a:focus-visible{background:#25445b;outline:2px solid #75caff;outline-offset:2px}</style>
+<link rel="stylesheet" href="{{ url_for('static', filename='smart_farm_green.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='smart_farm_green_mobile.css') }}">
+</head>
+<body>
+<nav class="farm-main-nav" aria-label="网站导航"><a href="/switches">开关控制</a><a href="/tables">数据表</a><a href="/devices">设备管理</a></nav>
+
+<header>
+  <h1>数据表浏览</h1>
+  <form method="get" action="/tables">
+    <label>设备 <select name="device"><option value="">全部设备</option>{% for d in devices %}<option value="{{ d }}" {% if d == device %}selected{% endif %}>{{ d }}</option>{% endfor %}</select></label>
+    <label>传感器 <select name="sensor"><option value="">全部传感器</option>{% for x in sensors %}<option value="{{ x }}" {% if x == sensor %}selected{% endif %}>{{ x }}</option>{% endfor %}</select></label>
+    <label>起始时间 <input type="datetime-local" name="start_time" value="{{ start_time }}" step="1"></label>
+    <label>截止时间 <input type="datetime-local" name="end_time" value="{{ end_time }}" step="1"></label>
+    <label>每页 <select name="per_page">{% for n in [20,50,100,200] %}<option value="{{ n }}" {% if n == per_page %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></label>
+    <label>排序 <select name="order"><option value="desc" {% if order == 'desc' %}selected{% endif %}>最新在前</option><option value="asc" {% if order == 'asc' %}selected{% endif %}>最早在前</option></select></label>
+    <button type="submit">筛选数据</button>
+  </form>
+  <a href="/">← 返回波形页面</a>
+  {% if logout_csrf_token is defined %}
+  <form action="{{ url_for('logout') }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ logout_csrf_token }}">
+    <button class="logout-button" type="submit">退出登录</button>
+  </form>
+  {% endif %}
+</header>
+<main>
+{% if error %}<div class="filter-error" role="alert">{{ error }}</div>{% endif %}
+{% if not tables %}
+  <div class="empty">数据库里还没有任何表格。</div>
+{% else %}
+  <div class="info">表格 <b>{{ table }}</b>（筛选结果）：共 {{ total }} 行，{{ columns|length }} 列，第 {{ page }} / {{ pages }} 页</div>
+  <div class="wrap">
+    <table>
+      <thead><tr>{% for c in columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>{% for v in row %}<td>{{ v|fmt(columns[loop.index0]) }}</td>{% endfor %}</tr>
+        {% else %}
+          <tr><td colspan="{{ columns|length or 1 }}" class="empty">这张表没有数据</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% set base = '/tables?table=readings&per_page=' ~ per_page ~ '&order=' ~ order ~ '&device=' ~ (device|urlencode) ~ '&sensor=' ~ (sensor|urlencode) ~ '&start_time=' ~ (start_time|urlencode) ~ '&end_time=' ~ (end_time|urlencode) %}
+  <div class="pager">
+    {% if page > 1 %}<a href="{{ base }}&page=1">首页</a><a href="{{ base }}&page={{ page - 1 }}">上一页</a>
+    {% else %}<span class="btn">首页</span><span class="btn">上一页</span>{% endif %}
+    <span>{{ page }} / {{ pages }}</span>
+    {% if page < pages %}<a href="{{ base }}&page={{ page + 1 }}">下一页</a><a href="{{ base }}&page={{ pages }}">末页</a>
+    {% else %}<span class="btn">下一页</span><span class="btn">末页</span>{% endif %}
+  </div>
+{% endif %}
+</main>
+</body>
+</html>

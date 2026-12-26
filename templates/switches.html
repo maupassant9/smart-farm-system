@@ -1,5 +1,8 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>开关控制</title>
-<style>body{font:16px system-ui;background:#101827;color:#edf3ff;margin:30px auto;max-width:900px;padding:0 16px}a{color:#8dd9ff}.box{background:#1c2a40;border-radius:12px;padding:20px;margin:16px 0}input,button{padding:9px;border-radius:6px;margin:4px}button{cursor:pointer}button.on{background:#1f9d69;color:white}button.off{background:#c35353;color:white}.muted{color:#b9c8da}</style></head><body>
+<style>body{font:16px system-ui;background:#101827;color:#edf3ff;margin:30px auto;max-width:900px;padding:0 16px}a{color:#8dd9ff}.box{background:#1c2a40;border-radius:12px;padding:20px;margin:16px 0}input,button{padding:9px;border-radius:6px;margin:4px}button{cursor:pointer}button.on{background:#1f9d69;color:white}button.off{background:#c35353;color:white}.muted{color:#b9c8da}</style>
+<link rel="stylesheet" href="{{ url_for('static', filename='smart_farm_white.css') }}">
+</head><body>
+<nav class="farm-main-nav" aria-label="网站导航"><a href="/farm-map">农场地图</a></nav>
 <h1>开关设备控制</h1><p><a href="/">返回监控</a> · <a href="/devices">设备管理</a></p>
 <section class="box"><h2>添加开关</h2><form method="post" action="/switches/manage"><input type="hidden" name="csrf_token" value="{{ session.get('csrf_token','') }}"><input type="hidden" name="action" value="add"><input name="device" placeholder="设备名称" required maxlength="64"><input name="name" placeholder="开关名称" required maxlength="64"><button>注册开关</button></form></section>
 {% for s in switches %}<section class="box"><h3>{{ s.device }} / {{ s.name }}</h3><p class="muted">目标：{{ '开' if s.desired else '关' }} | 实际：{{ '未报告' if s.reported is none else ('开' if s.reported else '关') }} | {{ '待确认' if s.version > s.acknowledged_version else '已确认' }}</p>

@@ -1,0 +1,17 @@
+/* Smart Farm modern green theme: non-destructive visual override */
+:root{color-scheme:light;--sf-bg:#f2f8f3;--sf-card:#fff;--sf-ink:#18372b;--sf-muted:#5b7568;--sf-green:#178353;--sf-deep:#105c3e;--sf-border:#d7e8db;--sf-shadow:0 12px 35px rgba(21,78,47,.09)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{background:linear-gradient(145deg,#edf9ef 0%,#f6faf7 55%,#e7f3ea 100%)!important;color:var(--sf-ink)!important;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif!important;line-height:1.55;min-height:100vh}
+h1,h2,h3{color:var(--sf-ink)!important;letter-spacing:-.025em}h1{font-weight:800}p,small,label{line-height:1.6}a{color:var(--sf-deep)}a:hover{color:#0c6b42}
+nav.farm-main-nav,nav[aria-label="网站导航"]{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:rgba(255,255,255,.9);padding:14px 18px;border:1px solid var(--sf-border);border-radius:18px;box-shadow:var(--sf-shadow);margin:12px 0 22px}
+nav.farm-main-nav a,nav[aria-label="网站导航"] a{padding:10px 16px;border:1px solid #b7dcc3;border-radius:11px;background:#eaf7ee;color:var(--sf-deep);font-weight:700;text-decoration:none;transition:background .2s,transform .2s}
+nav.farm-main-nav a:hover,nav[aria-label="网站导航"] a:hover{background:#c9eed6;transform:translateY(-1px)}
+.card,.panel,.box,.chart-container,.chart-card,.controls,.table-wrap,section.card,section.box{background:var(--sf-card)!important;color:var(--sf-ink)!important;border:1px solid var(--sf-border)!important;border-radius:18px!important;box-shadow:var(--sf-shadow)!important;padding:clamp(14px,2vw,24px)}
+button,.btn,input[type="submit"],input[type="button"]{border-radius:11px!important;padding:10px 16px;border:1px solid #a9d4b8;background:#e7f6ec;color:var(--sf-deep);font-weight:650;cursor:pointer;transition:filter .2s,transform .2s}
+button:hover,.btn:hover,input[type="submit"]:hover{filter:brightness(.95);transform:translateY(-1px)}button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+button.on,.btn-primary,button.primary{background:var(--sf-green)!important;color:#fff!important;border-color:var(--sf-green)!important}
+button.off,button.danger,.btn-danger{background:#fff1f0!important;color:#a52d2d!important;border-color:#efb8b8!important}
+input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),select,textarea{max-width:100%;background:#fff!important;color:var(--sf-ink)!important;border:1px solid #bdd9c6!important;border-radius:10px!important;padding:9px 12px;min-height:40px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #7cce9a!important;outline-offset:2px}
+input[type="checkbox"]{accent-color:var(--sf-green)}table{border-collapse:separate;border-spacing:0;width:100%;background:#fff;color:var(--sf-ink)}th{background:#e3f3e8!important;color:#1c5e3d!important;text-align:left}th,td{padding:12px 14px;border-bottom:1px solid var(--sf-border)}tr:hover td{background:#f4faf5}canvas{max-width:100%}hr{border:0;border-top:1px solid var(--sf-border)}
+@media(max-width:640px){body{margin:12px!important;padding:10px!important}nav.farm-main-nav a{flex:1;text-align:center}table{font-size:13px}th,td{padding:8px}button{max-width:100%}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
