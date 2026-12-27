@@ -1,6 +1,7 @@
 """Register independent farm map routes with install_farm_map(app, db_path).
 Requires existing Flask session['logged_in'] and session['csrf_token'].
 """
+import json
 import hmac
 import os
 import sqlite3
@@ -21,6 +22,11 @@ def install_farm_map(app, db_path):
 
     with connect() as db:
         db.execute('CREATE TABLE IF NOT EXISTS farm_zones (id INTEGER PRIMARY KEY, name TEXT NOT NULL, x REAL NOT NULL, y REAL NOT NULL, w REAL NOT NULL, h REAL NOT NULL)')
+        cols = {r[1] for r in db.execute('PRAGMA table_info(farm_zones)')}
+        if 'shape' not in cols:
+            db.execute("ALTER TABLE farm_zones ADD COLUMN shape TEXT NOT NULL DEFAULT 'rect'")
+        if 'geometry' not in cols:
+            db.execute("ALTER TABLE farm_zones ADD COLUMN geometry TEXT NOT NULL DEFAULT '{}'")
         db.execute('CREATE TABLE IF NOT EXISTS farm_device_positions (device TEXT PRIMARY KEY, x REAL NOT NULL, y REAL NOT NULL)')
 
     def guard(write=False):
@@ -97,36 +103,116 @@ def install_farm_map(app, db_path):
             db.execute('DELETE FROM farm_device_positions')
         return jsonify(ok=True)
 
+    def zone_payload(d):
+        name = str(d.get('name') or '').strip()
+        if not 1 <= len(name) <= 60: abort(400, '区域名称长度需为 1～60')
+        shape = d.get('shape', 'rect')
+        if shape not in ('rect', 'circle', 'ellipse', 'polygon'): abort(400, '不支持的区域类型')
+        if shape == 'rect':
+            x,y,w,h = (number(d.get(k)) for k in ('x','y','w','h'))
+            if w < .005 or h < .005 or x+w > 1 or y+h > 1: abort(400)
+            geo = dict(x=x,y=y,w=w,h=h)
+        elif shape == 'circle':
+            x,y,r = (number(d.get(k)) for k in ('x','y','r'))
+            if r < .005 or x-r < 0 or y-r < 0 or x+r > 1 or y+r > 1: abort(400)
+            geo = dict(x=x,y=y,r=r)
+        elif shape == 'ellipse':
+            x,y,rx,ry = (number(d.get(k)) for k in ('x','y','rx','ry'))
+            if rx < .0025 or ry < .0025 or x-rx < 0 or y-ry < 0 or x+rx > 1 or y+ry > 1: abort(400, '椭圆超出地图或半径过小')
+            geo = dict(x=x,y=y,rx=rx,ry=ry)
+        else:
+            pts = d.get('points')
+            if not isinstance(pts,list) or not 3 <= len(pts) <= 60: abort(400, '多边形需要 3～60 个顶点')
+            geo = {'points': [[number(p[0]),number(p[1])] for p in pts if isinstance(p,list) and len(p)==2]}
+            if len(geo['points']) != len(pts): abort(400)
+            if abs(sum(geo['points'][i][0]*geo['points'][(i+1)%len(pts)][1]-geo['points'][(i+1)%len(pts)][0]*geo['points'][i][1] for i in range(len(pts)))) < .0001: abort(400,'多边形面积过小')
+        return name,shape,geo
+
     @app.post('/api/farm-map/zones')
     def farm_map_zone_add():
         guard(True)
-        d = request.get_json(silent=True) or {}
-        name = str(d.get('name') or '').strip()
-        if not 1 <= len(name) <= 60:
-            abort(400, '区域名称长度需为 1～60')
-        x, y, w, h = (number(d.get(k)) for k in ('x','y','w','h'))
-        if w < .005 or h < .005 or x + w > 1.000001 or y + h > 1.000001:
-            abort(400, '区域范围不正确')
+        name,shape,geo=zone_payload(request.get_json(silent=True) or {})
         with connect() as db:
-            cur = db.execute('INSERT INTO farm_zones(name,x,y,w,h) VALUES(?,?,?,?,?)', (name,x,y,w,h))
+            cur=db.execute('INSERT INTO farm_zones(name,x,y,w,h,shape,geometry) VALUES(?,?,?,?,?,?,?)',
+                (name,geo.get('x',0),geo.get('y',0),geo.get('w',0),geo.get('h',0),shape,json.dumps(geo)))
         return jsonify(ok=True,id=cur.lastrowid)
 
     @app.patch('/api/farm-map/zones/<int:zone_id>')
     def farm_map_zone_rename(zone_id):
         guard(True)
-        name = str((request.get_json(silent=True) or {}).get('name') or '').strip()
-        if not 1 <= len(name) <= 60: abort(400)
+        d=request.get_json(silent=True) or {}
         with connect() as db:
-            cur = db.execute('UPDATE farm_zones SET name=? WHERE id=?', (name,zone_id))
-        if not cur.rowcount: abort(404)
+            row=db.execute('SELECT * FROM farm_zones WHERE id=?',(zone_id,)).fetchone()
+            if not row: abort(404)
+            if 'shape' not in d and 'points' not in d and 'x' not in d:
+                name=str(d.get('name') or '').strip()
+                if not 1<=len(name)<=60:abort(400)
+                db.execute('UPDATE farm_zones SET name=? WHERE id=?',(name,zone_id))
+            else:
+                name,shape,geo=zone_payload(d)
+                db.execute('UPDATE farm_zones SET name=?,shape=?,geometry=?,x=?,y=?,w=?,h=? WHERE id=?',
+                    (name,shape,json.dumps(geo),geo.get('x',0),geo.get('y',0),geo.get('w',0),geo.get('h',0),zone_id))
         return jsonify(ok=True)
+
+    def inside_zone(shape, geo, x, y):
+        if shape == 'rect':
+            return geo['x'] <= x <= geo['x'] + geo['w'] and geo['y'] <= y <= geo['y'] + geo['h']
+        if shape in ('circle', 'ellipse'):
+            rx = geo['r'] if shape == 'circle' else geo['rx']
+            ry = geo['r'] if shape == 'circle' else geo['ry']
+            return ((x-geo['x'])/rx)**2 + ((y-geo['y'])/ry)**2 <= 1
+        pts = geo['points']
+        inside = False
+        j = len(pts)-1
+        for i in range(len(pts)):
+            xi,yi = pts[i]; xj,yj = pts[j]
+            if (yi > y) != (yj > y) and x < (xj-xi)*(y-yi)/(yj-yi)+xi:
+                inside = not inside
+            j=i
+        return inside
+
+    @app.post('/api/farm-map/zones/<int:zone_id>/move')
+    def farm_map_move_with_devices(zone_id):
+        guard(True)
+        d = request.get_json(silent=True) or {}
+        dx,dy = d.get('dx'),d.get('dy')
+        if any(type(v) not in (int,float) or not -1 <= v <= 1 for v in (dx,dy)): abort(400, '移动距离无效')
+        dx,dy=float(dx),float(dy)
+        with connect() as db:
+            row=db.execute('SELECT * FROM farm_zones WHERE id=?',(zone_id,)).fetchone()
+            if not row: abort(404)
+            shape=row['shape'] or 'rect'
+            old=json.loads(row['geometry'] or '{}')
+            if not old: old=dict(x=row['x'],y=row['y'],w=row['w'],h=row['h'])
+            geo=json.loads(json.dumps(old))
+            if shape=='polygon':
+                geo['points']=[[x+dx,y+dy] for x,y in old['points']]
+                if any(x<0 or x>1 or y<0 or y>1 for x,y in geo['points']): abort(400,'区域超出地图')
+            else:
+                geo['x']+=dx;geo['y']+=dy
+                if shape=='rect':
+                    valid=geo['x']>=0 and geo['y']>=0 and geo['x']+geo['w']<=1 and geo['y']+geo['h']<=1
+                else:
+                    rx=geo['rx'] if shape=='ellipse' else geo['r']
+                    ry=geo['ry'] if shape=='ellipse' else geo['r']
+                    valid=geo['x']-rx>=0 and geo['x']+rx<=1 and geo['y']-ry>=0 and geo['y']+ry<=1
+                if not valid: abort(400,'区域超出地图')
+            positions=list(db.execute('SELECT device,x,y FROM farm_device_positions'))
+            affected=[p for p in positions if inside_zone(shape,old,p['x'],p['y'])]
+            if any(not (0<=p['x']+dx<=1 and 0<=p['y']+dy<=1) for p in affected): abort(400,'设备位置超出地图')
+            db.execute('UPDATE farm_zones SET geometry=?,x=?,y=?,w=?,h=? WHERE id=?',
+                (json.dumps(geo),geo.get('x',0),geo.get('y',0),geo.get('w',0),geo.get('h',0),zone_id))
+            for item in affected:
+                db.execute('UPDATE farm_device_positions SET x=?,y=? WHERE device=?',
+                    (item['x']+dx,item['y']+dy,item['device']))
+        return jsonify(ok=True,moved_devices=len(affected))
 
     @app.delete('/api/farm-map/zones/<int:zone_id>')
     def farm_map_zone_delete(zone_id):
         guard(True)
         with connect() as db:
-            cur = db.execute('DELETE FROM farm_zones WHERE id=?', (zone_id,))
-        if not cur.rowcount: abort(404)
+            cur=db.execute('DELETE FROM farm_zones WHERE id=?',(zone_id,))
+        if not cur.rowcount:abort(404)
         return jsonify(ok=True)
 
     @app.put('/api/farm-map/positions')
