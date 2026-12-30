@@ -33,18 +33,67 @@
   .chart-box { background: #161b22; border: 1px solid #2a3038; border-radius: 10px;
                padding: 12px; height: 60vh; }
 </style>
-
-<style id="farm-nav-css">.farm-main-nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0 20px}.farm-main-nav a{display:inline-block;padding:8px 13px;border:1px solid #4f91bb;border-radius:8px;color:#a7e2ff;text-decoration:none;font-weight:600;background:transparent}.farm-main-nav a:hover,.farm-main-nav a:focus-visible{background:#25445b;outline:2px solid #75caff;outline-offset:2px}</style>
-
-
-<link rel="stylesheet" href="{{ url_for('static', filename='smart_farm_white.css') }}">
+<style id="farm-overview-nav-style">
+.farm-overview-shortcut{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 13px;margin:4px 6px;border:1px solid #a4d3b6;border-radius:11px;color:#176544;background:#fff;text-decoration:none;font-weight:600}
+.farm-overview-shortcut:hover{background:#eaf7ef}
+</style><style>.farm-main-nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0 20px;padding:10px 0}.farm-main-nav a{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:10px;border:1px solid #b9dccc;background:#fff;color:#167447;text-decoration:none;font-size:14px;font-weight:600;min-height:42px;box-sizing:border-box}.farm-main-nav a[aria-current="page"],.farm-main-nav a:hover{background:#178353;color:#fff}@media(max-width:600px){.farm-main-nav{gap:6px}.farm-main-nav a{flex:1 1 125px}}</style><style id="unified-farm-header">
+/* Shared header and navigation design, based on farm zone management */
+html{background:#fff}body{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#174d35}
+h1,header h1,main h1{font-size:28px!important;font-weight:700!important;line-height:1.3!important;color:#146b47!important;letter-spacing:0!important;margin-top:0!important;margin-bottom:12px!important}
+.farm-main-nav{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:10px!important;background:#fff!important;padding:12px 16px!important;margin:12px 0 20px!important;border:1px solid #d7e8db!important;border-radius:14px!important;box-shadow:0 3px 12px rgba(22,107,66,.06)!important;max-width:none!important}
+.farm-main-nav a{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 1 auto!important;width:auto!important;min-height:42px!important;padding:10px 16px!important;border:1px solid #b7dcc3!important;border-radius:11px!important;background:#eaf7ee!important;color:#105c3e!important;font-family:inherit!important;font-size:14px!important;font-weight:600!important;line-height:1.35!important;text-decoration:none!important;box-shadow:none!important;white-space:normal!important}
+.farm-main-nav a:hover{background:#c9eed6!important;color:#105c3e!important}
+.farm-main-nav a[aria-current="page"]{background:#178353!important;color:#fff!important;border-color:#178353!important}
+@media(max-width:640px){h1,header h1,main h1{font-size:24px!important}.farm-main-nav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important;padding:10px!important}.farm-main-nav a{width:100%!important;min-width:0!important;font-size:14px!important}}
+@media(max-width:390px){.farm-main-nav{grid-template-columns:1fr!important}}
+</style>
+<style id="index-green-map-theme">
+/* Green theme matching farm-map */
+html{background:#f5faf6}
+body{background:#f5faf6!important;color:#203b2c!important;max-width:1160px!important;margin:0 auto!important;padding:20px!important;box-sizing:border-box}
+header{background:transparent!important;border-bottom:0!important;padding:0!important;margin:0 0 10px!important;display:block!important}
+header h1,h1{font-size:28px!important;font-weight:700!important;color:#146b47!important;line-height:1.3!important;margin:0 0 12px!important}
+main{padding:0!important}
+.controls{display:flex!important;flex-wrap:wrap!important;gap:10px!important;margin:14px 0!important;color:#365d45!important}
+select,button{background:#fff!important;color:#176544!important;border:1px solid #b7dcc3!important;border-radius:10px!important;padding:9px 12px!important;font-size:14px!important;min-height:40px}
+button:hover{background:#eaf7ee!important}
+.card,.chart-box{background:#fff!important;border:1px solid #d7e8db!important;border-radius:14px!important;box-shadow:0 3px 12px rgba(22,107,66,.06)!important;color:#203b2c!important}
+.card .name,.sensor-selector h2,.status{color:#567263!important}
+.sensor-option{background:#fff!important;color:#20563a!important;border:1px solid #c5e2cf!important;border-radius:9px!important}
+.sensor-option input{accent-color:#178353!important}
+.farm-main-nav{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:10px!important;background:#fff!important;padding:12px 16px!important;margin:12px 0 20px!important;border:1px solid #d7e8db!important;border-radius:14px!important;box-shadow:0 3px 12px rgba(22,107,66,.06)!important;max-width:none!important;width:auto!important}
+.farm-main-nav a{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 1 auto!important;width:auto!important;min-height:42px!important;padding:10px 16px!important;border:1px solid #b7dcc3!important;border-radius:11px!important;background:#eaf7ee!important;color:#105c3e!important;font-family:inherit!important;font-size:14px!important;font-weight:600!important;line-height:1.35!important;text-decoration:none!important;box-shadow:none!important;white-space:normal!important}
+.farm-main-nav a:hover{background:#c9eed6!important;color:#105c3e!important}
+.farm-main-nav a[aria-current="page"]{background:#178353!important;color:#fff!important;border-color:#178353!important}
+@media(max-width:640px){body{padding:14px!important}header h1,h1{font-size:24px!important}.farm-main-nav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important;padding:10px!important}.farm-main-nav a{width:100%!important;min-width:0!important;font-size:14px!important}.chart-box{height:52vh!important}}
+@media(max-width:390px){.farm-main-nav{grid-template-columns:1fr!important}}
+</style>
+<style>.index-toolbar{margin:0 0 18px;padding:14px 16px;background:#fff;border:1px solid #d7e8db;border-radius:14px}.index-toolbar .controls{margin:0 0 10px!important}.index-toolbar .status{margin:0}</style><style id="index-logout-nav-style">
+.farm-main-nav .nav-logout-form{margin:0 0 0 auto!important;display:flex;align-items:center}
+.farm-main-nav .nav-logout-button{min-height:42px!important;padding:10px 16px!important;background:#c62828!important;color:#fff!important;border:1px solid #b91c1c!important;border-radius:11px!important;font-size:14px!important;font-weight:600!important;cursor:pointer}
+.farm-main-nav .nav-logout-button:hover{background:#a61b1b!important}
+.farm-main-nav .nav-logout-button:focus-visible{outline:3px solid #fca5a5;outline-offset:2px}
+@media(max-width:640px){.farm-main-nav .nav-logout-form{margin:0!important;grid-column:1/-1}.farm-main-nav .nav-logout-button{width:100%!important}}
+</style>
+<style id="index-map-exact-background">
+/* Farm map uses the final white background override in smart_farm_white.css. */
+html,body{background:#ffffff!important;background-image:none!important}
+</style>
 </head>
 <body>
-<nav class="farm-main-nav" aria-label="网站导航"><a href="/switches">开关控制</a><a href="/tables">数据表</a><a href="/devices">设备管理</a><a href="/farm-map">农场地图</a></nav>
-
 <header>
-  <h1>ESP32 传感器实时波形</h1>
-  <div class="controls">
+  <h1>🌱 ESP32 传感器实时波形</h1>
+  
+</header>
+<nav class="farm-main-nav" aria-label="网站导航"><a href="/" aria-current="page">传感器监控</a><a href="/switches">开关控制</a><a href="/tables">数据表</a><a href="/devices">设备管理</a><a href="/farm-map">农场地图</a><a href="/farm-overview">农场地图总览</a>{% if logout_csrf_token is defined %}
+<form method="post" action="{{ url_for('logout') }}" class="nav-logout-form">
+      <input type="hidden" name="csrf_token" value="{{ logout_csrf_token }}">
+      <button class="nav-logout-button" type="submit">退出登录</button>
+    </form>
+{% endif %}
+</nav>
+<section class="index-toolbar" aria-label="传感器监控工具">
+<div class="controls">
     <label for="device">设备</label><select id="device" aria-label="选择设备"><option value="">加载中…</option></select>
     时间范围
     <select id="range">
@@ -55,17 +104,9 @@
       <option value="1440">24 小时</option>
     </select>
     <button id="pause">暂停</button>
-    
-    
-    {% if logout_csrf_token is defined %}
-    <form method="post" action="{{ url_for('logout') }}" style="margin:0">
-      <input type="hidden" name="csrf_token" value="{{ logout_csrf_token }}">
-      <button type="submit">退出登录</button>
-    </form>
-    {% endif %}
   </div>
   <div class="status"><span class="dot" id="dot"></span><span id="status">连接中…</span></div>
-</header>
+</section>
 <main>
   <div class="cards" id="cards"></div>
   <div class="chart-box"><canvas id="chart"></canvas></div>
@@ -76,7 +117,7 @@
 </main>
 
 <script>
-const COLORS = ["#58a6ff", "#3fb950", "#f0883e", "#d2a8ff", "#ff7b72", "#e3b341"];
+const COLORS = ["#168353", "#2563eb", "#d97706", "#7c3aed", "#dc2626", "#0891b2"];
 const REFRESH_MS = 10000;   // 每 10 秒刷新一次，节省免费套餐的请求数
 let paused = false;
 let currentDevice = '';
@@ -113,10 +154,10 @@ const chart = new Chart(document.getElementById("chart"), {
     interaction: { mode: "nearest", axis: "x", intersect: false },
     elements: { point: { radius: 0 }, line: { borderWidth: 2, tension: 0.25 } },
     scales: {
-      x: { type: "time", ticks: { color: "#8b949e" }, grid: { color: "#21262d" } },
-      y: { ticks: { color: "#8b949e" }, grid: { color: "#21262d" } }
+      x: { type: "time", ticks: { color: "#567263" }, grid: { color: "#e3eee6" } },
+      y: { ticks: { color: "#567263" }, grid: { color: "#e3eee6" } }
     },
-    plugins: { legend: { labels: { color: "#e6e6e6" } } }
+    plugins: { legend: { labels: { color: "#254934" } } }
   }
 });
 

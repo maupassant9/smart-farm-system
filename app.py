@@ -19,6 +19,7 @@ from flask import Flask, g, jsonify, render_template, request, session, redirect
 import secrets
 from switch_extension import install_switches
 from farm_map_extension import install_farm_map
+from farm_map_view_extension import install_farm_map_view
 
 
 DATA_DIR = os.environ.get("DATA_DIR", "./data")
@@ -34,6 +35,8 @@ os.makedirs(DATA_DIR, exist_ok=True)
 app = Flask(__name__)
 install_switches(app, DB_PATH)
 install_farm_map(app, DB_PATH)
+install_farm_map_view(app, DB_PATH)
+
 
 # 在部署环境中配置 SECRET_KEY、ADMIN_USERNAME、ADMIN_PASSWORD_HASH。
 SECRET_KEY = os.environ.get("SECRET_KEY")
@@ -96,7 +99,7 @@ button:disabled{opacity:.5;cursor:not-allowed}.error{color:#b42318}.hint{font-si
 
 def safe_next(target):
     parts = urlsplit(target or "")
-    return target if target and target.startswith("/") and not target.startswith("//") and not parts.netloc and not parts.scheme else url_for("index")
+    return target if target and target.startswith("/") and not target.startswith("//") and not parts.netloc and not parts.scheme else "/farm-overview"
 
 
 @app.before_request
@@ -156,7 +159,7 @@ def login_hint(failures, remaining):
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if session.get("logged_in"):
-        return redirect(url_for("index"))
+        return redirect("/farm-overview")
     if "csrf_token" not in session:
         session["csrf_token"] = secrets.token_urlsafe(32)
     ip = request.remote_addr or "unknown"
