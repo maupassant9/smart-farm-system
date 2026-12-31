@@ -507,7 +507,7 @@
       "zone_chip": "Zone {count}",
       "position_chip": "Position {count}",
       "selected_zone_meta": "Parcelle ({shape}) · Maintenez et faites glisser sur la carte pour la repositionner",
-      "selected_device_hint": "Appareil {device} sélectionné. Maintenez et faites glisser son marqueur pour le repositionner.",
+      "selected_device_hint": "Marqueur de l'appareil {device} sélectionné. Appuyez sur Delete pour le retirer ; en mode par défaut, faites-le glisser pour le repositionner.",
       "selection_empty": "Cliquez sur une parcelle de la carte pour la sélectionner. Vous pouvez ensuite la faire glisser, la renommer ou la supprimer.",
       "select_registered_device": "Sélectionnez un appareil enregistré",
       "image_load_failed": "Échec du chargement du fond de carte. Essayez d'importer à nouveau le fond de carte de la ferme.",
@@ -545,7 +545,10 @@
       "upload_confirm": "Importer une nouvelle carte effacera les anciennes zones et les anciens marqueurs de position. Continuer ?",
       "upload_saved": "Carte importée. Les anciennes zones et positions d'appareils ont été effacées.",
       "upload_failed": "Échec de l'import de la carte : {message}",
-      "select_file": "Choisir une image JPG"
+      "select_file": "Choisir une image JPG",
+      "delete_device_confirm": "Supprimer le marqueur de {device} ? Cela retire uniquement le marqueur de la carte ; l'appareil et ses interrupteurs restent enregistrés.",
+      "device_deleted": "Marqueur de l'appareil supprimé : {device}",
+      "device_delete_failed": "Impossible de supprimer le marqueur de l'appareil : {message}"
     }
   }
 }

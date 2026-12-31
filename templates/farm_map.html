@@ -204,6 +204,7 @@
   let drawing = null;
   let poly = [];
   let polygonSaving = false;
+  let deviceDeleting = null;
   let imageVersion = 0;
   let resizeTimer = null;
   let initialLoad = true;
@@ -399,7 +400,16 @@
     const pin = element('span', 'device-pin');
     pin.appendChild(svgIcon('#i-pin'));
     marker.append(name, pin);
-    marker.addEventListener('click', (event) => event.stopPropagation());
+    marker.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const mode = modeSelect.value;
+      if (mode !== 'idle' && mode !== 'device') return;
+      if (selectedDevice === position.device && selectedZoneId === null) return;
+      selectedDevice = position.device;
+      selectedZoneId = null;
+      if (mode === 'device') deviceSelect.value = position.device;
+      draw();
+    });
     marker.addEventListener('dblclick', (event) => event.stopPropagation());
     marker.addEventListener('pointerdown', (event) => {
       if (event.button !== 0 || modeSelect.value !== 'idle') return;
@@ -533,6 +543,20 @@
     setMode(modeSelect.value === target ? 'idle' : target);
   });
 
+  deviceSelect.addEventListener('change', () => {
+    const mode = modeSelect.value;
+    if (mode !== 'idle' && mode !== 'device') return;
+    const device = deviceSelect.value;
+    const hasPosition = Boolean(device) && data.positions.some((position) => position.device === device);
+    if (hasPosition) {
+      selectedDevice = device;
+      selectedZoneId = null;
+    } else {
+      selectedDevice = null;
+    }
+    draw();
+  });
+
   async function load(refreshImage = false) {
     try {
       const latest = await api('/api/farm-map');
@@ -639,6 +663,22 @@
       notice(tr('map.deleted'));
     } catch (error) {
       notice(tr('map.delete_failed', { message: error.message }), true);
+    }
+  }
+
+  async function deleteDeviceMarker(device) {
+    if (deviceDeleting === device) return;
+    if (!confirm(tr('map.delete_device_confirm', { device }))) return;
+    deviceDeleting = device;
+    try {
+      await api('/api/farm-map/positions/' + encodeURIComponent(device), 'DELETE');
+      selectedDevice = null;
+      await load();
+      notice(tr('map.device_deleted', { device }));
+    } catch (error) {
+      notice(tr('map.device_delete_failed', { message: error.message }), true);
+    } finally {
+      deviceDeleting = null;
     }
   }
 
@@ -880,11 +920,19 @@
     if (event.key !== 'Delete' && event.key !== 'Del') return;
     const target = event.target;
     if (target && (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable)) return;
-    if (!selectedZoneId || modeSelect.value !== 'idle') return;
-    const zone = data.zones.find((item) => item.id === selectedZoneId);
-    if (!zone) return;
-    event.preventDefault();
-    await deleteZone(zone);
+    const mode = modeSelect.value;
+    if (selectedZoneId && mode === 'idle') {
+      const zone = data.zones.find((item) => item.id === selectedZoneId);
+      if (zone) {
+        event.preventDefault();
+        await deleteZone(zone);
+        return;
+      }
+    }
+    if (selectedDevice && (mode === 'idle' || mode === 'device')) {
+      event.preventDefault();
+      await deleteDeviceMarker(selectedDevice);
+    }
   });
 
   $('renameZoneBtn').addEventListener('click', async () => {

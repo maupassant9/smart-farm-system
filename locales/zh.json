@@ -507,7 +507,7 @@
       "zone_chip": "分区 {count}",
       "position_chip": "点位 {count}",
       "selected_zone_meta": "{shape}地块 · 在地图上按住拖动可调整位置",
-      "selected_device_hint": "已选中设备 {device}，按住设备标记拖动可调整位置。",
+      "selected_device_hint": "已选中设备标记 {device}，按 Delete 可删除；默认模式下可拖动调整位置。",
       "selection_empty": "单击地图中的地块即可选中，支持拖动、重命名或删除。",
       "select_registered_device": "选择已注册设备",
       "image_load_failed": "底图加载失败，请尝试重新上传农场底图。",
@@ -545,7 +545,10 @@
       "upload_confirm": "上传新地图将清空旧区域和位置标记，继续？",
       "upload_saved": "地图已上传，旧区域与设备位置已清空",
       "upload_failed": "地图上传失败：{message}",
-      "select_file": "选择 JPG 图片"
+      "select_file": "选择 JPG 图片",
+      "delete_device_confirm": "删除设备标记 {device}？这只会移除地图上的标记，不会删除设备或开关注册信息。",
+      "device_deleted": "设备标记已删除：{device}",
+      "device_delete_failed": "删除设备标记失败：{message}"
     }
   }
 }

@@ -507,7 +507,7 @@
       "zone_chip": "Zone {count}",
       "position_chip": "Position {count}",
       "selected_zone_meta": "Plot ({shape}) · Hold and drag on the map to reposition it",
-      "selected_device_hint": "Device {device} selected. Hold and drag its marker to reposition it.",
+      "selected_device_hint": "Device marker {device} selected. Press Delete to remove it; drag it in default mode to reposition.",
       "selection_empty": "Click a plot on the map to select it. You can then drag, rename or delete it.",
       "select_registered_device": "Select a registered device",
       "image_load_failed": "Failed to load the base map. Try uploading the farm base map again.",
@@ -545,7 +545,10 @@
       "upload_confirm": "Uploading a new map will clear old zones and position markers. Continue?",
       "upload_saved": "Map uploaded. Old zones and device positions were cleared.",
       "upload_failed": "Map upload failed: {message}",
-      "select_file": "Choose JPG image"
+      "select_file": "Choose JPG image",
+      "delete_device_confirm": "Delete the map marker for {device}? This only removes the marker; the device and its switches stay registered.",
+      "device_deleted": "Device marker deleted: {device}",
+      "device_delete_failed": "Failed to delete device marker: {message}"
     }
   }
 }

@@ -507,7 +507,7 @@
       "zone_chip": "Zona {count}",
       "position_chip": "Posição {count}",
       "selected_zone_meta": "Talhão ({shape}) · Mantenha pressionado e arraste no mapa para reposicionar",
-      "selected_device_hint": "Dispositivo {device} selecionado. Mantenha pressionado e arraste o marcador para reposicioná-lo.",
+      "selected_device_hint": "Marcador do dispositivo {device} selecionado. Pressione Delete para removê-lo; no modo padrão, arraste-o para reposicionar.",
       "selection_empty": "Clique em um talhão no mapa para selecioná-lo. Depois, você pode arrastá-lo, renomeá-lo ou excluí-lo.",
       "select_registered_device": "Selecione um dispositivo registrado",
       "image_load_failed": "Falha ao carregar o mapa base. Tente enviar o mapa base da fazenda novamente.",
@@ -545,7 +545,10 @@
       "upload_confirm": "Enviar um novo mapa limpará as zonas e os marcadores de posição antigos. Continuar?",
       "upload_saved": "Mapa enviado. As zonas antigas e as posições de dispositivos foram apagadas.",
       "upload_failed": "Falha ao enviar o mapa: {message}",
-      "select_file": "Escolher imagem JPG"
+      "select_file": "Escolher imagem JPG",
+      "delete_device_confirm": "Excluir o marcador de {device}? Isso remove apenas o marcador do mapa; o dispositivo e seus interruptores continuam registrados.",
+      "device_deleted": "Marcador do dispositivo excluído: {device}",
+      "device_delete_failed": "Falha ao excluir o marcador do dispositivo: {message}"
     }
   }
 }

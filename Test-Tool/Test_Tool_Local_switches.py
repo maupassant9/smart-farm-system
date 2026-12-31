@@ -9,8 +9,9 @@ from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 
-DEFAULT_URL = 'http://localhost:8000'
-DEFAULT_KEY = '55491bfb00e1c23b4ec396e25d5238440446a43ef82f41bcf494315458090e17'
+DEFAULT_URL = 'http://192.168.100.23:8000'
+DEFAULT_KEY = 'f95204debd90e8277adf4a7b59024ef54b5acc02ac47731fec07c166a4bd023f'
+#DEFAULT_KEY = '55491bfb00e1c23b4ec396e25d5238440446a43ef82f41bcf494315458090e17'
 
 class App:
     def __init__(self, root):
@@ -57,8 +58,8 @@ class App:
         key=self.key.get().strip()
         if not base.startswith(('https://','http://')) or not device or not key:
             raise ValueError('请填写有效服务器 URL、设备名称和 API Key')
-        if not base.startswith('https://') and not base.startswith('http://localhost') and not base.startswith('http://127.0.0.1'):
-            raise ValueError('远程服务器必须使用 HTTPS')
+        #if not base.startswith('https://') and not base.startswith('http://localhost') and not base.startswith('http://127.0.0.1'):
+        #    raise ValueError('远程服务器必须使用 HTTPS')
         return base,device,key
 
     def request(self,method,path,key,payload=None):

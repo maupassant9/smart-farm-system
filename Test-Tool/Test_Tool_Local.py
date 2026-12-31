@@ -11,7 +11,8 @@ import urllib.error
 from urllib.parse import urlsplit
 
 DEFAULT_URL = 'http://localhost:8000/api/data'
-DEFAULT_KEY = '55491bfb00e1c23b4ec396e25d5238440446a43ef82f41bcf494315458090e17'
+#DEFAULT_KEY = '55491bfb00e1c23b4ec396e25d5238440446a43ef82f41bcf494315458090e17'
+DEFAULT_KEY = 'f95204debd90e8277adf4a7b59024ef54b5acc02ac47731fec07c166a4bd023f'
 
 
 def build_payload(device, sensor, value, count, interval):
