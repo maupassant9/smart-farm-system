@@ -29,11 +29,28 @@ def install_farm_map_view(app, db_path):
         if not device or len(device) > 150:
             abort(400)
         with connect() as db:
-            registered = db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='sensor_registry'").fetchone()
-            if not registered:
-                return jsonify(device=device, sensors=[])
-            sensors = [r['sensor'] for r in db.execute('SELECT sensor FROM sensor_registry WHERE device=? ORDER BY sensor', (device,))]
-        return jsonify(device=device, sensors=sensors)
+            has_sensor_registry = db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='sensor_registry'"
+            ).fetchone()
+            if has_sensor_registry:
+                sensors = [r['sensor'] for r in db.execute(
+                    'SELECT sensor FROM sensor_registry WHERE device=? ORDER BY sensor', (device,)
+                )]
+            else:
+                sensors = []
+            has_switch_registry = db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='registered_switches'"
+            ).fetchone()
+            if has_switch_registry:
+                switches = [dict(r) for r in db.execute('''
+                    SELECT name, desired, reported, version, acknowledged_version
+                    FROM registered_switches
+                    WHERE device=?
+                    ORDER BY name
+                ''', (device,))]
+            else:
+                switches = []
+        return jsonify(device=device, sensors=sensors, switches=switches)
 
     @app.get('/api/farm-overview/history')
     def farm_overview_history():

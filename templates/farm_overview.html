@@ -159,7 +159,12 @@
     </button>
   </div>
   <p id="deviceSummary" class="modal-desc" role="status"></p>
+  <h3 id="sensorHeading" class="device-detail-heading" hidden>{{ t('overview.sensors_heading') }}</h3>
   <div id="sensors" class="sensor-list"></div>
+  <div id="switchSection" hidden>
+    <h3 class="device-detail-heading">{{ t('overview.switches_heading') }}</h3>
+    <div id="switches" class="sensor-list"></div>
+  </div>
 </dialog>
 
 <dialog id="chartDialog" class="modal modal-chart" aria-labelledby="chartTitle">
@@ -182,6 +187,28 @@
     </div>
   </div>
 </dialog>
+
+<dialog id="switchDialog" class="modal modal-switch" aria-labelledby="switchTitle">
+  <div class="modal-head">
+    <div class="modal-title-wrap">
+      <span class="modal-icon"><svg class="icon" aria-hidden="true"><use href="#i-toggle"></use></svg></span>
+      <div>
+        <span class="modal-kicker">{{ t('overview.switch_kicker') }}</span>
+        <h2 id="switchTitle"></h2>
+      </div>
+    </div>
+    <button type="button" class="icon-button" id="closeSwitch" aria-label="{{ t('overview.close_switch') }}">
+      <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+    </button>
+  </div>
+  <div class="switch-modal-body">
+    <div id="switchStatusCard" class="switch-status-card is-message" role="status" aria-live="polite">
+      <span class="switch-status-label">{{ t('overview.switch_status_current') }}</span>
+      <strong id="switchStatusValue" class="switch-status-value"></strong>
+      <p id="switchStatusMeta" class="switch-status-meta"></p>
+    </div>
+  </div>
+</dialog>
 {% endblock %}
 
 {% block scripts %}
@@ -198,6 +225,7 @@
   let mapData = { zones: [], positions: [], devices: [], has_map: false };
   let chart = null;
   let requestSeq = 0;
+  let switchRequestSeq = 0;
 
   async function getJson(url) {
     const response = await fetch(url, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } });
@@ -422,45 +450,100 @@
     photo.src = '/farm-map/image?v=' + Date.now();
   }
 
+  function appendDetailRow(container, name, iconHref, onView, extraClass) {
+    const row = document.createElement('div');
+    row.className = 'sensor-row' + (extraClass ? ' ' + extraClass : '');
+    const label = document.createElement('span');
+    label.className = 'sensor-row-name';
+    label.append(svgIcon(iconHref));
+    const text = document.createElement('span');
+    text.textContent = name;
+    label.appendChild(text);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn btn-secondary btn-sm';
+    button.append(document.createTextNode(tr('overview.view_data')));
+    button.appendChild(svgIcon('#i-chevron-right'));
+    button.addEventListener('click', onView);
+    row.append(label, button);
+    container.appendChild(row);
+  }
+
   async function showDevice(device) {
     const dialog = $('deviceDialog');
     $('deviceTitle').textContent = device;
     $('deviceSummary').textContent = tr('overview.loading_device');
     $('sensors').replaceChildren();
+    $('switches').replaceChildren();
+    $('sensorHeading').hidden = true;
+    $('switchSection').hidden = true;
     if (!dialog.open) dialog.showModal();
     try {
       const data = await getJson('/api/farm-overview/device?device=' + encodeURIComponent(device));
       if (!dialog.open || $('deviceTitle').textContent !== device) return;
-      $('deviceSummary').textContent = data.sensors.length
-        ? tr('overview.device_sensors_summary', { count: data.sensors.length })
-        : tr('overview.device_no_sensors');
-      if (!data.sensors.length) {
+      const sensors = Array.isArray(data.sensors) ? data.sensors : [];
+      const switches = Array.isArray(data.switches) ? data.switches : [];
+      if (sensors.length && switches.length) {
+        $('deviceSummary').textContent = tr('overview.device_sensors_switches_summary', { sensors: sensors.length, switches: switches.length });
+      } else if (sensors.length) {
+        $('deviceSummary').textContent = tr('overview.device_sensors_summary', { count: sensors.length });
+      } else if (switches.length) {
+        $('deviceSummary').textContent = tr('overview.device_switches_summary', { count: switches.length });
+      } else {
+        $('deviceSummary').textContent = tr('overview.device_no_sensors');
+      }
+      $('sensorHeading').hidden = !(sensors.length && switches.length);
+      if (!sensors.length) {
         const empty = document.createElement('div');
         empty.className = 'list-empty';
         empty.textContent = tr('overview.device_no_sensors_hint');
         $('sensors').appendChild(empty);
-        return;
+      } else {
+        for (const sensor of sensors) {
+          appendDetailRow($('sensors'), sensor, '#i-activity', () => showChart(device, sensor));
+        }
       }
-      for (const sensor of data.sensors) {
-        const row = document.createElement('div');
-        row.className = 'sensor-row';
-        const label = document.createElement('span');
-        label.className = 'sensor-row-name';
-        label.append(svgIcon('#i-activity'));
-        const text = document.createElement('span');
-        text.textContent = sensor;
-        label.appendChild(text);
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'btn btn-secondary btn-sm';
-        button.append(document.createTextNode(tr('overview.view_data')));
-        button.appendChild(svgIcon('#i-chevron-right'));
-        button.addEventListener('click', () => showChart(device, sensor));
-        row.append(label, button);
-        $('sensors').appendChild(row);
+      $('switchSection').hidden = switches.length === 0;
+      for (const item of switches) {
+        appendDetailRow($('switches'), item.name, '#i-toggle', () => showSwitchStatus(device, item.name), 'switch-row');
       }
     } catch (error) {
       $('deviceSummary').textContent = tr('overview.device_load_failed', { message: error.message });
+    }
+  }
+
+  async function showSwitchStatus(device, switchName) {
+    const seq = ++switchRequestSeq;
+    $('switchTitle').textContent = switchName;
+    $('switchStatusCard').className = 'switch-status-card is-message';
+    $('switchStatusValue').textContent = tr('overview.switch_status_loading');
+    $('switchStatusMeta').textContent = '';
+    const dialog = $('switchDialog');
+    if (!dialog.open) dialog.showModal();
+    try {
+      const data = await getJson('/api/farm-overview/device?device=' + encodeURIComponent(device));
+      if (seq !== switchRequestSeq || !dialog.open) return;
+      const switches = Array.isArray(data.switches) ? data.switches : [];
+      const item = switches.find((candidate) => candidate.name === switchName);
+      if (!item) {
+        $('switchStatusCard').className = 'switch-status-card is-message';
+        $('switchStatusValue').textContent = tr('overview.switch_not_found');
+        return;
+      }
+      const unreported = item.reported === null || item.reported === undefined;
+      const isOn = item.reported === 1;
+      const pending = item.version > item.acknowledged_version;
+      const mismatch = !pending && !unreported && item.reported !== item.desired;
+      const badgeKey = pending ? 'switch_badge_pending' : mismatch ? 'switch_badge_sync' : 'switch_badge_confirmed';
+      const target = item.desired ? tr('overview.switch_state_on') : tr('overview.switch_state_off');
+      $('switchStatusCard').className = 'switch-status-card ' + (unreported ? 'is-unreported' : isOn ? 'is-on' : 'is-off');
+      $('switchStatusValue').textContent = unreported ? tr('overview.switch_state_unreported') : isOn ? tr('overview.switch_state_on') : tr('overview.switch_state_off');
+      $('switchStatusMeta').textContent = tr('overview.switch_target', { state: target }) + ' · ' + tr('overview.' + badgeKey);
+    } catch (error) {
+      if (seq !== switchRequestSeq || !dialog.open) return;
+      $('switchStatusCard').className = 'switch-status-card is-message';
+      $('switchStatusValue').textContent = tr('overview.switch_status_failed', { message: error.message });
+      $('switchStatusMeta').textContent = '';
     }
   }
 
@@ -561,11 +644,15 @@
 
   $('closeDevice').addEventListener('click', () => $('deviceDialog').close());
   $('closeChart').addEventListener('click', () => $('chartDialog').close());
+  $('closeSwitch').addEventListener('click', () => $('switchDialog').close());
   $('chartDialog').addEventListener('close', () => {
     requestSeq += 1;
     if (chart) { chart.destroy(); chart = null; }
   });
-  [$('deviceDialog'), $('chartDialog')].forEach((dialog) => {
+  $('switchDialog').addEventListener('close', () => {
+    switchRequestSeq += 1;
+  });
+  [$('deviceDialog'), $('chartDialog'), $('switchDialog')].forEach((dialog) => {
     dialog.addEventListener('click', (event) => {
       if (event.target === dialog) dialog.close();
     });

@@ -366,6 +366,7 @@
 }
 .modal[open] { display: flex; flex-direction: column; animation: modalIn .24s var(--ease); }
 .modal.modal-chart { width: min(94vw, 850px); }
+.modal.modal-switch { width: min(94vw, 440px); }
 .modal::backdrop { background: rgba(6, 24, 16, .54); backdrop-filter: blur(4px); }
 @keyframes modalIn { from { opacity: 0; transform: translateY(10px) scale(.985); } to { opacity: 1; transform: none; } }
 .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 22px 24px 14px; }
@@ -398,7 +399,28 @@
 }
 .sensor-row-name { display: flex; align-items: center; gap: 9px; min-width: 0; color: var(--ink); font-size: 13.5px; font-weight: 620; overflow-wrap: anywhere; }
 .sensor-row-name .icon { width: 17px; height: 17px; color: var(--green-600); }
+.switch-row .sensor-row-name .icon { color: #8a6a24; }
 .sensor-row .btn { flex: 0 0 auto; }
+.device-detail-heading {
+  margin: 0; padding: 0 24px 8px; color: var(--muted); font-size: 11px; font-weight: 750;
+  letter-spacing: .06em; line-height: 1.5;
+}
+#switchSection .device-detail-heading { padding-top: 2px; }
+.switch-modal-body { padding: 0 24px 24px; }
+.switch-status-card {
+  display: flex; flex-direction: column; gap: 5px; min-height: 112px; padding: 17px 19px;
+  background: var(--surface-soft); border: 1px solid var(--line); border-radius: 16px;
+}
+.switch-status-card.is-on { background: linear-gradient(135deg, #f4f9ec, #edf5e5); border-color: #d6e5c8; }
+.switch-status-card.is-unreported { background: var(--amber-soft); border-color: #f0d3ad; }
+.switch-status-label { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .06em; line-height: 1.5; }
+.switch-status-value { color: var(--ink); font-size: 30px; font-weight: 750; line-height: 1.25; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.switch-status-card.is-on .switch-status-value { color: var(--green-700); }
+.switch-status-card.is-off .switch-status-value { color: #685d51; }
+.switch-status-card.is-unreported .switch-status-value { color: var(--amber-ink); }
+.switch-status-card.is-message .switch-status-value { color: var(--ink-soft); font-size: 14px; font-weight: 600; letter-spacing: 0; line-height: 1.65; }
+.switch-status-meta { margin: 2px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.switch-status-meta:empty { display: none; }
 .chart-modal-body { padding: 0 24px 24px; }
 .chart-modal-body .chart-status { min-height: 20px; margin: 0 0 12px; color: var(--ink-soft); font-size: 12.5px; line-height: 1.6; }
 .chart-modal-body .chart-wrap { position: relative; height: 340px; padding: 4px 2px 0; }
@@ -1118,6 +1140,8 @@
   .modal-head { padding: 18px 18px 12px; }
   .modal-desc { padding-left: 18px; padding-right: 18px; }
   .sensor-list { padding: 0 18px 20px; }
+  .device-detail-heading { padding-left: 18px; padding-right: 18px; }
+  .switch-modal-body { padding: 0 18px 20px; }
   .chart-modal-body { padding: 0 15px 18px; }
   .chart-modal-body .chart-wrap { height: 300px; }
   .metric-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
