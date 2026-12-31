@@ -1,124 +1,941 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>农场分区管理</title><link rel="stylesheet" href="{{ url_for('static', filename='smart_farm_white.css') }}"><style>
-body{max-width:1160px;margin:0 auto!important;padding:20px!important}.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:16px 0}.toolbar>*{max-width:100%}.stage{position:relative;width:100%;border:2px dashed #9ccfb0;border-radius:14px;overflow:hidden;background:#f1f8f2;touch-action:none;user-select:none}.stage img{display:block;width:100%;height:auto;pointer-events:none}.stage img[hidden]{display:none}.layer{position:absolute;inset:0}.zone{position:absolute;border:2px solid #16804c;background:#2da76633;color:#06452b;overflow:hidden;font-weight:700;font-size:13px;padding:3px;pointer-events:none}.marker{position:absolute;transform:translate(-50%,-100%);background:#146b47;color:#fff;border:2px solid #fff;border-radius:16px;padding:5px 9px;font-size:12px;white-space:nowrap;pointer-events:none;box-shadow:0 3px 10px #0004}.panel{margin:18px 0}.items{display:flex;flex-wrap:wrap;gap:8px}.items button{font-size:13px}.hint{color:#567465}#notice{min-height:22px;color:#166b42}input[type=file]{max-width:100%}@media(max-width:600px){body{padding:10px!important}.toolbar{align-items:stretch}.toolbar select,.toolbar button{flex:1}.marker{font-size:10px}}
-.marker.device-selected{background:#f59e0b!important;color:#382100!important;border:3px solid #fff!important;font-weight:800;box-shadow:0 0 0 4px #f59e0b,0 0 0 7px #fff,0 0 20px 8px rgba(245,158,11,.75)!important;z-index:30!important;filter:brightness(1.08)}
-</style><style id="mode-toggle-style">.mode-buttons{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.mode-toggle{border:1px solid #a9cdb8;border-radius:12px;background:#fff;color:#176544;padding:10px 14px;min-height:44px;font-weight:650;cursor:pointer;transition:background .15s,box-shadow .15s}.mode-toggle:hover{background:#eaf7ef}.mode-toggle[aria-pressed="true"]{background:#16804c;color:#fff;border-color:#16804c;box-shadow:0 2px 10px #16804c44}.mode-toggle:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}@media(max-width:600px){.mode-toggle{flex:1 1 42%;padding:10px 8px}}</style><style id="device-marker-clean-style">
-/* Only actual device markers: zone names keep their existing styles. */
-.marker[data-device]{background:transparent!important;border:0!important;box-shadow:none!important;padding:3px 5px!important;border-radius:0!important;color:#125c3c!important;font-size:16px!important;font-weight:700;line-height:1.4;text-shadow:0 1px 2px #fff,0 0 3px #fff;}
-.marker[data-device].device-selected{background:transparent!important;border:0!important;box-shadow:none!important;color:#bd6400!important;font-weight:800!important;text-shadow:0 0 5px #fff,0 0 9px #f59e0b!important;filter:none!important;}
-@media(max-width:600px){.marker[data-device]{font-size:15px!important}}
-</style><style id="device-label-above-style">
-.marker[data-device]{display:flex!important;flex-direction:column!important;align-items:center!important;gap:1px!important;transform:translate(-50%,-100%)!important;font-size:12px!important;font-weight:400!important;line-height:1.25!important;text-align:center!important;}
-.marker[data-device] .device-name{display:block;font-size:12px;font-weight:400;white-space:nowrap;color:inherit;}
-.marker[data-device] .device-pin{display:block;font-size:22px;line-height:1;}
-.marker[data-device].device-selected .device-name{font-weight:500!important;}
-@media(max-width:600px){.marker[data-device]{font-size:12px!important}}
-</style><style id="zone-label-clean-style">
-.zone.zone-rect{display:flex;align-items:center;justify-content:center;text-align:center;padding:3px;box-sizing:border-box;}
-.marker.zone-label{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;color:#155c3b!important;font-size:12px!important;font-weight:500!important;text-shadow:0 1px 2px #fff,0 0 3px #fff;pointer-events:none;}
-</style><style id="editor-toolbar-alignment">
-.editor-toolbar{display:block!important}
-.editor-tools{display:flex;flex-direction:column;gap:8px;width:100%;min-width:0}
-.editor-caption{font-weight:600;color:#176544}
-.editor-tools .mode-buttons{display:flex;align-items:center;flex-wrap:wrap;gap:8px;width:100%}
-.editor-tools .mode-toggle{margin:0;align-self:center;flex:0 0 auto}
-.editor-tools .device-picker{display:inline-flex;align-items:center;gap:8px;margin:0;min-width:0;white-space:nowrap;align-self:center}
-.editor-tools .device-picker select{height:44px;min-height:44px;box-sizing:border-box;margin:0;padding:0 12px;max-width:100%;min-width:190px;width:auto;flex:0 1 auto}
-@media(max-width:600px){.editor-tools .mode-toggle{flex:1 1 42%}.editor-tools .device-picker{flex:1 1 100%;width:100%}.editor-tools .device-picker select{flex:1;min-width:0;width:100%}}
-</style><style id="unified-farm-header">
-/* Shared header and navigation design, based on farm zone management */
-html{background:#fff}body{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#174d35}
-h1,header h1,main h1{font-size:28px!important;font-weight:700!important;line-height:1.3!important;color:#146b47!important;letter-spacing:0!important;margin-top:0!important;margin-bottom:12px!important}
-.farm-main-nav{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:10px!important;background:#fff!important;padding:12px 16px!important;margin:12px 0 20px!important;border:1px solid #d7e8db!important;border-radius:14px!important;box-shadow:0 3px 12px rgba(22,107,66,.06)!important;max-width:none!important}
-.farm-main-nav a{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 1 auto!important;width:auto!important;min-height:42px!important;padding:10px 16px!important;border:1px solid #b7dcc3!important;border-radius:11px!important;background:#eaf7ee!important;color:#105c3e!important;font-family:inherit!important;font-size:14px!important;font-weight:600!important;line-height:1.35!important;text-decoration:none!important;box-shadow:none!important;white-space:normal!important}
-.farm-main-nav a:hover{background:#c9eed6!important;color:#105c3e!important}
-.farm-main-nav a[aria-current="page"]{background:#178353!important;color:#fff!important;border-color:#178353!important}
-@media(max-width:640px){h1,header h1,main h1{font-size:24px!important}.farm-main-nav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important;padding:10px!important}.farm-main-nav a{width:100%!important;min-width:0!important;font-size:14px!important}}
-@media(max-width:390px){.farm-main-nav{grid-template-columns:1fr!important}}
-</style>
-<style>
-/* Logout control aligned with index.html navigation */
-.farm-main-nav{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:10px!important}
-.farm-main-nav .nav-logout-form{margin:0 0 0 auto!important;padding:0!important;display:flex!important;align-items:center!important;background:transparent!important;border:0!important;box-shadow:none!important;width:auto!important}
-.farm-main-nav .nav-logout-button{background:#dc3545!important;color:#fff!important;border:1px solid #dc3545!important;border-radius:9px!important;font-size:14px!important;font-weight:600!important;min-height:42px!important;padding:9px 16px!important;cursor:pointer!important;white-space:nowrap!important}
-.farm-main-nav .nav-logout-button:hover{background:#b42332!important;border-color:#b42332!important}
-@media(max-width:640px){.farm-main-nav .nav-logout-form{margin-left:auto!important}}
-</style><style id="index-nav-unified-final">
-/* Navigation layout matches index.html, including mobile logout row. */
-.farm-main-nav{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:10px!important;background:#fff!important;padding:12px 16px!important;margin:12px 0 20px!important;border:1px solid #d7e8db!important;border-radius:14px!important;box-shadow:0 3px 12px rgba(22,107,66,.06)!important;max-width:none!important;width:auto!important;box-sizing:border-box!important}
-.farm-main-nav>a{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 1 auto!important;width:auto!important;min-height:42px!important;padding:10px 16px!important;border:1px solid #b7dcc3!important;border-radius:11px!important;background:#eaf7ee!important;color:#105c3e!important;font-family:inherit!important;font-size:14px!important;font-weight:600!important;line-height:1.35!important;text-decoration:none!important;box-shadow:none!important;white-space:normal!important;box-sizing:border-box!important}
-.farm-main-nav>a:hover{background:#c9eed6!important;color:#105c3e!important}
-.farm-main-nav>a[aria-current="page"]{background:#178353!important;color:#fff!important;border-color:#178353!important}
-.farm-main-nav>.nav-logout-form{display:flex!important;align-items:center!important;justify-content:center!important;margin:0 0 0 auto!important;padding:0!important;width:auto!important;min-height:42px!important;border:0!important;background:transparent!important;box-shadow:none!important;transform:none!important;align-self:center!important}
-.farm-main-nav .nav-logout-button{display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;min-height:42px!important;height:42px!important;margin:0!important;padding:10px 16px!important;background:#c62828!important;color:#fff!important;border:1px solid #b91c1c!important;border-radius:11px!important;font-family:inherit!important;font-size:14px!important;font-weight:600!important;line-height:20px!important;cursor:pointer!important;width:auto!important}
-.farm-main-nav .nav-logout-button:hover{background:#a61b1b!important}
-.farm-main-nav .nav-logout-button:focus-visible{outline:3px solid #fca5a5;outline-offset:2px}
-@media(max-width:640px){.farm-main-nav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;padding:10px!important}.farm-main-nav>a{width:100%!important;min-width:0!important;font-size:14px!important}.farm-main-nav>.nav-logout-form{grid-column:1/-1!important;margin:0!important;width:100%!important}.farm-main-nav .nav-logout-button{width:100%!important}}
-@media(max-width:390px){.farm-main-nav{grid-template-columns:1fr!important}}
-</style>
-</head><body><h1>🌱 农场分区管理</h1><nav class="farm-main-nav" aria-label="网站导航"><a href="/">传感器监控</a><a href="/switches">开关控制</a><a href="/tables">数据表</a><a href="/devices">设备管理</a><a href="/farm-map" aria-current="page">农场地图</a><a href="/farm-overview">农场地图总览</a>{% if logout_csrf_token is defined %}<form class="nav-logout-form" method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ logout_csrf_token }}"><button type="submit" class="nav-logout-button">退出登录</button></form>{% else %}<form class="nav-logout-form" method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ session.get('csrf_token','') }}"><button type="submit" class="nav-logout-button">退出登录</button></form>{% endif %}</nav>
-<section class="panel"><h2>地图与绘制工具</h2><form id="uploadForm" class="toolbar"><label>上传 JPG 地图 <input type="file" id="mapFile" accept="image/jpeg" required></label><button type="submit">上传地图</button></form><p class="hint">重新上传地图会清空旧区域及设备位置。请先备份原地图与数据库。</p><div class="toolbar editor-toolbar"><div class="editor-tools"><span class="editor-caption">编辑模式</span><div id="modeButtons" class="mode-buttons" role="group" aria-label="编辑模式"><button type="button" class="mode-toggle" data-mode="zone" aria-pressed="false" title="矩形：拖拽">▭ 矩形</button><button type="button" class="mode-toggle" data-mode="circle" aria-pressed="false" title="圆形：中心向外拖拽">◯ 圆形</button><button type="button" class="mode-toggle" data-mode="ellipse" aria-pressed="false" title="椭圆：拖拽确定外接矩形">⬭ 椭圆</button><button type="button" class="mode-toggle" data-mode="polygon" aria-pressed="false" title="多边形：逐点点击">⬡ 多边形</button><button type="button" class="mode-toggle" data-mode="device" aria-pressed="false" title="点击标记设备">📍 标记设备</button><label class="device-picker">设备 <select id="device"><option value="">选择已注册设备</option></select></label></div><select id="mode" aria-label="编辑模式" hidden><option value="idle" selected>未选择工具</option><option value="zone">矩形：拖拽</option><option value="circle">圆形：中心向外拖拽</option><option value="ellipse">椭圆：拖拽确定外接矩形</option><option value="polygon">多边形：逐点点击</option><option value="move">选择区域：单击选中、拖动移动、双击改名、Delete 删除</option><option value="device">点击标记设备</option></select></div></div><p id="notice" role="status" aria-live="polite"></p><div id="stage" class="stage"><img id="mapImage" alt="农场地图" hidden><div id="layer" class="layer"></div></div><p class="hint">桌面端拖拽或手机触屏拖动可绘制矩形区域。选择设备模式后点击地图设置设备位置。</p></section>
+{% extends "base.html" %}
+{% set active_page = 'map' %}
+{% block title %}农场地图{% endblock %}
+{% block eyebrow %}数据与资产 · FARM MAP{% endblock %}
+{% block page_title %}农场地图{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='farm-pages.css') }}">{% endblock %}
 
+{% block content %}
+<div class="page-lead">
+  <p>上传农场底图，在地图上绘制地块分区，并标注设备的实际位置。区域与点位会同步显示在只读的农场总览中。</p>
+  <div class="page-lead-actions">
+    <a class="btn btn-secondary" href="{{ url_for('farm_overview_page') }}">
+      <svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg>
+      查看农场总览
+    </a>
+  </div>
+</div>
+
+<div class="map-workspace">
+  <section class="panel map-editor-panel" aria-labelledby="mapTitle">
+    <header class="panel-head">
+      <div>
+        <h2 id="mapTitle">农场底图</h2>
+        <p>使用绘制工具，在上传的底图上绘制地块或标注设备。</p>
+      </div>
+      <div class="map-meta-chips">
+        <span class="chip" id="zoneCountChip">分区 0</span>
+        <span class="chip chip-lime" id="positionCountChip">点位 0</span>
+      </div>
+    </header>
+    <div id="stage" class="map-stage-editor is-empty">
+      <img id="mapImage" alt="农场地图" hidden>
+      <div id="layer" class="map-layer"></div>
+      <div id="stageEmpty" class="map-empty">
+        <span class="map-empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg></span>
+        <strong>上传一张农场底图</strong>
+        <p>支持 JPG 格式，上传后即可在地图上绘制分区，并为已注册设备标记位置。</p>
+        <button class="btn btn-primary btn-sm" type="button" id="emptyUploadBtn">
+          <svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg>
+          上传 JPG 底图
+        </button>
+      </div>
+    </div>
+    <footer class="editor-foot">
+      <span id="notice" role="status" aria-live="polite">正在加载农场地图…</span>
+      <div class="editor-legend" aria-label="地图图例">
+        <span><i class="legend-zone" aria-hidden="true"></i>地块</span>
+        <span><i class="legend-selected" aria-hidden="true"></i>已选中</span>
+        <span><i class="legend-device" aria-hidden="true"></i>设备</span>
+      </div>
+    </footer>
+  </section>
+
+  <aside class="map-side" aria-label="地图编辑工具">
+    <section class="panel editor-panel" aria-labelledby="toolsTitle">
+      <div class="side-panel-head">
+        <span class="side-panel-icon"><svg class="icon" aria-hidden="true"><use href="#i-sliders"></use></svg></span>
+        <div>
+          <h2 id="toolsTitle">绘制工具</h2>
+          <p>选择工具后在地图上拖动或点击。</p>
+        </div>
+      </div>
+      <span class="field-label" id="modeLabel">编辑模式</span>
+      <div id="modeButtons" class="mode-grid" role="group" aria-labelledby="modeLabel">
+        <button type="button" class="mode-button" data-mode="zone" aria-pressed="false" title="矩形：按住并拖动">
+          <svg class="icon" aria-hidden="true"><use href="#i-rect"></use></svg><span>矩形地块</span>
+        </button>
+        <button type="button" class="mode-button" data-mode="circle" aria-pressed="false" title="圆形：从圆心向外拖动">
+          <svg class="icon" aria-hidden="true"><use href="#i-circle"></use></svg><span>圆形地块</span>
+        </button>
+        <button type="button" class="mode-button" data-mode="ellipse" aria-pressed="false" title="椭圆：按外接矩形拖动">
+          <svg class="icon" aria-hidden="true"><use href="#i-ellipse"></use></svg><span>椭圆地块</span>
+        </button>
+        <button type="button" class="mode-button" data-mode="polygon" aria-pressed="false" title="多边形：逐点点击，再次点击完成">
+          <svg class="icon" aria-hidden="true"><use href="#i-polygon"></use></svg><span>多边形</span>
+        </button>
+        <button type="button" class="mode-button" data-mode="device" aria-pressed="false" title="标记设备：先选择设备，再点击地图">
+          <svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg><span>标记设备</span>
+        </button>
+      </div>
+      <select id="mode" aria-label="编辑模式" hidden>
+        <option value="idle" selected>未选择工具</option>
+        <option value="zone">矩形：拖拽</option>
+        <option value="circle">圆形：中心向外拖拽</option>
+        <option value="ellipse">椭圆：拖拽确定外接矩形</option>
+        <option value="polygon">多边形：逐点点击</option>
+        <option value="move">选择区域</option>
+        <option value="device">点击标记设备</option>
+      </select>
+      <label class="device-picker" for="device">
+        <span>标记设备</span>
+        <select id="device">
+          <option value="">选择已注册设备</option>
+        </select>
+      </label>
+      <button id="finishPolygon" class="btn btn-primary btn-block" type="button" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+        完成多边形
+      </button>
+      <p id="modeHint" class="mode-hint">默认状态下，单击选中地块、按住拖动可平移；双击可改名，按 Delete 可删除。</p>
+    </section>
+
+    <section class="panel selection-panel" aria-labelledby="selectionTitle">
+      <div class="side-panel-head">
+        <span class="side-panel-icon"><svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg></span>
+        <div>
+          <h2 id="selectionTitle">地块管理</h2>
+          <p>对当前选中的地块执行操作。</p>
+        </div>
+      </div>
+      <p id="selectionEmpty" class="selection-empty">单击地图中的地块即可选中，支持拖动、重命名或删除。</p>
+      <div id="selectionContent" hidden>
+        <div class="selected-zone-head">
+          <span class="selected-zone-swatch" aria-hidden="true"></span>
+          <strong id="selectedZoneName"></strong>
+        </div>
+        <p class="selected-zone-meta" id="selectedZoneMeta"></p>
+        <div class="selection-actions">
+          <button class="btn btn-secondary btn-sm" type="button" id="renameZoneBtn">
+            <svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg>重命名
+          </button>
+          <button class="btn btn-danger-soft btn-sm" type="button" id="deleteZoneBtn">
+            <svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg>删除地块
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <details class="panel upload-panel" id="uploadPanel">
+      <summary>
+        <span class="upload-summary-copy">
+          <svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg>
+          更换农场底图
+        </span>
+        <svg class="icon upload-chevron" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+      </summary>
+      <form id="uploadForm" class="upload-form">
+        <label class="file-drop" for="mapFile">
+          <span class="file-drop-icon"><svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg></span>
+          <span class="file-drop-copy">
+            <strong id="fileLabel">选择 JPG 图片</strong>
+            <small>支持 JPG，最大 8 MB</small>
+          </span>
+          <input type="file" id="mapFile" accept="image/jpeg" required>
+        </label>
+        <button class="btn btn-primary btn-block" type="submit">上传并替换底图</button>
+        <p class="hint">上传新底图会清空已有区域及设备位置，请先确认不再需要当前标注。</p>
+      </form>
+    </details>
+
+    <section class="panel editor-tips" aria-labelledby="tipsTitle">
+      <h2 id="tipsTitle">操作提示</h2>
+      <ul>
+        <li>默认状态下，单击选中地块并按住拖动；双击地块可改名，按 <span class="tip-key">Delete</span> 可删除。</li>
+        <li>按住设备标记拖动，可直接调整设备所在位置。</li>
+        <li>多边形至少需要 3 个顶点，点击“多边形”按钮或“完成多边形”保存。</li>
+        <li>重新上传底图会清空全部分区与点位，请提前备份地图和数据库。</li>
+      </ul>
+    </section>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
 <script>
-(()=>{'use strict';const $=id=>document.getElementById(id),stage=$('stage'),layer=$('layer'),img=$('mapImage');const csrf={{ session.get('csrf_token','')|tojson }};let data={zones:[],positions:[],devices:[],has_map:false},start=null,preview=null,poly=[],editing=null,moving=null,dragMove=null,selected=null,selectedDevice=null;
-function notice(t){$('notice').textContent=t}
-async function api(path,method='GET',payload=null){let headers={'X-CSRF-Token':csrf};let body=null;if(payload instanceof FormData)body=payload;else if(payload!==null){headers['Content-Type']='application/json';body=JSON.stringify(payload)}let r=await fetch(path,{method,headers,body,credentials:'same-origin'});if(!r.ok)throw Error('HTTP '+r.status+' '+(await r.text()).slice(0,150));return r.json()}
-function point(e){const r=$('mapImage').getBoundingClientRect();return {x:Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y:Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))}}
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const stage = $('stage');
+  const layer = $('layer');
+  const img = $('mapImage');
+  const modeSelect = $('mode');
+  const modeButtons = $('modeButtons');
+  const deviceSelect = $('device');
+  const noticeNode = $('notice');
+  const stageEmpty = $('stageEmpty');
+  const uploadPanel = $('uploadPanel');
+  const mapFile = $('mapFile');
+  const fileLabel = $('fileLabel');
+  const csrf = {{ session.get('csrf_token', '')|tojson }};
 
-function insideShape(shape,g,x,y){if(shape==='rect')return x>=g.x&&x<=g.x+g.w&&y>=g.y&&y<=g.y+g.h;if(shape==='circle'||shape==='ellipse'){const rx=shape==='circle'?g.r:g.rx,ry=shape==='circle'?g.r:g.ry;return ((x-g.x)/rx)**2+((y-g.y)/ry)**2<=1}let inside=false;const pts=g.points||[];for(let i=0,j=pts.length-1;i<pts.length;j=i++){const a=pts[i],b=pts[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])inside=!inside}return inside}
-function hitZone(z,x,y){let g;try{g=JSON.parse(z.geometry||'{}')}catch(e){return false}return insideShape(z.shape||'rect',Object.keys(g).length?g:z,x,y)}
-function pickZone(x,y){return [...data.zones].reverse().find(z=>hitZone(z,x,y))||null}
-function selectZone(z){selected=z;moving=z;notice(z?'已选中 '+z.name+'。拖动移动，双击改名，按 Delete 删除。':'已取消选择');draw()}
-function translated(g,shape,dx,dy){const q=JSON.parse(JSON.stringify(g));if(shape==='polygon'){q.points=(q.points||[]).map(([x,y])=>[x+dx,y+dy]);if(q.points.some(([x,y])=>x<0||x>1||y<0||y>1))return null}else if(shape==='rect'){q.x+=dx;q.y+=dy;if(q.x<0||q.y<0||q.x+q.w>1||q.y+q.h>1)return null}else{q.x+=dx;q.y+=dy;const rx=shape==='ellipse'?q.rx:q.r,ry=shape==='ellipse'?q.ry:q.r;if(q.x-rx<0||q.x+rx>1||q.y-ry<0||q.y+ry>1)return null}return q}
-function div(cls,style,text){let el=document.createElement('div');el.className=cls;Object.assign(el.style,style);el.textContent=text;return el}
-function draw(){layer.replaceChildren();for(const z of data.zones){let geo={};try{geo=JSON.parse(z.geometry||'{}')}catch(e){};const shape=z.shape||'rect',active=selected&&selected.id===z.id;if(shape==='rect'){geo=Object.keys(geo).length?geo:z;layer.append(div('zone zone-rect',{left:geo.x*100+'%',top:geo.y*100+'%',width:geo.w*100+'%',height:geo.h*100+'%',...(active?{border:'4px dashed #ff8c00',background:'rgba(255,205,40,.43)',color:'#4a2900',boxShadow:'0 0 6px #f59e0b',zIndex:'5'}:{})},z.name))}else{const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 1000 1000');svg.setAttribute('preserveAspectRatio','none');Object.assign(svg.style,{position:'absolute',inset:0,width:'100%',height:'100%',pointerEvents:'none'});const el=document.createElementNS('http://www.w3.org/2000/svg',(shape==='circle'||shape==='ellipse')?'ellipse':'polygon');if(shape==='circle'||shape==='ellipse'){el.setAttribute('cx',geo.x*1000);el.setAttribute('cy',geo.y*1000);el.setAttribute('rx',shape==='ellipse'?geo.rx*1000:geo.r*1000*stage.clientHeight/stage.clientWidth);el.setAttribute('ry',shape==='ellipse'?geo.ry*1000:geo.r*1000)}else el.setAttribute('points',(geo.points||[]).map(p=>p[0]*1000+','+p[1]*1000).join(' '));el.setAttribute('fill',active?'rgba(255,205,40,.43)':'#2da76644');el.setAttribute('stroke',active?'#ff8c00':'#16804c');el.setAttribute('vector-effect','non-scaling-stroke');el.setAttribute('stroke-width',active?'4':'2');if(active){el.setAttribute('stroke-dasharray','18 8');svg.style.filter='drop-shadow(0 0 6px #f59e0b)';svg.style.zIndex='5'}svg.append(el);layer.append(svg);const anchor=(shape==='circle'||shape==='ellipse')?[geo.x,geo.y]:(()=>{
- const pts=geo.points||[];if(!pts.length)return null;
- // Area-weighted centroid, with a safe fallback for degenerate polygons.
- let twiceArea=0,cx=0,cy=0;
- for(let i=0;i<pts.length;i++){
-  const a=pts[i],b=pts[(i+1)%pts.length],cross=a[0]*b[1]-b[0]*a[1];
-  twiceArea+=cross;cx+=(a[0]+b[0])*cross;cy+=(a[1]+b[1])*cross;
- }
- if(Math.abs(twiceArea)>1e-10)return [cx/(3*twiceArea),cy/(3*twiceArea)];
- return [pts.reduce((v,p)=>v+p[0],0)/pts.length,pts.reduce((v,p)=>v+p[1],0)/pts.length];
-})();if(anchor)layer.append(div('marker zone-label',{left:anchor[0]*100+'%',top:anchor[1]*100+'%',transform:'translate(-50%,-50%)',...(active?{fontWeight:'700',zIndex:'6'}:{})},z.name))}}if(selected){const selectedZone=data.zones.find(z=>z.id===selected.id);if(selectedZone){let g=JSON.parse(selectedZone.geometry||'{}');const badge=div('marker',{left:'4%',top:'6%',background:'#a9680c'},'✓ 已选中：'+selectedZone.name);layer.append(badge)}}for(const p of data.positions){const m=div('marker',{left:p.x*100+'%',top:p.y*100+'%',pointerEvents:'auto',cursor:'grab',zIndex:'12',touchAction:'none'},'📍 '+p.device);m.replaceChildren();const label=document.createElement('span');label.className='device-name';label.textContent=p.device;const pin=document.createElement('span');pin.className='device-pin';pin.textContent='📍';m.append(label,pin);m.dataset.device=p.device;if(selectedDevice===p.device)m.classList.add('device-selected');m.title='单击并拖动以移动设备：'+p.device;m.addEventListener('pointerdown',e=>{if(e.button!==0||$('mode').value!=='idle')return;e.stopPropagation();e.preventDefault();const initial={x:p.x,y:p.y},origin=point(e);let changed=false;m.setPointerCapture(e.pointerId);selected=null;moving=null;selectedDevice=p.device;layer.querySelectorAll('[data-device]').forEach(el=>el.classList.toggle('device-selected',el.dataset.device===p.device));m.style.cursor='grabbing';const onMove=ev=>{const now=point(ev);const x=Math.max(0,Math.min(1,initial.x+now.x-origin.x)),y=Math.max(0,Math.min(1,initial.y+now.y-origin.y));changed=changed||Math.hypot(x-initial.x,y-initial.y)>0.001;m.style.left=x*100+'%';m.style.top=y*100+'%';m.dataset.x=x;m.dataset.y=y};const finish=async ev=>{m.removeEventListener('pointermove',onMove);m.removeEventListener('pointerup',finish);m.removeEventListener('pointercancel',cancel);m.style.cursor='grab';if(!changed)return;try{await api('/api/farm-map/positions','PUT',{device:p.device,x:Number(m.dataset.x),y:Number(m.dataset.y)});await load();notice('设备位置已保存：'+p.device)}catch(err){await load();notice('移动失败：'+err.message)}};const cancel=()=>{m.removeEventListener('pointermove',onMove);m.removeEventListener('pointerup',finish);m.removeEventListener('pointercancel',cancel);m.style.left=initial.x*100+'%';m.style.top=initial.y*100+'%';m.style.cursor='grab'};m.addEventListener('pointermove',onMove);m.addEventListener('pointerup',finish);m.addEventListener('pointercancel',cancel)});m.addEventListener('click',e=>{e.stopPropagation();selected=null;moving=null;selectedDevice=p.device;layer.querySelectorAll('[data-device]').forEach(el=>el.classList.toggle('device-selected',el.dataset.device===p.device));notice('已选中设备：'+p.device+'，拖动标记可调整位置')});m.addEventListener('dblclick',e=>e.stopPropagation());layer.append(m)}}
-function list(){ /* 底部列表已移除，地图上的区域和设备仍由 draw() 显示。 */ }
-async function load(){try{data=await api('/api/farm-map');if(selectedDevice&&!data.positions.some(p=>p.device===selectedDevice))selectedDevice=null;const selected=$('device').value;$('device').replaceChildren(new Option('选择已注册设备',''));data.devices.forEach(d=>$('device').add(new Option(d,d)));$('device').value=data.devices.includes(selected)?selected:'';img.hidden=!data.has_map;if(data.has_map){img.src='/farm-map/image?v='+Date.now();img.onload=()=>{stage.style.aspectRatio='auto';draw()}}else{stage.style.aspectRatio='16/9';notice('请先上传 JPG 地图')}draw();list()}catch(e){notice(e.message)}}
-function previewPoly(){draw();if(!poly.length)return;const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 1000 1000');svg.setAttribute('preserveAspectRatio','none');Object.assign(svg.style,{position:'absolute',inset:0,width:'100%',height:'100%',pointerEvents:'none'});const el=document.createElementNS('http://www.w3.org/2000/svg','polyline');el.setAttribute('points',poly.map(p=>p[0]*1000+','+p[1]*1000).join(' '));el.setAttribute('stroke','#e28a20');el.setAttribute('stroke-width','5');el.setAttribute('fill','none');svg.append(el);layer.append(svg)}
-async function saveShape(payload){const name=editing?.name||prompt('区域名称');if(!name?.trim())return;const path=editing?'/api/farm-map/zones/'+editing.id:'/api/farm-map/zones';await api(path,editing?'PATCH':'POST',{...payload,name:name.trim()});editing=null;poly=[];await load();notice('区域已保存')}
-stage.addEventListener('pointerdown',e=>{if(!data.has_map)return;const mode=$('mode').value;if(mode==='polygon'||mode==='device')return;if(mode==='idle'){const p=point(e),hit=pickZone(p.x,p.y);if(hit){selectedDevice=null;selectZone(hit)}else{selected=null;moving=null;selectedDevice=null;draw();return}if(!moving)return;dragMove={p:point(e),geo:JSON.parse(moving.geometry||'{}'),positions:data.positions.map(p=>({...p}))};stage.setPointerCapture(e.pointerId);return}start=point(e);stage.setPointerCapture(e.pointerId);preview=div('zone',{},'预览');layer.append(preview)});
-stage.addEventListener('pointermove',e=>{if(dragMove){const p=point(e);const g=translated(dragMove.geo,moving.shape,p.x-dragMove.p.x,p.y-dragMove.p.y);if(g){const z=data.zones.find(z=>z.id===moving.id);if(z){z.geometry=JSON.stringify(g);data.positions=dragMove.positions.map(p=>insideShape(moving.shape,dragMove.geo,p.x,p.y)?{...p,x:p.x+(point(e).x-dragMove.p.x),y:p.y+(point(e).y-dragMove.p.y)}:p);draw()}}return}if(!start||!preview)return;const p=point(e),mode=$('mode').value;let x=Math.min(start.x,p.x),y=Math.min(start.y,p.y),w=Math.abs(start.x-p.x),h=Math.abs(start.y-p.y);if(mode==='ellipse'){preview.style.borderRadius='50%'}else if(mode==='circle'){const r=Math.min(Math.hypot((p.x-start.x)*stage.clientWidth/stage.clientHeight,p.y-start.y),start.x,start.y,1-start.x,1-start.y);x=start.x-r*stage.clientHeight/stage.clientWidth;y=start.y-r;w=2*r*stage.clientHeight/stage.clientWidth;h=2*r;preview.style.borderRadius='50%'}Object.assign(preview.style,{left:x*100+'%',top:y*100+'%',width:w*100+'%',height:h*100+'%'})});
-stage.addEventListener('pointercancel',()=>{start=null;preview?.remove();preview=null});
-stage.addEventListener('pointerup',async e=>{if(dragMove){const p=point(e),move=dragMove,g=translated(move.geo,moving.shape,p.x-move.p.x,p.y-move.p.y);dragMove=null;if(g){try{await api('/api/farm-map/zones/'+moving.id+'/move','POST',{dx:p.x-move.p.x,dy:p.y-move.p.y});await load();moving=data.zones.find(z=>z.id===moving.id);notice('区域位置已保存')}catch(err){notice(err.message);await load()}}else{notice('移动超出地图范围');await load()}return}if(!start)return;const p=point(e),mode=$('mode').value;preview?.remove();preview=null;try{if(mode==='ellipse'){const rx=Math.abs(p.x-start.x)/2,ry=Math.abs(p.y-start.y)/2;if(rx<.0025||ry<.0025)throw Error('椭圆太小');await saveShape({shape:'ellipse',x:(start.x+p.x)/2,y:(start.y+p.y)/2,rx,ry})}else if(mode==='circle'){const r=Math.min(Math.hypot((p.x-start.x)*stage.clientWidth/stage.clientHeight,p.y-start.y),start.x,start.y,1-start.x,1-start.y);if(r<.005)throw Error('圆形半径太小');await saveShape({shape:'circle',x:start.x,y:start.y,r})}else{const geo={x:Math.min(start.x,p.x),y:Math.min(start.y,p.y),w:Math.abs(start.x-p.x),h:Math.abs(start.y-p.y)};if(geo.w<.005||geo.h<.005)throw Error('区域太小');await saveShape({shape:'rect',...geo})}}catch(err){notice(err.message)}finally{start=null}});
-stage.addEventListener('click',async e=>{if(!data.has_map)return;const mode=$('mode').value,p=point(e);if(mode==='idle'){const hit=pickZone(p.x,p.y);if(hit){selectedDevice=null;selectZone(hit)}else{selected=null;moving=null;selectedDevice=null;draw()}return}try{if(mode==='polygon'){if(poly.length>=60)throw Error('最多 60 个顶点');poly.push([p.x,p.y]);previewPoly();notice('已添加 '+poly.length+' 个顶点，再次点击“多边形”按钮保存')}else if(mode==='device'){const device=$('device').value;if(!device)throw Error('请先选择设备');await api('/api/farm-map/positions','PUT',{device,x:p.x,y:p.y});await load();notice('位置已保存')}}catch(err){notice(err.message)}});
-stage.addEventListener('dblclick',async e=>{if($('mode').value!=='idle')return;e.preventDefault();const p=point(e),z=pickZone(p.x,p.y);if(!z)return;selectZone(z);const name=prompt('修改区域名称',z.name);if(!name||!name.trim())return;try{await api('/api/farm-map/zones/'+z.id,'PATCH',{name:name.trim()});await load();selected=data.zones.find(v=>v.id===z.id);moving=selected;draw();notice('名称已修改')}catch(err){notice(err.message)}});
-document.addEventListener('keydown',async e=>{if(e.key!=='Delete'&&e.key!=='Del')return;if(['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)||document.activeElement?.isContentEditable)return;if(!selected||$('mode').value!=='idle')return;e.preventDefault();const z=selected;if(!confirm('删除区域 '+z.name+'？设备标记将保留。'))return;try{await api('/api/farm-map/zones/'+z.id,'DELETE');selected=null;moving=null;await load();notice('区域已删除，设备位置已保留')}catch(err){notice(err.message)}});
+  const MODE_HINTS = {
+    idle: '默认状态下，单击选中地块、按住拖动可平移；双击可改名，按 Delete 可删除。',
+    zone: '按住并拖动，绘制矩形地块。',
+    circle: '从圆心按住并向外拖动，绘制圆形地块。',
+    ellipse: '按住并拖动，按外接矩形范围绘制椭圆地块。',
+    polygon: '逐点点击地图添加顶点，至少 3 个顶点后再次点击“多边形”或“完成多边形”保存。',
+    device: '先选择要标记的设备，然后点击地图放置该设备的点位。'
+  };
+  const SHAPE_NAMES = { rect: '矩形', circle: '圆形', ellipse: '椭圆', polygon: '多边形' };
 
-$('mode').addEventListener('change',()=>{poly=[];editing=null;moving=null;selected=null;dragMove=null;draw()});
-let polygonSaving=false;
-document.addEventListener('farm-map:finish-polygon',async()=>{
- if($('mode').value!=='polygon'||polygonSaving)return;
- if(poly.length<3){notice('至少需要三个顶点才能完成多边形');return;}
- polygonSaving=true;
- try{await saveShape({shape:'polygon',points:poly.map(p=>[...p])});}
- catch(err){notice('多边形保存失败：'+err.message)}
- finally{polygonSaving=false;}
-});
+  let data = { zones: [], positions: [], devices: [], has_map: false };
+  let selectedZoneId = null;
+  let selectedDevice = null;
+  let dragZone = null;
+  let dragDevice = null;
+  let drawing = null;
+  let poly = [];
+  let polygonSaving = false;
+  let imageVersion = 0;
+  let resizeTimer = null;
+  let initialLoad = true;
 
-$('uploadForm').addEventListener('submit',async e=>{e.preventDefault();const file=$('mapFile').files[0];if(!file)return;if(!confirm('上传新地图将清空旧区域和位置标记，继续？'))return;let form=new FormData();form.append('map',file);try{await api('/api/farm-map/upload','POST',form);await load();notice('地图已上传')}catch(err){notice(err.message)}});load();})();
-</script><script>// Toggle buttons keep the original mode select and change handlers working.
-const modeSelect=document.getElementById('mode');
-const modeButtons=document.getElementById('modeButtons');
-function syncModeButtons(){modeButtons.querySelectorAll('[data-mode]').forEach(b=>{const active=b.dataset.mode===modeSelect.value;b.setAttribute('aria-pressed',String(active));});}
-modeButtons.addEventListener('click',async e=>{
- const b=e.target.closest('button[data-mode]');if(!b)return;
- if(b.dataset.mode==='polygon'&&modeSelect.value==='polygon'){
-   document.dispatchEvent(new CustomEvent('farm-map:finish-polygon'));
-   return;
- }
- modeSelect.value=(modeSelect.value===b.dataset.mode?'idle':b.dataset.mode);
- modeSelect.dispatchEvent(new Event('change',{bubbles:true}));
- syncModeButtons();
-});
-modeSelect.addEventListener('change',syncModeButtons);
-syncModeButtons();
-</script></body></html>
+  function notice(message, isError) {
+    noticeNode.textContent = message;
+    noticeNode.classList.toggle('is-error', Boolean(isError));
+  }
+
+  async function api(path, method = 'GET', payload = null) {
+    const headers = { 'Accept': 'application/json', 'X-CSRF-Token': csrf };
+    let body = null;
+    if (payload instanceof FormData) body = payload;
+    else if (payload !== null) {
+      headers['Content-Type'] = 'application/json';
+      body = JSON.stringify(payload);
+    }
+    const response = await fetch(path, { method, headers, body, credentials: 'same-origin' });
+    if (!response.ok) {
+      let detail = '';
+      try {
+        const text = await response.text();
+        try {
+          const parsed = JSON.parse(text);
+          detail = parsed.error || parsed.message || '';
+        } catch (error) {
+          const doc = new DOMParser().parseFromString(text, 'text/html');
+          const paragraph = doc.querySelector('p');
+          detail = (paragraph && paragraph.textContent) || doc.title || '';
+        }
+      } catch (error) { detail = ''; }
+      throw new Error(detail ? detail.slice(0, 140) : '请求失败（HTTP ' + response.status + '）');
+    }
+    return response.json();
+  }
+
+  function point(event) {
+    const rect = img.getBoundingClientRect();
+    return {
+      x: Math.min(1, Math.max(0, (event.clientX - rect.left) / Math.max(1, rect.width))),
+      y: Math.min(1, Math.max(0, (event.clientY - rect.top) / Math.max(1, rect.height)))
+    };
+  }
+
+  function clamp(value) { return Math.min(1, Math.max(0, value)); }
+  function clone(value) { return JSON.parse(JSON.stringify(value)); }
+  function element(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  function svgIcon(href) {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('class', 'icon');
+    svg.setAttribute('aria-hidden', 'true');
+    const use = document.createElementNS(SVG_NS, 'use');
+    use.setAttribute('href', href);
+    svg.appendChild(use);
+    return svg;
+  }
+
+  function parseGeometry(zone) {
+    let geo = {};
+    try { geo = JSON.parse(zone.geometry || '{}'); } catch (error) { geo = {}; }
+    if (!geo || !Object.keys(geo).length) {
+      geo = { x: zone.x, y: zone.y, w: zone.w, h: zone.h };
+    }
+    return geo;
+  }
+
+  function insideShape(shape, geo, x, y) {
+    if (shape === 'rect') return x >= geo.x && x <= geo.x + geo.w && y >= geo.y && y <= geo.y + geo.h;
+    if (shape === 'circle' || shape === 'ellipse') {
+      const rx = shape === 'circle' ? geo.r : geo.rx;
+      const ry = shape === 'circle' ? geo.r : geo.ry;
+      return Math.pow((x - geo.x) / rx, 2) + Math.pow((y - geo.y) / ry, 2) <= 1;
+    }
+    const points = geo.points || [];
+    let inside = false;
+    for (let i = 0, j = points.length - 1; i < points.length; j = i, i += 1) {
+      const a = points[i];
+      const b = points[j];
+      if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside;
+    }
+    return inside;
+  }
+
+  function pickZone(x, y) {
+    for (let i = data.zones.length - 1; i >= 0; i -= 1) {
+      const zone = data.zones[i];
+      if (insideShape(zone.shape || 'rect', parseGeometry(zone), x, y)) return zone;
+    }
+    return null;
+  }
+
+  function translated(geo, shape, dx, dy) {
+    const next = clone(geo);
+    if (shape === 'polygon') {
+      next.points = (next.points || []).map(([x, y]) => [x + dx, y + dy]);
+      if (next.points.some(([x, y]) => x < 0 || x > 1 || y < 0 || y > 1)) return null;
+    } else if (shape === 'rect') {
+      next.x += dx;
+      next.y += dy;
+      if (next.x < 0 || next.y < 0 || next.x + next.w > 1 || next.y + next.h > 1) return null;
+    } else {
+      next.x += dx;
+      next.y += dy;
+      const rx = shape === 'ellipse' ? next.rx : next.r;
+      const ry = shape === 'ellipse' ? next.ry : next.r;
+      if (next.x - rx < 0 || next.x + rx > 1 || next.y - ry < 0 || next.y + ry > 1) return null;
+    }
+    return next;
+  }
+
+  function centroid(points) {
+    if (!points.length) return [0.5, 0.5];
+    let twiceArea = 0;
+    let cx = 0;
+    let cy = 0;
+    for (let i = 0; i < points.length; i += 1) {
+      const a = points[i];
+      const b = points[(i + 1) % points.length];
+      const cross = a[0] * b[1] - b[0] * a[1];
+      twiceArea += cross;
+      cx += (a[0] + b[0]) * cross;
+      cy += (a[1] + b[1]) * cross;
+    }
+    if (Math.abs(twiceArea) > 1e-10) return [cx / (3 * twiceArea), cy / (3 * twiceArea)];
+    return [
+      points.reduce((sum, p) => sum + p[0], 0) / points.length,
+      points.reduce((sum, p) => sum + p[1], 0) / points.length
+    ];
+  }
+
+  function drawZone(zone) {
+    const shape = zone.shape || 'rect';
+    const geo = parseGeometry(zone);
+    const active = zone.id === selectedZoneId;
+    if (shape === 'rect') {
+      const box = element('div', 'editor-zone' + (active ? ' zone-selected' : ''), zone.name);
+      Object.assign(box.style, {
+        left: geo.x * 100 + '%',
+        top: geo.y * 100 + '%',
+        width: geo.w * 100 + '%',
+        height: geo.h * 100 + '%'
+      });
+      layer.appendChild(box);
+      return;
+    }
+
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('class', 'editor-shape' + (active ? ' zone-selected' : ''));
+    svg.setAttribute('viewBox', '0 0 1000 1000');
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svg.setAttribute('aria-hidden', 'true');
+    const shapeNode = document.createElementNS(SVG_NS, shape === 'polygon' ? 'polygon' : 'ellipse');
+    let anchor;
+    if (shape === 'polygon') {
+      shapeNode.setAttribute('points', (geo.points || []).map((p) => p[0] * 1000 + ',' + p[1] * 1000).join(' '));
+      anchor = centroid(geo.points || []);
+    } else {
+      shapeNode.setAttribute('cx', geo.x * 1000);
+      shapeNode.setAttribute('cy', geo.y * 1000);
+      shapeNode.setAttribute('rx', (shape === 'ellipse' ? geo.rx : geo.r * img.clientHeight / Math.max(1, img.clientWidth)) * 1000);
+      shapeNode.setAttribute('ry', (shape === 'ellipse' ? geo.ry : geo.r) * 1000);
+      anchor = [geo.x, geo.y];
+    }
+    shapeNode.setAttribute('fill', active ? 'rgba(255,206,92,.34)' : 'rgba(61,154,104,.28)');
+    shapeNode.setAttribute('stroke', active ? '#d27a1e' : '#19764e');
+    shapeNode.setAttribute('stroke-width', active ? '3' : '2');
+    if (active) shapeNode.setAttribute('stroke-dasharray', '14 7');
+    shapeNode.setAttribute('vector-effect', 'non-scaling-stroke');
+    svg.appendChild(shapeNode);
+    layer.appendChild(svg);
+
+    const label = element('span', 'editor-zone-label' + (active ? ' zone-selected-label' : ''), zone.name);
+    label.style.left = anchor[0] * 100 + '%';
+    label.style.top = anchor[1] * 100 + '%';
+    layer.appendChild(label);
+  }
+
+  function drawMarker(position) {
+    const marker = document.createElement('button');
+    marker.type = 'button';
+    marker.className = 'device-marker' + (selectedDevice === position.device ? ' device-selected' : '');
+    marker.dataset.device = position.device;
+    marker.style.left = position.x * 100 + '%';
+    marker.style.top = position.y * 100 + '%';
+    marker.title = '按住并拖动以移动设备：' + position.device;
+    marker.setAttribute('aria-label', '设备 ' + position.device + '，按住并拖动可移动');
+    const name = element('span', 'device-name', position.device);
+    const pin = element('span', 'device-pin');
+    pin.appendChild(svgIcon('#i-pin'));
+    marker.append(name, pin);
+    marker.addEventListener('click', (event) => event.stopPropagation());
+    marker.addEventListener('dblclick', (event) => event.stopPropagation());
+    marker.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0 || modeSelect.value !== 'idle') return;
+      event.stopPropagation();
+      event.preventDefault();
+      const origin = point(event);
+      selectedDevice = position.device;
+      selectedZoneId = null;
+      draw();
+      const fresh = Array.prototype.find.call(layer.querySelectorAll('.device-marker'), (node) => node.dataset.device === position.device);
+      if (!fresh) return;
+      dragDevice = {
+        device: position.device,
+        marker: fresh,
+        pointerId: event.pointerId,
+        origin,
+        initial: { x: position.x, y: position.y },
+        current: { x: position.x, y: position.y },
+        moved: false
+      };
+      try { stage.setPointerCapture(event.pointerId); } catch (error) { /* pointer capture is optional */ }
+      fresh.classList.add('is-dragging');
+    });
+    layer.appendChild(marker);
+  }
+
+  function drawPolyPreview() {
+    draw();
+    if (!poly.length) return;
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('class', 'poly-preview');
+    svg.setAttribute('viewBox', '0 0 1000 1000');
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svg.setAttribute('aria-hidden', 'true');
+    if (poly.length >= 3) {
+      const fillPolygon = document.createElementNS(SVG_NS, 'polygon');
+      fillPolygon.setAttribute('points', poly.map((p) => p[0] * 1000 + ',' + p[1] * 1000).join(' '));
+      fillPolygon.setAttribute('fill', 'rgba(255,206,92,.18)');
+      svg.appendChild(fillPolygon);
+    }
+    const line = document.createElementNS(SVG_NS, 'polyline');
+    line.setAttribute('points', poly.map((p) => p[0] * 1000 + ',' + p[1] * 1000).join(' '));
+    line.setAttribute('fill', 'none');
+    line.setAttribute('stroke', '#d27a1e');
+    line.setAttribute('stroke-width', '3');
+    line.setAttribute('stroke-dasharray', '10 7');
+    line.setAttribute('vector-effect', 'non-scaling-stroke');
+    svg.appendChild(line);
+    for (const p of poly) {
+      const vertex = document.createElementNS(SVG_NS, 'circle');
+      vertex.setAttribute('cx', p[0] * 1000);
+      vertex.setAttribute('cy', p[1] * 1000);
+      vertex.setAttribute('r', '6');
+      vertex.setAttribute('fill', '#fff');
+      vertex.setAttribute('stroke', '#d27a1e');
+      vertex.setAttribute('stroke-width', '2');
+      vertex.setAttribute('vector-effect', 'non-scaling-stroke');
+      svg.appendChild(vertex);
+    }
+    layer.appendChild(svg);
+  }
+
+  function updateCounts() {
+    $('zoneCountChip').textContent = '分区 ' + data.zones.length;
+    $('positionCountChip').textContent = '点位 ' + data.positions.length;
+  }
+
+  function updateSelectionPanel() {
+    const zone = data.zones.find((item) => item.id === selectedZoneId);
+    if (zone) {
+      $('selectionEmpty').hidden = true;
+      $('selectionContent').hidden = false;
+      $('selectedZoneName').textContent = zone.name;
+      $('selectedZoneMeta').textContent = (SHAPE_NAMES[zone.shape || 'rect'] || '区域') + '地块 · 在地图上按住拖动可调整位置';
+    } else {
+      $('selectionContent').hidden = true;
+      $('selectionEmpty').hidden = false;
+      $('selectionEmpty').textContent = selectedDevice
+        ? '已选中设备 ' + selectedDevice + '，按住设备标记拖动可调整位置。'
+        : '单击地图中的地块即可选中，支持拖动、重命名或删除。';
+    }
+  }
+
+  function draw() {
+    layer.replaceChildren();
+    for (const zone of data.zones) drawZone(zone);
+    for (const position of data.positions) drawMarker(position);
+    updateSelectionPanel();
+    updateCounts();
+  }
+
+  function syncModeUI() {
+    const mode = modeSelect.value;
+    modeButtons.querySelectorAll('[data-mode]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
+    });
+    stage.classList.remove('mode-idle', 'mode-zone', 'mode-circle', 'mode-ellipse', 'mode-polygon', 'mode-device', 'mode-move');
+    stage.classList.add('mode-' + mode);
+    $('finishPolygon').hidden = mode !== 'polygon';
+    $('modeHint').textContent = MODE_HINTS[mode] || MODE_HINTS.idle;
+  }
+
+  function setMode(mode) {
+    modeSelect.value = mode;
+    modeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+    syncModeUI();
+  }
+
+  modeSelect.addEventListener('change', () => {
+    poly = [];
+    selectedZoneId = null;
+    selectedDevice = null;
+    dragZone = null;
+    dragDevice = null;
+    if (drawing) {
+      if (drawing.preview) drawing.preview.remove();
+      drawing = null;
+    }
+    draw();
+    syncModeUI();
+  });
+
+  modeButtons.addEventListener('click', async (event) => {
+    const button = event.target.closest('button[data-mode]');
+    if (!button) return;
+    const target = button.dataset.mode;
+    if (target === 'polygon' && modeSelect.value === 'polygon') {
+      await finishPolygon();
+      return;
+    }
+    setMode(modeSelect.value === target ? 'idle' : target);
+  });
+
+  async function load(refreshImage = false) {
+    try {
+      const latest = await api('/api/farm-map');
+      data = {
+        zones: Array.isArray(latest.zones) ? latest.zones : [],
+        positions: Array.isArray(latest.positions) ? latest.positions : [],
+        devices: Array.isArray(latest.devices) ? latest.devices : [],
+        has_map: Boolean(latest.has_map)
+      };
+      if (selectedZoneId && !data.zones.some((zone) => zone.id === selectedZoneId)) selectedZoneId = null;
+      if (selectedDevice && !data.positions.some((position) => position.device === selectedDevice)) selectedDevice = null;
+
+      const previous = deviceSelect.value;
+      deviceSelect.replaceChildren(new Option('选择已注册设备', ''));
+      data.devices.forEach((device) => deviceSelect.appendChild(new Option(device, device)));
+      deviceSelect.value = data.devices.includes(previous) ? previous : '';
+
+      if (data.has_map) {
+        stageEmpty.hidden = true;
+        img.hidden = false;
+        stage.classList.remove('is-empty');
+        if (refreshImage || !img.getAttribute('src')) {
+          img.onload = () => { draw(); };
+          img.onerror = () => { notice('底图加载失败，请尝试重新上传农场底图。', true); };
+          img.src = '/farm-map/image?v=' + (++imageVersion);
+        }
+        draw();
+      } else {
+        img.hidden = true;
+        img.removeAttribute('src');
+        stageEmpty.hidden = false;
+        stage.classList.add('is-empty');
+        draw();
+      }
+      if (initialLoad) {
+        notice(data.has_map ? '农场底图已加载，可从右侧选择工具开始编辑。' : '请先上传 JPG 底图，然后开始绘制分区。');
+        initialLoad = false;
+      }
+    } catch (error) {
+      notice('地图加载失败：' + error.message, true);
+    }
+  }
+
+  async function saveShape(payload) {
+    const name = prompt('区域名称');
+    if (name === null) return false;
+    const trimmed = name.trim();
+    if (!trimmed) {
+      notice('区域名称不能为空', true);
+      return false;
+    }
+    try {
+      await api('/api/farm-map/zones', 'POST', Object.assign({}, payload, { name: trimmed }));
+      poly = [];
+      await load();
+      notice(payload.shape === 'polygon' ? '多边形区域已保存' : '区域已保存');
+      return true;
+    } catch (error) {
+      notice('保存区域失败：' + error.message, true);
+      return false;
+    }
+  }
+
+  async function finishPolygon() {
+    if (modeSelect.value !== 'polygon') return;
+    if (poly.length < 3) {
+      notice('至少需要 3 个顶点才能完成多边形', true);
+      return;
+    }
+    if (polygonSaving) return;
+    polygonSaving = true;
+    try {
+      const saved = await saveShape({ shape: 'polygon', points: poly.map((p) => [p[0], p[1]]) });
+      if (saved) setMode('idle');
+    } finally {
+      polygonSaving = false;
+    }
+  }
+
+  async function renameZone(zone) {
+    const name = prompt('修改区域名称', zone.name);
+    if (name === null) return;
+    const trimmed = name.trim();
+    if (!trimmed) {
+      notice('区域名称不能为空', true);
+      return;
+    }
+    try {
+      await api('/api/farm-map/zones/' + zone.id, 'PATCH', { name: trimmed });
+      selectedZoneId = zone.id;
+      await load();
+      notice('区域名称已更新');
+    } catch (error) {
+      notice('重命名失败：' + error.message, true);
+    }
+  }
+
+  async function deleteZone(zone) {
+    if (!confirm('删除区域 ' + zone.name + '？设备标记将保留。')) return;
+    try {
+      await api('/api/farm-map/zones/' + zone.id, 'DELETE');
+      selectedZoneId = null;
+      await load();
+      notice('区域已删除，设备位置已保留');
+    } catch (error) {
+      notice('删除失败：' + error.message, true);
+    }
+  }
+
+  function showPreview(event) {
+    if (!drawing) return;
+    const p = point(event);
+    const start = drawing.start;
+    let x = Math.min(start.x, p.x);
+    let y = Math.min(start.y, p.y);
+    let w = Math.abs(start.x - p.x);
+    let h = Math.abs(start.y - p.y);
+    if (drawing.mode === 'ellipse') {
+      drawing.preview.style.borderRadius = '50%';
+    } else if (drawing.mode === 'circle') {
+      const r = Math.min(
+        Math.hypot((p.x - start.x) * stage.clientWidth / Math.max(1, stage.clientHeight), p.y - start.y),
+        start.x, start.y, 1 - start.x, 1 - start.y
+      );
+      x = start.x - r * stage.clientHeight / Math.max(1, stage.clientWidth);
+      y = start.y - r;
+      w = 2 * r * stage.clientHeight / Math.max(1, stage.clientWidth);
+      h = 2 * r;
+      drawing.preview.style.borderRadius = '50%';
+    }
+    Object.assign(drawing.preview.style, {
+      left: x * 100 + '%',
+      top: y * 100 + '%',
+      width: w * 100 + '%',
+      height: h * 100 + '%'
+    });
+  }
+
+  stage.addEventListener('pointerdown', (event) => {
+    if (!data.has_map || event.button !== 0) return;
+    const mode = modeSelect.value;
+    if (mode === 'polygon' || mode === 'device' || mode === 'move') return;
+    const p = point(event);
+    if (mode === 'idle') {
+      const hit = pickZone(p.x, p.y);
+      if (!hit) {
+        selectedZoneId = null;
+        selectedDevice = null;
+        dragZone = null;
+        draw();
+        return;
+      }
+      const initialGeo = clone(parseGeometry(hit));
+      const initialPositions = data.positions.map((item) => ({ device: item.device, x: item.x, y: item.y }));
+      selectedZoneId = hit.id;
+      selectedDevice = null;
+      draw();
+      dragZone = {
+        zoneId: hit.id,
+        shape: hit.shape || 'rect',
+        pointerId: event.pointerId,
+        origin: p,
+        initialGeo,
+        initialPositions,
+        delta: { dx: 0, dy: 0 },
+        moved: false
+      };
+      try { stage.setPointerCapture(event.pointerId); } catch (error) { /* optional */ }
+      return;
+    }
+    if (mode === 'zone' || mode === 'circle' || mode === 'ellipse') {
+      event.preventDefault();
+      const preview = element('div', 'zone-preview', mode === 'zone' ? '矩形预览' : mode === 'circle' ? '圆形预览' : '椭圆预览');
+      if (mode !== 'zone') preview.style.borderRadius = '50%';
+      Object.assign(preview.style, { left: p.x * 100 + '%', top: p.y * 100 + '%', width: '0%', height: '0%' });
+      layer.appendChild(preview);
+      drawing = { mode, start: p, preview, pointerId: event.pointerId };
+      try { stage.setPointerCapture(event.pointerId); } catch (error) { /* optional */ }
+    }
+  });
+
+  stage.addEventListener('pointermove', (event) => {
+    if (dragZone) {
+      const p = point(event);
+      const dx = p.x - dragZone.origin.x;
+      const dy = p.y - dragZone.origin.y;
+      const next = translated(dragZone.initialGeo, dragZone.shape, dx, dy);
+      if (!next) return;
+      const zone = data.zones.find((item) => item.id === dragZone.zoneId);
+      if (!zone) return;
+      zone.geometry = JSON.stringify(next);
+      data.positions = dragZone.initialPositions.map((position) => (
+        insideShape(dragZone.shape, dragZone.initialGeo, position.x, position.y)
+          ? { device: position.device, x: position.x + dx, y: position.y + dy }
+          : position
+      ));
+      dragZone.delta = { dx, dy };
+      dragZone.moved = true;
+      draw();
+      return;
+    }
+    if (dragDevice) {
+      const p = point(event);
+      const x = clamp(dragDevice.initial.x + p.x - dragDevice.origin.x);
+      const y = clamp(dragDevice.initial.y + p.y - dragDevice.origin.y);
+      dragDevice.current = { x, y };
+      dragDevice.marker.style.left = x * 100 + '%';
+      dragDevice.marker.style.top = y * 100 + '%';
+      if (Math.hypot(x - dragDevice.initial.x, y - dragDevice.initial.y) > 0.001) dragDevice.moved = true;
+      return;
+    }
+    showPreview(event);
+  });
+
+  stage.addEventListener('pointerup', async (event) => {
+    if (dragZone) {
+      const finish = dragZone;
+      dragZone = null;
+      if (finish.moved) {
+        try {
+          await api('/api/farm-map/zones/' + finish.zoneId + '/move', 'POST', finish.delta);
+          selectedZoneId = finish.zoneId;
+          await load();
+          notice('区域位置已保存');
+        } catch (error) {
+          notice('移动失败：' + error.message, true);
+          selectedZoneId = finish.zoneId;
+          await load();
+        }
+      }
+      return;
+    }
+    if (dragDevice) {
+      const finish = dragDevice;
+      dragDevice = null;
+      finish.marker.classList.remove('is-dragging');
+      if (finish.moved) {
+        try {
+          selectedDevice = finish.device;
+          await api('/api/farm-map/positions', 'PUT', { device: finish.device, x: finish.current.x, y: finish.current.y });
+          await load();
+          notice('设备位置已保存：' + finish.device);
+        } catch (error) {
+          notice('保存设备位置失败：' + error.message, true);
+          await load();
+        }
+      }
+      return;
+    }
+    if (!drawing) return;
+    const finish = drawing;
+    drawing = null;
+    if (finish.preview) finish.preview.remove();
+    const p = point(event);
+    try {
+      if (finish.mode === 'ellipse') {
+        const rx = Math.abs(p.x - finish.start.x) / 2;
+        const ry = Math.abs(p.y - finish.start.y) / 2;
+        if (rx < 0.0025 || ry < 0.0025) throw new Error('椭圆太小，请拖出更大的范围');
+        await saveShape({ shape: 'ellipse', x: (finish.start.x + p.x) / 2, y: (finish.start.y + p.y) / 2, rx, ry });
+      } else if (finish.mode === 'circle') {
+        const r = Math.min(
+          Math.hypot((p.x - finish.start.x) * stage.clientWidth / Math.max(1, stage.clientHeight), p.y - finish.start.y),
+          finish.start.x, finish.start.y, 1 - finish.start.x, 1 - finish.start.y
+        );
+        if (r < 0.005) throw new Error('圆形半径太小，请拖出更大的范围');
+        await saveShape({ shape: 'circle', x: finish.start.x, y: finish.start.y, r });
+      } else {
+        const geo = {
+          x: Math.min(finish.start.x, p.x),
+          y: Math.min(finish.start.y, p.y),
+          w: Math.abs(finish.start.x - p.x),
+          h: Math.abs(finish.start.y - p.y)
+        };
+        if (geo.w < 0.005 || geo.h < 0.005) throw new Error('区域太小，请拖出更大的范围');
+        await saveShape({ shape: 'rect', x: geo.x, y: geo.y, w: geo.w, h: geo.h });
+      }
+    } catch (error) {
+      notice(error.message, true);
+    }
+  });
+
+  stage.addEventListener('pointercancel', async () => {
+    let shouldReload = false;
+    if (drawing) {
+      if (drawing.preview) drawing.preview.remove();
+      drawing = null;
+    }
+    if (dragZone || dragDevice) {
+      dragZone = null;
+      dragDevice = null;
+      shouldReload = true;
+    }
+    if (shouldReload) {
+      await load();
+      notice('拖动已取消');
+    }
+  });
+
+  stage.addEventListener('click', async (event) => {
+    if (!data.has_map) return;
+    const mode = modeSelect.value;
+    if (mode === 'polygon') {
+      const p = point(event);
+      if (poly.length >= 60) {
+        notice('多边形最多支持 60 个顶点', true);
+        return;
+      }
+      poly.push([p.x, p.y]);
+      drawPolyPreview();
+      notice('已添加 ' + poly.length + ' 个顶点' + (poly.length >= 3 ? '，可点击“完成多边形”保存。' : '，至少需要 3 个顶点。'));
+      return;
+    }
+    if (mode === 'device') {
+      const device = deviceSelect.value;
+      if (!device) {
+        notice('请先选择要标记的设备', true);
+        return;
+      }
+      const p = point(event);
+      try {
+        selectedDevice = device;
+        await api('/api/farm-map/positions', 'PUT', { device, x: p.x, y: p.y });
+        await load();
+        notice('设备位置已保存：' + device);
+      } catch (error) {
+        notice('保存设备位置失败：' + error.message, true);
+      }
+    }
+  });
+
+  stage.addEventListener('dblclick', async (event) => {
+    if (modeSelect.value !== 'idle') return;
+    event.preventDefault();
+    const p = point(event);
+    const zone = pickZone(p.x, p.y);
+    if (!zone) return;
+    selectedZoneId = zone.id;
+    selectedDevice = null;
+    draw();
+    await renameZone(zone);
+  });
+
+  document.addEventListener('keydown', async (event) => {
+    if (event.key !== 'Delete' && event.key !== 'Del') return;
+    const target = event.target;
+    if (target && (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable)) return;
+    if (!selectedZoneId || modeSelect.value !== 'idle') return;
+    const zone = data.zones.find((item) => item.id === selectedZoneId);
+    if (!zone) return;
+    event.preventDefault();
+    await deleteZone(zone);
+  });
+
+  $('renameZoneBtn').addEventListener('click', async () => {
+    const zone = data.zones.find((item) => item.id === selectedZoneId);
+    if (zone) await renameZone(zone);
+  });
+  $('deleteZoneBtn').addEventListener('click', async () => {
+    const zone = data.zones.find((item) => item.id === selectedZoneId);
+    if (zone) await deleteZone(zone);
+  });
+
+  $('emptyUploadBtn').addEventListener('click', () => {
+    uploadPanel.open = true;
+    uploadPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    mapFile.click();
+  });
+  mapFile.addEventListener('change', () => {
+    const file = mapFile.files && mapFile.files[0];
+    fileLabel.textContent = file ? file.name : '选择 JPG 图片';
+  });
+
+  $('uploadForm').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const file = mapFile.files && mapFile.files[0];
+    if (!file) {
+      notice('请先选择 JPG 图片', true);
+      return;
+    }
+    if (!confirm('上传新地图将清空旧区域和位置标记，继续？')) return;
+    const form = new FormData();
+    form.append('map', file);
+    try {
+      await api('/api/farm-map/upload', 'POST', form);
+      mapFile.value = '';
+      fileLabel.textContent = '选择 JPG 图片';
+      uploadPanel.open = false;
+      selectedZoneId = null;
+      selectedDevice = null;
+      poly = [];
+      await load(true);
+      notice('地图已上传，旧区域与设备位置已清空');
+    } catch (error) {
+      notice('地图上传失败：' + error.message, true);
+    }
+  });
+
+  $('finishPolygon').addEventListener('click', finishPolygon);
+
+  window.addEventListener('resize', () => {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(() => {
+      if (data.has_map && img.complete && img.naturalWidth > 0 && !dragZone && !dragDevice && !drawing) draw();
+    }, 150);
+  });
+
+  syncModeUI();
+  load();
+})();
+</script>
+{% endblock %}

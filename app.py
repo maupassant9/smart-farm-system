@@ -14,7 +14,6 @@ import secrets
 from datetime import timedelta
 from urllib.parse import urlsplit
 from werkzeug.security import check_password_hash
-from flask import session, redirect, url_for, render_template_string, abort
 from flask import Flask, g, jsonify, render_template, request, session, redirect, url_for, abort
 import secrets
 from switch_extension import install_switches
@@ -51,51 +50,6 @@ app.config.update(
     SESSION_COOKIE_SECURE=os.environ.get("COOKIE_SECURE", "1") == "1",
     PERMANENT_SESSION_LIFETIME=timedelta(hours=12),
 )
-
-LOGIN_HTML = """<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>登录 | 传感器监控</title><style>
-body{font-family:system-ui,sans-serif;background:#f2f5fa;min-height:100vh;display:grid;place-items:center;margin:0;color:#172b4d}
-main{background:white;padding:2rem;border-radius:14px;box-shadow:0 8px 32px #172b4d18;width:min(340px,85vw)}
-h1{font-size:1.4rem}label{display:block;margin-top:1rem}input{box-sizing:border-box;width:100%;padding:.75rem;margin-top:.4rem;border:1px solid #aab6c5;border-radius:7px}
-button{margin-top:1.5rem;width:100%;background:#1463c2;color:white;border:0;border-radius:7px;padding:.8rem;cursor:pointer}
-button:disabled{opacity:.5;cursor:not-allowed}.error{color:#b42318}.hint{font-size:.9rem;color:#475569} </style></head><body><main><h1>传感器监控登录</h1>
-{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-{% if remaining %}
-<p class="hint" id="lock-hint" aria-live="off">已失败 {{ failures }} 次，当前已锁定，剩余 <strong id="countdown">{{ remaining }}</strong> 秒。</p>
-{% elif hint %}<p class="hint" aria-live="polite">{{ hint }}</p>{% endif %}
-<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-<input type="hidden" name="next" value="{{ next_url }}">
-<label for="username">用户名</label><input id="username" name="username" autocomplete="username" required autofocus>
-<label for="password">密码</label><input id="password" name="password" type="password" autocomplete="current-password" required>
-<button id="login-button" type="submit" {% if remaining %}disabled{% endif %}>登录</button></form>
-{% if remaining %}<p id="unlock-status" class="hint" role="status">锁定结束后可重新登录。</p>{% endif %}
-</main>
-<script>
-(() => {
-  const seconds = {{ remaining | int }};
-  if (seconds <= 0) return;
-  const countdown = document.getElementById('countdown');
-  const button = document.getElementById('login-button');
-  const hint = document.getElementById('lock-hint');
-  const status = document.getElementById('unlock-status');
-  const deadline = Date.now() + seconds * 1000;
-  let timer;
-  function tick() {
-    const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
-    countdown.textContent = String(left);
-    if (left === 0) {
-      clearInterval(timer);
-      button.disabled = false;
-      hint.textContent = '锁定时间已结束，可以重新尝试登录。';
-      status.textContent = '请重新输入用户名和密码。';
-    }
-  }
-  tick();
-  timer = setInterval(tick, 250);
-})();
-</script></body></html>"""
-
 
 def safe_next(target):
     parts = urlsplit(target or "")
@@ -188,8 +142,8 @@ def login():
             error = "用户名或密码错误" if not remaining else "登录尝试次数过多"
         failures, remaining = login_state(ip)
     hint = login_hint(failures, remaining)
-    response = render_template_string(LOGIN_HTML, error=error, hint=hint, failures=failures, remaining=remaining,
-                                      csrf_token=session["csrf_token"], next_url=next_url)
+    response = render_template("login.html", error=error, hint=hint, failures=failures, remaining=remaining,
+                               csrf_token=session["csrf_token"], next_url=next_url)
     if remaining:
         return response, 429, {"Retry-After": str(remaining)}
     return response

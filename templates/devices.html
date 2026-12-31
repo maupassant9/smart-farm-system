@@ -1,108 +1,308 @@
-<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>设备与传感器注册管理</title>
-<style id="devices-clean-theme">
-:root{color-scheme:light}*{box-sizing:border-box}
-html,body{background:#fff;color:#213b2d}
-body{max-width:1160px;margin:0 auto;padding:20px;font-family:system-ui,"Microsoft YaHei",sans-serif;line-height:1.5}
-h1{font-size:28px;font-weight:700;line-height:1.3;color:#146b47;margin:0 0 12px}
-main{max-width:1120px;margin:0 auto;padding:12px 0 48px}
-main>p{color:#607568;font-size:14px;line-height:1.75}
-.grid{gap:18px}.panel{background:#fff;border:1px solid #e0eae3;border-radius:16px;padding:24px;box-shadow:0 5px 24px rgba(22,89,55,.065)}
-h2{color:#176c45;font-size:18px;margin-bottom:16px}.panel p{color:#64796b}
-label{color:#405a49;font-weight:500;margin-top:14px}
-input,select{background:#fff;color:#253e2e;border:1px solid #cbded1;border-radius:10px;padding:11px 12px;min-height:44px}
-input:focus,select:focus{outline:2px solid #90cfaa;outline-offset:1px;border-color:#16804c}
-button{background:#178353;color:#fff;border:1px solid #178353;border-radius:10px;min-height:44px;cursor:pointer}
-button:hover{background:#11633f}.danger button{background:#fff3f2;border-color:#edb9b3;color:#a52f2b}.danger button:hover{background:#ffe5e2}
-.danger-note{color:#b3423b!important}.notice{background:#e9f8ee;color:#166b42;border:1px solid #c9e8d3}.error{background:#fff0ee;color:#9f332d;border:1px solid #f2ccc7}
-.table-wrap{border:1px solid #e3eee6;border-radius:12px;overflow-x:auto}table{min-width:460px}th,td{border-bottom:1px solid #e6eee8;color:#334b3a}th{background:#f1f8f3;color:#32684b}tbody tr:nth-child(even){background:#fbfdfb}code{color:#277d58}
-/* One navigation definition, aligned with index.html. */
-nav.farm-main-nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#fff;padding:12px 16px;margin:12px 0 20px;border:1px solid #d7e8db;border-radius:14px;box-shadow:0 3px 12px rgba(22,107,66,.06);width:100%}
-.farm-main-nav>a{display:inline-flex;align-items:center;justify-content:center;flex:0 1 auto;min-height:42px;padding:10px 16px;border:1px solid #b7dcc3;border-radius:11px;background:#eaf7ee;color:#105c3e;font-family:inherit;font-size:14px;font-weight:600;line-height:1.35;text-decoration:none}
-.farm-main-nav>a:hover{background:#c9eed6;color:#105c3e}.farm-main-nav>a[aria-current="page"]{background:#178353;color:#fff;border-color:#178353}
-.farm-main-nav>.nav-logout-form{display:flex;align-items:center;margin:0 0 0 auto;padding:0;width:auto;border:0;background:transparent;box-shadow:none;min-height:42px}
-.farm-main-nav .nav-logout-button{display:inline-flex;align-items:center;justify-content:center;width:auto;height:42px;min-height:42px;margin:0;padding:10px 16px;background:#c62828;color:#fff;border:1px solid #b91c1c;border-radius:11px;font-size:14px;font-weight:600;line-height:20px;cursor:pointer}
-.farm-main-nav .nav-logout-button:hover{background:#a61b1b}.farm-main-nav .nav-logout-button:focus-visible{outline:3px solid #fca5a5;outline-offset:2px}
-@media(max-width:720px){.grid{grid-template-columns:1fr}.panel{padding:17px}main{padding:10px 0 32px}}
-@media(max-width:640px){body{padding:10px}h1{font-size:24px}nav.farm-main-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px}.farm-main-nav>a{width:100%;min-width:0;text-align:center}.farm-main-nav>.nav-logout-form{grid-column:1/-1;margin:0;width:100%}.farm-main-nav .nav-logout-button{width:100%}}
-@media(max-width:390px){nav.farm-main-nav{grid-template-columns:1fr}}
-</style>
-</head><body>
-<h1>🌱 设备与传感器注册管理</h1>
-<nav class="farm-main-nav" aria-label="网站导航"><a href="/">传感器监控</a><a href="/switches">开关控制</a><a href="/tables">数据表</a><a href="/devices" aria-current="page">设备管理</a><a href="/farm-map">农场地图</a><a href="/farm-overview">农场地图总览</a>{% if logout_csrf_token is defined %}<form class="nav-logout-form" method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ logout_csrf_token }}"><button type="submit" class="nav-logout-button">退出登录</button></form>{% else %}<form class="nav-logout-form" method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ session.get('csrf_token','') }}"><button type="submit" class="nav-logout-button">退出登录</button></form>{% endif %}</nav>
-<main>
-<p>仅接收已注册的设备与传感器组合。修改名称会同步重命名对应的 SQLite 数据表，并保留历史测量数据。修改后请同步更新 ESP32 发送的名称。</p>
-{% if message %}<div class="notice" role="status">{{ message }}</div>{% endif %}
-{% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
-<div class="grid">
-<section class="panel"><h2>① 注册新设备</h2><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="add_device"><label for="new-device">设备名称</label><input id="new-device" name="device" maxlength="64" placeholder="例如 ESP32-01" required><button type="submit">注册设备</button></form></section>
-<section class="panel"><h2>② 为设备注册传感器</h2><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="add_sensor"><label for="sensor-device">选择已注册设备</label><select id="sensor-device" name="device" required><option value="">请选择</option>{% for device in devices %}<option value="{{ device }}">{{ device }}</option>{% endfor %}</select><label for="sensor-name">传感器名称</label><input id="sensor-name" name="sensor" maxlength="64" placeholder="例如 temperature" required><button type="submit">注册传感器</button></form></section>
-<section class="panel"><h2>③ 修改设备名称</h2><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="rename_device"><label for="rename-device">原设备</label><select id="rename-device" name="device" required><option value="">请选择</option>{% for device in devices %}<option value="{{ device }}">{{ device }}</option>{% endfor %}</select><label for="device-new-name">新设备名称</label><input id="device-new-name" name="new_name" maxlength="64" required><button type="submit">保存设备名称</button></form></section>
-<section class="panel"><h2>④ 修改传感器名称</h2><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="rename_sensor"><label for="rename-sensor-device">设备</label><select id="rename-sensor-device" name="device" required><option value="">请选择</option>{% for device in devices %}<option value="{{ device }}">{{ device }}</option>{% endfor %}</select><label for="old-sensor">原传感器</label><select id="old-sensor" name="sensor" required><option value="">请先选择设备</option></select><label for="new-sensor">新传感器名称</label><input id="new-sensor" name="new_name" maxlength="64" required><button type="submit">保存传感器名称</button></form></section>
+{% extends "base.html" %}
+{% set active_page = 'devices' %}
+{% block title %}设备管理{% endblock %}
+{% block eyebrow %}数据与资产 · DEVICE REGISTRY{% endblock %}
+{% block page_title %}设备管理{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='farm-pages.css') }}">{% endblock %}
+
+{% block content %}
+<div class="page-lead">
+  <p>维护设备与传感器的注册关系。系统只接收已注册组合的数据；重命名会同步更新对应记录并保留历史测量值，修改后请同步更新 ESP32 发送的名称。</p>
+  <div class="page-lead-actions">
+    <a class="btn btn-secondary" href="{{ url_for('index') }}">
+      <svg class="icon" aria-hidden="true"><use href="#i-activity"></use></svg>
+      查看实时数据
+    </a>
+  </div>
 </div>
-<section class="panel danger" style="margin-top:16px">
-<h2>危险操作：删除设备或传感器</h2>
-<p class="danger-note">删除会永久移除 readings 表中对应设备或传感器的全部历史测量记录，并取消注册，无法通过页面恢复。请先备份 sensor.db。</p>
-<div class="grid">
-<form method="post" class="delete-form" data-kind="device">
-<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-<input type="hidden" name="action" value="delete_device">
-<label for="delete-device">删除设备（包括其全部传感器及数据）</label>
-<select id="delete-device" name="device" required><option value="">请选择设备</option>{% for device in devices %}<option value="{{ device }}">{{ device }}</option>{% endfor %}</select>
-<label for="delete-device-confirm">输入设备名称以确认删除</label>
-<input id="delete-device-confirm" name="confirmation" autocomplete="off" required placeholder="输入完整设备名称">
-<button type="submit">永久删除设备及其数据</button>
-</form>
-<form method="post" class="delete-form" data-kind="sensor">
-<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-<input type="hidden" name="action" value="delete_sensor">
-<label for="delete-sensor-device">设备</label>
-<select id="delete-sensor-device" name="device" required><option value="">请选择设备</option>{% for device in devices %}<option value="{{ device }}">{{ device }}</option>{% endfor %}</select>
-<label for="delete-sensor">传感器</label>
-<select id="delete-sensor" name="sensor" required><option value="">请先选择设备</option></select>
-<label for="delete-sensor-confirm">输入“设备名称/传感器名称”以确认删除</label>
-<input id="delete-sensor-confirm" name="confirmation" autocomplete="off" required placeholder="例如 ESP32-01/temperature">
-<button type="submit">永久删除传感器及其数据</button>
-</form>
-</div></section>
-<section class="panel" style="margin-top:16px"><h2>已注册设备与传感器</h2><div class="table-wrap"><table><thead><tr><th>设备</th><th>传感器</th></tr></thead><tbody>{% for item in registry %}<tr><td>{{ item.device }}</td><td>{{ item.sensor }}</td></tr>{% else %}<tr><td colspan="2">暂无已注册的传感器</td></tr>{% endfor %}</tbody></table></div><p>已注册设备：{% if devices %}{{ devices|join('、') }}{% else %}暂无{% endif %}</p></section>
-</main>
+
+{% if message %}
+<div class="alert alert-success" role="status">
+  <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+  <span><strong>保存成功。</strong> 注册信息已更新。</span>
+</div>
+{% endif %}
+{% if error %}
+<div class="alert alert-error" role="alert">
+  <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+  <span>{{ error }}</span>
+</div>
+{% endif %}
+
+<div class="device-metric-row" aria-label="注册概览">
+  <article class="metric-tile">
+    <span class="metric-icon"><svg class="icon" aria-hidden="true"><use href="#i-chip"></use></svg></span>
+    <div class="metric-copy"><small>已注册设备</small><strong>{{ devices|length }}<em>台</em></strong></div>
+  </article>
+  <article class="metric-tile">
+    <span class="metric-icon is-lime"><svg class="icon" aria-hidden="true"><use href="#i-activity"></use></svg></span>
+    <div class="metric-copy"><small>已接入传感器</small><strong>{{ registry|length }}<em>个</em></strong></div>
+  </article>
+  <div class="metric-rule">
+    <svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>
+    <span>数据接入规则：只有已注册的设备与传感器组合，上传的数据才会写入读数记录。</span>
+  </div>
+</div>
+
+<div class="device-action-grid">
+  <section class="panel action-panel" aria-labelledby="onboardTitle">
+    <div class="action-panel-head">
+      <span class="side-panel-icon"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg></span>
+      <div>
+        <h2 id="onboardTitle">接入新设备</h2>
+        <p>先注册设备，再为它添加传感器名称。</p>
+      </div>
+    </div>
+    <div class="mini-form-grid">
+      <form method="post" action="{{ url_for('manage_registry') }}" class="action-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="action" value="add_device">
+        <h3><span class="form-index">01</span>注册设备</h3>
+        <div class="field">
+          <label for="new-device">设备名称</label>
+          <input id="new-device" name="device" maxlength="64" placeholder="例如 ESP32-01" required>
+        </div>
+        <button class="btn btn-primary" type="submit">注册设备</button>
+      </form>
+      <form method="post" action="{{ url_for('manage_registry') }}" class="action-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="action" value="add_sensor">
+        <h3><span class="form-index">02</span>添加传感器</h3>
+        <div class="field">
+          <label for="sensor-device">选择已注册设备</label>
+          <select id="sensor-device" name="device" required>
+            <option value="">请选择</option>
+            {% for device in devices %}
+            <option value="{{ device }}">{{ device }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="sensor-name">传感器名称</label>
+          <input id="sensor-name" name="sensor" maxlength="64" placeholder="例如 temperature" required>
+        </div>
+        <button class="btn btn-primary" type="submit">注册传感器</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="panel action-panel" aria-labelledby="renameTitle">
+    <div class="action-panel-head">
+      <span class="side-panel-icon"><svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg></span>
+      <div>
+        <h2 id="renameTitle">整理名称</h2>
+        <p>重命名会同步更新读数，历史数据不会丢失。</p>
+      </div>
+    </div>
+    <div class="mini-form-grid">
+      <form method="post" action="{{ url_for('manage_registry') }}" class="action-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="action" value="rename_device">
+        <h3><span class="form-index">03</span>修改设备名称</h3>
+        <div class="field">
+          <label for="rename-device">原设备</label>
+          <select id="rename-device" name="device" required>
+            <option value="">请选择</option>
+            {% for device in devices %}
+            <option value="{{ device }}">{{ device }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="device-new-name">新设备名称</label>
+          <input id="device-new-name" name="new_name" maxlength="64" required>
+        </div>
+        <button class="btn btn-secondary" type="submit">保存设备名称</button>
+      </form>
+      <form method="post" action="{{ url_for('manage_registry') }}" class="action-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="action" value="rename_sensor">
+        <h3><span class="form-index">04</span>修改传感器名称</h3>
+        <div class="field">
+          <label for="rename-sensor-device">设备</label>
+          <select id="rename-sensor-device" name="device" required>
+            <option value="">请选择</option>
+            {% for device in devices %}
+            <option value="{{ device }}">{{ device }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="old-sensor">原传感器</label>
+          <select id="old-sensor" name="sensor" required>
+            <option value="">请先选择设备</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="new-sensor">新传感器名称</label>
+          <input id="new-sensor" name="new_name" maxlength="64" required>
+        </div>
+        <button class="btn btn-secondary" type="submit">保存传感器名称</button>
+      </form>
+    </div>
+  </section>
+</div>
+
+<section class="panel registry-panel" aria-labelledby="registryTitle">
+  <header class="panel-head">
+    <div>
+      <h2 id="registryTitle">已注册设备与传感器</h2>
+      <p>设备与传感器的名称需要与 ESP32 上传时保持一致。</p>
+    </div>
+    <span class="chip chip-green">{{ devices|length }} 台设备 · {{ registry|length }} 个传感器</span>
+  </header>
+  <div class="panel-body">
+    {% if devices %}
+    <div class="table-wrap">
+      <table class="data-table registry-table">
+        <thead>
+          <tr>
+            <th scope="col">设备</th>
+            <th scope="col">已注册传感器</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for device in devices %}
+          {% set device_sensors = registry|selectattr('device', 'equalto', device)|list %}
+          <tr>
+            <td>
+              <span class="registry-device">
+                <span class="registry-device-icon"><svg class="icon" aria-hidden="true"><use href="#i-chip"></use></svg></span>
+                <span>{{ device }}</span>
+              </span>
+            </td>
+            <td>
+              <div class="tag-row">
+                {% for item in device_sensors %}
+                <span class="sensor-tag">{{ item.sensor }}</span>
+                {% else %}
+                <span class="tag-muted">暂无传感器</span>
+                {% endfor %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state compact">
+      <span class="empty-state-icon"><svg class="icon" aria-hidden="true"><use href="#i-chip"></use></svg></span>
+      <strong>还没有注册设备</strong>
+      <p>使用上方“注册设备”表单添加第一台设备，然后为它注册传感器。</p>
+    </div>
+    {% endif %}
+    <p class="registry-empty-note">已注册设备：{% if devices %}{{ devices|join('、') }}{% else %}暂无{% endif %}</p>
+  </div>
+</section>
+
+<details class="danger-zone">
+  <summary>
+    <span class="danger-summary-icon"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg></span>
+    <span class="danger-summary-copy">
+      <strong>危险操作：删除设备或传感器</strong>
+      <small>删除会永久移除注册信息及对应的全部历史测量记录，操作前请先备份 sensor.db。</small>
+    </span>
+    <svg class="icon danger-chevron" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+  </summary>
+  <div class="danger-content">
+    <p class="danger-note">以下操作无法通过页面恢复，请确认名称无误后再执行。删除后，对应设备或传感器将不再接收新数据。</p>
+    <div class="danger-grid">
+      <form method="post" action="{{ url_for('manage_registry') }}" class="danger-form delete-form" data-kind="device">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="action" value="delete_device">
+        <h3>永久删除设备及其数据</h3>
+        <div class="field">
+          <label for="delete-device">选择要删除的设备</label>
+          <select id="delete-device" name="device" required>
+            <option value="">请选择设备</option>
+            {% for device in devices %}
+            <option value="{{ device }}">{{ device }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="delete-device-confirm">输入完整设备名称以确认删除</label>
+          <input id="delete-device-confirm" name="confirmation" autocomplete="off" required placeholder="输入完整设备名称">
+        </div>
+        <button class="btn btn-danger" type="submit">永久删除设备及其数据</button>
+      </form>
+
+      <form method="post" action="{{ url_for('manage_registry') }}" class="danger-form delete-form" data-kind="sensor">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="action" value="delete_sensor">
+        <h3>永久删除传感器及其数据</h3>
+        <div class="field">
+          <label for="delete-sensor-device">设备</label>
+          <select id="delete-sensor-device" name="device" required>
+            <option value="">请选择设备</option>
+            {% for device in devices %}
+            <option value="{{ device }}">{{ device }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="delete-sensor">传感器</label>
+          <select id="delete-sensor" name="sensor" required>
+            <option value="">请先选择设备</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="delete-sensor-confirm">输入“设备名称/传感器名称”以确认删除</label>
+          <input id="delete-sensor-confirm" name="confirmation" autocomplete="off" required placeholder="例如 ESP32-01/temperature">
+        </div>
+        <button class="btn btn-danger" type="submit">永久删除传感器及其数据</button>
+      </form>
+    </div>
+  </div>
+</details>
+{% endblock %}
+
+{% block scripts %}
 <script>
 (() => {
+  'use strict';
   const registry = {{ registry|tojson }};
-  const deviceSelect = document.getElementById('rename-sensor-device');
-  const sensorSelect = document.getElementById('old-sensor');
-  function updateSensors() {
-    sensorSelect.replaceChildren();
-    const matches = registry.filter(x => x.device === deviceSelect.value);
-    const initial = document.createElement('option'); initial.value = ''; initial.textContent = matches.length ? '请选择传感器' : '该设备暂无传感器';
-    sensorSelect.appendChild(initial);
-    for (const row of matches) {
-      const option = document.createElement('option'); option.value = row.sensor; option.textContent = row.sensor;
-      sensorSelect.appendChild(option);
-    }
-  }
-  deviceSelect.addEventListener('change', updateSensors);
+  const renameDevice = document.getElementById('rename-sensor-device');
+  const renameSensor = document.getElementById('old-sensor');
   const deleteDevice = document.getElementById('delete-sensor-device');
   const deleteSensor = document.getElementById('delete-sensor');
-  function updateDeleteSensors() {
-    deleteSensor.replaceChildren();
-    const first = document.createElement('option'); first.value = ''; first.textContent = '请选择传感器';
-    deleteSensor.appendChild(first);
-    for (const row of registry.filter(x => x.device === deleteDevice.value)) {
-      const option = document.createElement('option'); option.value = row.sensor;
-      option.textContent = row.sensor; deleteSensor.appendChild(option);
+
+  function fillSensorSelect(select, device, placeholder, emptyText) {
+    select.replaceChildren();
+    const matches = registry.filter((item) => item.device === device);
+    const initial = document.createElement('option');
+    initial.value = '';
+    initial.textContent = matches.length ? placeholder : emptyText;
+    select.appendChild(initial);
+    for (const row of matches) {
+      const option = document.createElement('option');
+      option.value = row.sensor;
+      option.textContent = row.sensor;
+      select.appendChild(option);
     }
   }
-  deleteDevice.addEventListener('change', updateDeleteSensors);
-  document.querySelectorAll('.delete-form').forEach(form => {
-    form.addEventListener('submit', event => {
+
+  if (renameDevice && renameSensor) {
+    renameDevice.addEventListener('change', () => {
+      fillSensorSelect(renameSensor, renameDevice.value, '请选择传感器', renameDevice.value ? '该设备暂无传感器' : '请先选择设备');
+    });
+  }
+  if (deleteDevice && deleteSensor) {
+    deleteDevice.addEventListener('change', () => {
+      fillSensorSelect(deleteSensor, deleteDevice.value, '请选择传感器', deleteDevice.value ? '该设备暂无传感器' : '请先选择设备');
+    });
+  }
+
+  document.querySelectorAll('.delete-form').forEach((form) => {
+    form.addEventListener('submit', (event) => {
       const device = form.elements.namedItem('device').value;
-      const sensor = form.elements.namedItem('sensor');
-      const expected = sensor ? device + '/' + sensor.value : device;
+      const sensorField = form.elements.namedItem('sensor');
+      const expected = sensorField ? device + '/' + sensorField.value : device;
       if (form.elements.namedItem('confirmation').value !== expected) {
-        event.preventDefault(); alert('确认名称不匹配，未删除任何数据。'); return;
+        event.preventDefault();
+        alert('确认名称不匹配，未删除任何数据。');
+        return;
       }
       if (!confirm('此操作将永久删除 ' + expected + ' 对应的全部测量记录，确定继续吗？')) {
         event.preventDefault();
@@ -110,4 +310,5 @@ nav.farm-main-nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px;backgr
     });
   });
 })();
-</script></body></html>
+</script>
+{% endblock %}

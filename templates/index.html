@@ -1,101 +1,30 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ESP32 传感器波形</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
-<style>
-  body { font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-         margin: 0; background: #0f1419; color: #e6e6e6; }
-  header { padding: 16px 24px; display: flex; flex-wrap: wrap; gap: 12px;
-           align-items: center; justify-content: space-between; border-bottom: 1px solid #2a3038; }
-  h1 { font-size: 20px; margin: 0; }
-  .controls { display: flex; gap: 8px; align-items: center; font-size: 14px; }
-  select, button { background: #1c232b; color: #e6e6e6; border: 1px solid #3a424c;
-                   border-radius: 6px; padding: 6px 10px; font-size: 14px; }
-  .sensor-selector { display:flex; flex-direction:column; align-items:center; gap:12px; margin:18px auto 0; text-align:center; }
-  .sensor-selector h2 { font-size:15px; font-weight:500; color:#8b949e; margin:0; }
-  .sensor-filter { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; align-items:center; width:100%; }
-  .sensor-option {display:inline-flex;align-items:center;gap:5px;border:1px solid #3a424c;border-radius:6px;padding:5px 8px;font-size:13px;}
-  .sensor-option input {accent-color:#58a6ff;}
-  .status { font-size: 13px; color: #8b949e; }
-  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%;
-         background: #3fb950; margin-right: 6px; }
-  .dot.off { background: #f85149; }
-  main { padding: 16px 24px; }
-  .cards { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
-  .card { background: #161b22; border: 1px solid #2a3038; border-radius: 10px;
-          padding: 12px 16px; min-width: 140px; }
-  .card .name { font-size: 13px; color: #8b949e; }
-  .card .val { font-size: 26px; font-weight: 600; margin-top: 4px; }
-  .chart-box { background: #161b22; border: 1px solid #2a3038; border-radius: 10px;
-               padding: 12px; height: 60vh; }
-</style>
-<style id="farm-overview-nav-style">
-.farm-overview-shortcut{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 13px;margin:4px 6px;border:1px solid #a4d3b6;border-radius:11px;color:#176544;background:#fff;text-decoration:none;font-weight:600}
-.farm-overview-shortcut:hover{background:#eaf7ef}
-</style><style>.farm-main-nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0 20px;padding:10px 0}.farm-main-nav a{display:inline-flex;align-items:center;justify-content:center;padding:10px 14px;border-radius:10px;border:1px solid #b9dccc;background:#fff;color:#167447;text-decoration:none;font-size:14px;font-weight:600;min-height:42px;box-sizing:border-box}.farm-main-nav a[aria-current="page"],.farm-main-nav a:hover{background:#178353;color:#fff}@media(max-width:600px){.farm-main-nav{gap:6px}.farm-main-nav a{flex:1 1 125px}}</style><style id="unified-farm-header">
-/* Shared header and navigation design, based on farm zone management */
-html{background:#fff}body{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#174d35}
-h1,header h1,main h1{font-size:28px!important;font-weight:700!important;line-height:1.3!important;color:#146b47!important;letter-spacing:0!important;margin-top:0!important;margin-bottom:12px!important}
-.farm-main-nav{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:10px!important;background:#fff!important;padding:12px 16px!important;margin:12px 0 20px!important;border:1px solid #d7e8db!important;border-radius:14px!important;box-shadow:0 3px 12px rgba(22,107,66,.06)!important;max-width:none!important}
-.farm-main-nav a{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 1 auto!important;width:auto!important;min-height:42px!important;padding:10px 16px!important;border:1px solid #b7dcc3!important;border-radius:11px!important;background:#eaf7ee!important;color:#105c3e!important;font-family:inherit!important;font-size:14px!important;font-weight:600!important;line-height:1.35!important;text-decoration:none!important;box-shadow:none!important;white-space:normal!important}
-.farm-main-nav a:hover{background:#c9eed6!important;color:#105c3e!important}
-.farm-main-nav a[aria-current="page"]{background:#178353!important;color:#fff!important;border-color:#178353!important}
-@media(max-width:640px){h1,header h1,main h1{font-size:24px!important}.farm-main-nav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important;padding:10px!important}.farm-main-nav a{width:100%!important;min-width:0!important;font-size:14px!important}}
-@media(max-width:390px){.farm-main-nav{grid-template-columns:1fr!important}}
-</style>
-<style id="index-green-map-theme">
-/* Green theme matching farm-map */
-html{background:#f5faf6}
-body{background:#f5faf6!important;color:#203b2c!important;max-width:1160px!important;margin:0 auto!important;padding:20px!important;box-sizing:border-box}
-header{background:transparent!important;border-bottom:0!important;padding:0!important;margin:0 0 10px!important;display:block!important}
-header h1,h1{font-size:28px!important;font-weight:700!important;color:#146b47!important;line-height:1.3!important;margin:0 0 12px!important}
-main{padding:0!important}
-.controls{display:flex!important;flex-wrap:wrap!important;gap:10px!important;margin:14px 0!important;color:#365d45!important}
-select,button{background:#fff!important;color:#176544!important;border:1px solid #b7dcc3!important;border-radius:10px!important;padding:9px 12px!important;font-size:14px!important;min-height:40px}
-button:hover{background:#eaf7ee!important}
-.card,.chart-box{background:#fff!important;border:1px solid #d7e8db!important;border-radius:14px!important;box-shadow:0 3px 12px rgba(22,107,66,.06)!important;color:#203b2c!important}
-.card .name,.sensor-selector h2,.status{color:#567263!important}
-.sensor-option{background:#fff!important;color:#20563a!important;border:1px solid #c5e2cf!important;border-radius:9px!important}
-.sensor-option input{accent-color:#178353!important}
-.farm-main-nav{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:10px!important;background:#fff!important;padding:12px 16px!important;margin:12px 0 20px!important;border:1px solid #d7e8db!important;border-radius:14px!important;box-shadow:0 3px 12px rgba(22,107,66,.06)!important;max-width:none!important;width:auto!important}
-.farm-main-nav a{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 1 auto!important;width:auto!important;min-height:42px!important;padding:10px 16px!important;border:1px solid #b7dcc3!important;border-radius:11px!important;background:#eaf7ee!important;color:#105c3e!important;font-family:inherit!important;font-size:14px!important;font-weight:600!important;line-height:1.35!important;text-decoration:none!important;box-shadow:none!important;white-space:normal!important}
-.farm-main-nav a:hover{background:#c9eed6!important;color:#105c3e!important}
-.farm-main-nav a[aria-current="page"]{background:#178353!important;color:#fff!important;border-color:#178353!important}
-@media(max-width:640px){body{padding:14px!important}header h1,h1{font-size:24px!important}.farm-main-nav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important;padding:10px!important}.farm-main-nav a{width:100%!important;min-width:0!important;font-size:14px!important}.chart-box{height:52vh!important}}
-@media(max-width:390px){.farm-main-nav{grid-template-columns:1fr!important}}
-</style>
-<style>.index-toolbar{margin:0 0 18px;padding:14px 16px;background:#fff;border:1px solid #d7e8db;border-radius:14px}.index-toolbar .controls{margin:0 0 10px!important}.index-toolbar .status{margin:0}</style><style id="index-logout-nav-style">
-.farm-main-nav .nav-logout-form{margin:0 0 0 auto!important;display:flex;align-items:center}
-.farm-main-nav .nav-logout-button{min-height:42px!important;padding:10px 16px!important;background:#c62828!important;color:#fff!important;border:1px solid #b91c1c!important;border-radius:11px!important;font-size:14px!important;font-weight:600!important;cursor:pointer}
-.farm-main-nav .nav-logout-button:hover{background:#a61b1b!important}
-.farm-main-nav .nav-logout-button:focus-visible{outline:3px solid #fca5a5;outline-offset:2px}
-@media(max-width:640px){.farm-main-nav .nav-logout-form{margin:0!important;grid-column:1/-1}.farm-main-nav .nav-logout-button{width:100%!important}}
-</style>
-<style id="index-map-exact-background">
-/* Farm map uses the final white background override in smart_farm_white.css. */
-html,body{background:#ffffff!important;background-image:none!important}
-</style>
-</head>
-<body>
-<header>
-  <h1>🌱 ESP32 传感器实时波形</h1>
-  
-</header>
-<nav class="farm-main-nav" aria-label="网站导航"><a href="/" aria-current="page">传感器监控</a><a href="/switches">开关控制</a><a href="/tables">数据表</a><a href="/devices">设备管理</a><a href="/farm-map">农场地图</a><a href="/farm-overview">农场地图总览</a>{% if logout_csrf_token is defined %}
-<form method="post" action="{{ url_for('logout') }}" class="nav-logout-form">
-      <input type="hidden" name="csrf_token" value="{{ logout_csrf_token }}">
-      <button class="nav-logout-button" type="submit">退出登录</button>
-    </form>
-{% endif %}
-</nav>
-<section class="index-toolbar" aria-label="传感器监控工具">
-<div class="controls">
-    <label for="device">设备</label><select id="device" aria-label="选择设备"><option value="">加载中…</option></select>
-    时间范围
+{% extends "base.html" %}
+{% set active_page = 'monitor' %}
+{% block title %}实时监测{% endblock %}
+{% block eyebrow %}运营中心 · LIVE MONITOR{% endblock %}
+{% block page_title %}实时监测{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='farm-pages.css') }}">{% endblock %}
+
+{% block content %}
+<div class="page-lead">
+  <p>选择设备与时间范围，实时查看各传感器的变化趋势。页面每 10 秒自动刷新一次，暂停后不会发起新的数据请求。</p>
+  <div class="page-lead-actions">
+    <a class="btn btn-secondary" href="{{ url_for('tables_page') }}">
+      <svg class="icon" aria-hidden="true"><use href="#i-database"></use></svg>
+      查看历史数据
+    </a>
+  </div>
+</div>
+
+<section class="monitor-bar" aria-label="监测控制">
+  <div class="field">
+    <label for="device">设备</label>
+    <select id="device" aria-label="选择设备">
+      <option value="">加载中…</option>
+    </select>
+  </div>
+  <div class="field field-range">
+    <label for="range">时间范围</label>
     <select id="range">
       <option value="5">5 分钟</option>
       <option value="10" selected>10 分钟</option>
@@ -103,135 +32,376 @@ html,body{background:#ffffff!important;background-image:none!important}
       <option value="360">6 小时</option>
       <option value="1440">24 小时</option>
     </select>
-    <button id="pause">暂停</button>
   </div>
-  <div class="status"><span class="dot" id="dot"></span><span id="status">连接中…</span></div>
+  <button id="pause" class="btn btn-secondary" type="button" aria-pressed="false">
+    <svg class="icon" aria-hidden="true"><use id="pauseIcon" href="#i-pause"></use></svg>
+    <span id="pauseLabel">暂停</span>
+  </button>
+  <div class="monitor-status" role="status" aria-live="polite">
+    <span class="live-dot" id="dot" aria-hidden="true"></span>
+    <span id="status">连接中…</span>
+  </div>
 </section>
-<main>
-  <div class="cards" id="cards"></div>
-  <div class="chart-box"><canvas id="chart"></canvas></div>
-  <section class="sensor-selector" aria-label="传感器筛选">
-    <h2>选择传感器</h2>
-    <div id="sensor-filters" class="sensor-filter" aria-label="传感器多选">加载中…</div>
+
+<div class="reading-cards" id="cards" aria-label="所选传感器的最新读数"></div>
+
+<div class="monitor-grid">
+  <section class="panel chart-card" aria-labelledby="chartHeading">
+    <header class="chart-head">
+      <div>
+        <h2 id="chartHeading">实时曲线</h2>
+        <p>曲线随自动刷新持续更新，图例对应下方勾选的传感器。</p>
+      </div>
+      <span class="chip chip-green" id="chartRangeLabel">
+        <svg class="icon" aria-hidden="true"><use href="#i-activity"></use></svg>
+        <span id="chartRangeText">最近 10 分钟</span>
+      </span>
+    </header>
+    <div class="chart-body">
+      <div class="realtime-chart-wrap">
+        <canvas id="chart" aria-label="传感器实时曲线"></canvas>
+        <div class="chart-empty" id="chartEmpty" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#i-activity"></use></svg>
+          <span id="chartEmptyText">暂无曲线数据</span>
+        </div>
+      </div>
+    </div>
   </section>
-</main>
 
+  <aside class="panel sensor-panel" aria-labelledby="sensorPanelTitle">
+    <div class="side-panel-head">
+      <span class="side-panel-icon"><svg class="icon" aria-hidden="true"><use href="#i-sliders"></use></svg></span>
+      <div>
+        <h2 id="sensorPanelTitle">传感器筛选</h2>
+        <p>勾选要在曲线中展示的传感器。</p>
+      </div>
+    </div>
+    <div id="sensor-filters" class="sensor-filter" aria-label="传感器多选">加载中…</div>
+    <p class="sensor-tip">
+      <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+      <span>取消勾选可隐藏对应曲线；上方卡片仅展示当前所选传感器的最新读数。</span>
+    </p>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/chartjs-adapter-date-fns.bundle.min.js') }}"></script>
 <script>
-const COLORS = ["#168353", "#2563eb", "#d97706", "#7c3aed", "#dc2626", "#0891b2"];
-const REFRESH_MS = 10000;   // 每 10 秒刷新一次，节省免费套餐的请求数
-let paused = false;
-let currentDevice = '';
-let selectedSensors = new Set();
-let selectionInitialized = false;
-const deviceSelect = document.getElementById('device');
-const sensorFilters = document.getElementById('sensor-filters');
-function renderSensorFilters(available) {
-  sensorFilters.replaceChildren();
-  if (!available.length) { sensorFilters.textContent = '无传感器'; return; }
-  for (const sensor of available) {
-    const label = document.createElement('label'); label.className = 'sensor-option';
-    const checkbox = document.createElement('input'); checkbox.type = 'checkbox';
-    checkbox.checked = selectedSensors.has(sensor);
-    checkbox.addEventListener('change', () => {
-      if (checkbox.checked) selectedSensors.add(sensor); else selectedSensors.delete(sensor);
-      refresh();
-    });
-    label.append(checkbox, document.createTextNode(sensor));
-    sensorFilters.appendChild(label);
-  }
-}
-deviceSelect.addEventListener('change', () => {
-  currentDevice = deviceSelect.value;
-  selectedSensors.clear(); selectionInitialized = false;
-  refresh();
-});
+(() => {
+  'use strict';
+  const COLORS = ['#2a7f54', '#3d70c9', '#d58735', '#7a5bb5', '#c9574f', '#258b97'];
+  const REFRESH_MS = 10000;
+  let paused = false;
+  let currentDevice = '';
+  let selectedSensors = new Set();
+  let selectionInitialized = false;
+  let deviceSignature = '';
+  let chart = null;
 
-const chart = new Chart(document.getElementById("chart"), {
-  type: "line",
-  data: { datasets: [] },
-  options: {
-    animation: false, responsive: true, maintainAspectRatio: false,
-    interaction: { mode: "nearest", axis: "x", intersect: false },
-    elements: { point: { radius: 0 }, line: { borderWidth: 2, tension: 0.25 } },
-    scales: {
-      x: { type: "time", ticks: { color: "#567263" }, grid: { color: "#e3eee6" } },
-      y: { ticks: { color: "#567263" }, grid: { color: "#e3eee6" } }
-    },
-    plugins: { legend: { labels: { color: "#254934" } } }
-  }
-});
+  const deviceSelect = document.getElementById('device');
+  const rangeSelect = document.getElementById('range');
+  const sensorFilters = document.getElementById('sensor-filters');
+  const pauseButton = document.getElementById('pause');
+  const pauseIcon = document.getElementById('pauseIcon');
+  const pauseLabel = document.getElementById('pauseLabel');
+  const dot = document.getElementById('dot');
+  const statusNode = document.getElementById('status');
+  const cards = document.getElementById('cards');
+  const chartEmpty = document.getElementById('chartEmpty');
+  const chartEmptyText = document.getElementById('chartEmptyText');
+  const chartRangeText = document.getElementById('chartRangeText');
 
-async function refresh() {
-  if (paused) return;
-  const minutes = document.getElementById('range').value;
-  const params = new URLSearchParams({minutes});
-  if (currentDevice) params.set('device', currentDevice);
-  if (selectionInitialized) {
-    if (selectedSensors.size === 0) params.append('sensor', '__none__');
-    else for (const sensor of selectedSensors) params.append('sensor', sensor);
-  }
-  try {
-    const res = await fetch(`/api/readings?${params}`);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    const devices = data.devices || [];
-    const deviceChanged = currentDevice !== data.device;
-    if (deviceChanged) { currentDevice = data.device || ''; selectionInitialized = false; }
-    if (devices.join('\0') !== [...deviceSelect.options].map(x => x.value).join('\0')) {
-      deviceSelect.replaceChildren();
-      for (const device of devices) {
-        const option = document.createElement('option'); option.value = device; option.textContent = device;
-        deviceSelect.appendChild(option);
+  if (typeof Chart !== 'undefined') {
+    chart = new Chart(document.getElementById('chart'), {
+      type: 'line',
+      data: { datasets: [] },
+      options: {
+        animation: false,
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'nearest', axis: 'x', intersect: false },
+        elements: { point: { radius: 0, hoverRadius: 4 }, line: { borderWidth: 2, tension: 0.25 } },
+        plugins: {
+          legend: {
+            position: 'top',
+            align: 'end',
+            labels: {
+              usePointStyle: true,
+              pointStyle: 'circle',
+              boxWidth: 7,
+              boxHeight: 7,
+              padding: 16,
+              color: '#4b6053',
+              font: { size: 11.5, family: 'Manrope, "Segoe UI", "Microsoft YaHei", sans-serif' }
+            }
+          },
+          tooltip: {
+            backgroundColor: '#123a2b',
+            titleFont: { size: 12 },
+            bodyFont: { size: 12 },
+            padding: 10,
+            boxPadding: 4,
+            usePointStyle: true
+          }
+        },
+        scales: {
+          x: {
+            type: 'time',
+            time: {
+              tooltipFormat: 'yyyy-MM-dd HH:mm:ss',
+              displayFormats: { second: 'HH:mm:ss', minute: 'HH:mm', hour: 'HH:mm' }
+            },
+            grid: { display: false },
+            border: { display: false },
+            ticks: { color: '#6a7d70', maxTicksLimit: 7, maxRotation: 0, font: { size: 11 } }
+          },
+          y: {
+            border: { display: false },
+            grid: { color: 'rgba(211,221,210,.55)' },
+            ticks: { color: '#6a7d70', font: { size: 11 } }
+          }
+        }
       }
-    }
-    deviceSelect.value = currentDevice;
-    const available = data.available_sensors || [];
-    if (!selectionInitialized) {
-      selectedSensors = new Set(available); selectionInitialized = true;
-    } else {
-      selectedSensors = new Set([...selectedSensors].filter(s => available.includes(s)));
-    }
-    renderSensorFilters(available);
-    const names = Object.keys(data.sensors || {}).sort();
-    chart.data.datasets = names.map((name, i) => ({
-      label: name,
-      data: data.sensors[name].map(([x, y]) => ({x, y})),
-      borderColor: COLORS[i % COLORS.length], backgroundColor: COLORS[i % COLORS.length]
-    }));
-    chart.update();
-    const cards = document.getElementById('cards'); cards.replaceChildren();
-    for (const [i, name] of names.entries()) {
-      const points = data.sensors[name];
-      const card = document.createElement('div'); card.className = 'card';
-      const title = document.createElement('div'); title.className = 'name'; title.textContent = name;
-      const value = document.createElement('div'); value.className = 'val';
-      value.style.color = COLORS[i % COLORS.length];
-      value.textContent = points.length ? Number(points[points.length - 1][1]).toFixed(2) : '--';
-      card.append(title, value); cards.appendChild(card);
-    }
-    const lastTs = Math.max(0, ...names.map(n => {
-      const points = data.sensors[n]; return points.length ? points[points.length - 1][0] : 0;
-    }));
-    const ago = lastTs ? Math.round((data.server_time - lastTs) / 1000) : null;
-    const online = ago !== null && ago < 60;
-    document.getElementById('dot').className = 'dot' + (online ? '' : ' off');
-    document.getElementById('status').textContent = !devices.length ? '暂无设备' :
-      !selectedSensors.size ? '未选择传感器' : ago === null ? '所选时间范围暂无数据' :
-      `最后数据：${ago} 秒前` + (online ? '' : '（设备可能离线）');
-  } catch (error) {
-    document.getElementById('dot').className = 'dot off';
-    document.getElementById('status').textContent = '无法连接服务器：' + error.message;
+    });
   }
-}
 
-document.getElementById("range").onchange = refresh;
-document.getElementById("pause").onclick = (e) => {
-  paused = !paused;
-  e.target.textContent = paused ? "继续" : "暂停";
-  if (!paused) refresh();
-};
-refresh();
-setInterval(refresh, REFRESH_MS);
+  function colorMapFor(available) {
+    const map = new Map();
+    available.forEach((sensor, index) => map.set(sensor, COLORS[index % COLORS.length]));
+    return map;
+  }
+
+  function renderSensorFilters(available, colors) {
+    sensorFilters.replaceChildren();
+    if (!available.length) {
+      const empty = document.createElement('div');
+      empty.className = 'sensor-filter-empty';
+      empty.textContent = '该设备暂无已注册传感器';
+      sensorFilters.appendChild(empty);
+      return;
+    }
+    for (const sensor of available) {
+      const label = document.createElement('label');
+      label.className = 'sensor-option';
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.checked = selectedSensors.has(sensor);
+      checkbox.addEventListener('change', () => {
+        if (checkbox.checked) selectedSensors.add(sensor);
+        else selectedSensors.delete(sensor);
+        refresh();
+      });
+      const color = document.createElement('span');
+      color.className = 'sensor-color';
+      color.style.setProperty('--sensor-color', colors.get(sensor) || COLORS[0]);
+      color.setAttribute('aria-hidden', 'true');
+      const text = document.createElement('span');
+      text.textContent = sensor;
+      label.append(checkbox, color, text);
+      sensorFilters.appendChild(label);
+    }
+  }
+
+  function formatDelta(value) {
+    const magnitude = Math.abs(value);
+    if (magnitude >= 100) return magnitude.toFixed(0);
+    if (magnitude >= 1) return magnitude.toFixed(2);
+    return magnitude.toFixed(3);
+  }
+
+  function renderReadingCards(names, sensorMap, colors) {
+    cards.replaceChildren();
+    if (!names.length) {
+      const empty = document.createElement('div');
+      empty.className = 'reading-empty';
+      empty.textContent = selectedSensors.size ? '所选时间范围内暂无传感器读数' : '当前没有可展示的传感器，请先选择设备或勾选传感器';
+      cards.appendChild(empty);
+      return;
+    }
+    for (const name of names) {
+      const points = sensorMap[name] || [];
+      const color = colors.get(name) || COLORS[0];
+      const card = document.createElement('article');
+      card.className = 'reading-card';
+      card.style.setProperty('--reading-color', color);
+
+      const top = document.createElement('div');
+      top.className = 'reading-top';
+      const dotSpan = document.createElement('span');
+      dotSpan.className = 'reading-dot';
+      dotSpan.setAttribute('aria-hidden', 'true');
+      const title = document.createElement('span');
+      title.className = 'reading-name';
+      title.title = name;
+      title.textContent = name;
+      const badge = document.createElement('span');
+      badge.className = 'reading-badge';
+      badge.textContent = '最新';
+      top.append(dotSpan, title, badge);
+
+      const value = document.createElement('div');
+      value.className = 'reading-value';
+      value.textContent = points.length ? Number(points[points.length - 1][1]).toFixed(2) : '--';
+
+      const foot = document.createElement('div');
+      foot.className = 'reading-foot';
+      const label = document.createElement('span');
+      label.textContent = '当前读数';
+      const trend = document.createElement('span');
+      trend.className = 'reading-trend';
+      if (points.length >= 2) {
+        const latest = Number(points[points.length - 1][1]);
+        const previous = Number(points[points.length - 2][1]);
+        const delta = latest - previous;
+        if (Number.isFinite(delta) && Math.abs(delta) > 1e-6) {
+          trend.classList.add(delta > 0 ? 'is-up' : 'is-down');
+          trend.textContent = (delta > 0 ? '▲ ' : '▼ ') + formatDelta(delta);
+        } else {
+          trend.classList.add('is-flat');
+          trend.textContent = '— 持平';
+        }
+        trend.title = '相对上一次读数';
+      } else {
+        trend.classList.add('is-flat');
+        trend.textContent = '— 待更新';
+      }
+      foot.append(label, trend);
+      card.append(top, value, foot);
+      cards.appendChild(card);
+    }
+  }
+
+  function setChartEmpty(message) {
+    if (!message) {
+      chartEmpty.hidden = true;
+      return;
+    }
+    chartEmptyText.textContent = message;
+    chartEmpty.hidden = false;
+  }
+
+  function setStatus(online, message) {
+    dot.className = 'live-dot' + (online ? '' : ' off');
+    statusNode.textContent = message;
+  }
+
+  async function refresh() {
+    if (paused) return;
+    const minutes = rangeSelect.value;
+    const params = new URLSearchParams({ minutes });
+    if (currentDevice) params.set('device', currentDevice);
+    if (selectionInitialized) {
+      if (selectedSensors.size === 0) params.append('sensor', '__none__');
+      else for (const sensor of selectedSensors) params.append('sensor', sensor);
+    }
+    try {
+      const response = await fetch('/api/readings?' + params.toString(), {
+        credentials: 'same-origin',
+        headers: { 'Accept': 'application/json' }
+      });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const data = await response.json();
+      const devices = data.devices || [];
+
+      const nextSignature = devices.join('\u0000');
+      if (nextSignature !== deviceSignature) {
+        deviceSignature = nextSignature;
+        deviceSelect.replaceChildren();
+        if (!devices.length) deviceSelect.appendChild(new Option('暂无设备', ''));
+        else for (const device of devices) deviceSelect.appendChild(new Option(device, device));
+      }
+
+      const deviceChanged = currentDevice !== data.device;
+      if (deviceChanged) {
+        currentDevice = data.device || '';
+        selectionInitialized = false;
+      }
+      deviceSelect.value = currentDevice;
+
+      const available = data.available_sensors || [];
+      const colors = colorMapFor(available);
+      if (!selectionInitialized) {
+        selectedSensors = new Set(available);
+        selectionInitialized = true;
+      } else {
+        selectedSensors = new Set(Array.from(selectedSensors).filter((sensor) => available.includes(sensor)));
+      }
+      renderSensorFilters(available, colors);
+
+      const names = Object.keys(data.sensors || {}).sort();
+      const hasAnyData = names.some((name) => (data.sensors[name] || []).length > 0);
+
+      if (chart) {
+        chart.data.datasets = names.map((name) => {
+          const color = colors.get(name) || COLORS[0];
+          return {
+            label: name,
+            data: (data.sensors[name] || []).map(([x, y]) => ({ x, y })),
+            borderColor: color,
+            backgroundColor: color,
+            pointBackgroundColor: color
+          };
+        });
+        chart.update();
+      }
+
+      renderReadingCards(names, data.sensors || {}, colors);
+
+      if (!devices.length) setChartEmpty('尚未注册设备，请先在设备管理中添加设备。');
+      else if (!selectedSensors.size) setChartEmpty('请在右侧至少勾选一个传感器。');
+      else if (!hasAnyData) setChartEmpty('所选时间范围内暂无传感器数据。');
+      else setChartEmpty('');
+
+      const lastTs = Math.max(0, ...names.map((name) => {
+        const points = data.sensors[name] || [];
+        return points.length ? points[points.length - 1][0] : 0;
+      }));
+      const ago = lastTs ? Math.round((data.server_time - lastTs) / 1000) : null;
+      const online = ago !== null && ago < 60;
+      if (!devices.length) setStatus(false, '暂无设备');
+      else if (!selectedSensors.size) setStatus(false, '未选择传感器');
+      else if (ago === null) setStatus(false, '所选时间范围暂无数据');
+      else setStatus(online, '最后数据：' + Math.max(0, ago) + ' 秒前' + (online ? '' : '（设备可能离线）'));
+    } catch (error) {
+      setStatus(false, '无法连接服务器：' + error.message);
+      setChartEmpty('数据加载失败，请检查服务连接后重试。');
+    }
+  }
+
+  deviceSelect.addEventListener('change', () => {
+    currentDevice = deviceSelect.value;
+    selectedSensors.clear();
+    selectionInitialized = false;
+    refresh();
+  });
+
+  rangeSelect.addEventListener('change', () => {
+    const label = rangeSelect.options[rangeSelect.selectedIndex].text;
+    chartRangeText.textContent = '最近 ' + label;
+    refresh();
+  });
+
+  function syncPauseButton() {
+    pauseButton.setAttribute('aria-pressed', String(paused));
+    pauseLabel.textContent = paused ? '继续' : '暂停';
+    pauseIcon.setAttribute('href', paused ? '#i-play' : '#i-pause');
+  }
+
+  pauseButton.addEventListener('click', () => {
+    paused = !paused;
+    syncPauseButton();
+    if (!paused) refresh();
+  });
+
+  if (typeof Chart === 'undefined') {
+    setStatus(false, '图表组件加载失败');
+    setChartEmpty('图表组件加载失败，请刷新页面后重试。');
+  }
+
+  refresh();
+  window.setInterval(refresh, REFRESH_MS);
+})();
 </script>
-</body>
-</html>
+{% endblock %}

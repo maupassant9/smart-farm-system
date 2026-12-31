@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12382a">
+  <title>登录控制台 · XX农场</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='farm-platform.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='farm-login.css') }}">
+</head>
+<body class="login-page">
+  <a class="skip-link" href="#loginForm">跳到登录表单</a>
+  {% include "_icons.html" %}
+
+  <main class="login-shell">
+    <section class="login-showcase" aria-label="平台介绍">
+      <div class="login-brand">
+        <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-sprout"></use></svg></span>
+        <span class="brand-copy">
+          <strong>XX农场</strong>
+          <small>FARM CONTROL PLATFORM</small>
+        </span>
+      </div>
+
+      <div class="login-showcase-copy">
+        <span class="login-kicker"><span class="login-kicker-dot"></span> SMART FARM CONTROL</span>
+        <h1>让每一块土地，<br>都有数据可依。</h1>
+        <p>连接田间传感器与控制器，在一块屏幕上感知、判断并行动。</p>
+        <ul class="login-feature-list">
+          <li><span class="login-feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-activity"></use></svg></span><span><strong>实时感知</strong><small>汇集田间传感器数据</small></span></li>
+          <li><span class="login-feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-toggle"></use></svg></span><span><strong>远程控制</strong><small>开关指令直接下发设备</small></span></li>
+          <li><span class="login-feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg></span><span><strong>空间管理</strong><small>在地图上管理地块与点位</small></span></li>
+        </ul>
+      </div>
+
+      <div class="login-landscape-wrap" aria-hidden="true">
+        <svg class="login-landscape" viewBox="0 0 680 330" preserveAspectRatio="xMidYMax slice" focusable="false">
+          <defs>
+            <linearGradient id="landingHillA" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#2b7653"/><stop offset="1" stop-color="#194d37"/>
+            </linearGradient>
+            <linearGradient id="landingHillB" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#1f5a40"/><stop offset="1" stop-color="#123a2b"/>
+            </linearGradient>
+            <linearGradient id="landingHillC" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#103524"/><stop offset="1" stop-color="#0b2419"/>
+            </linearGradient>
+          </defs>
+          <circle cx="528" cy="76" r="86" fill="none" stroke="rgba(216,239,136,.16)" stroke-width="1"/>
+          <circle cx="528" cy="76" r="62" fill="none" stroke="rgba(216,239,136,.14)" stroke-width="1"/>
+          <circle cx="528" cy="76" r="40" fill="#d8ef88" opacity=".92"/>
+          <path d="M0 228 C112 158 232 178 342 206 C462 236 558 180 680 140 V330 H0Z" fill="url(#landingHillA)"/>
+          <path d="M0 262 C126 212 246 236 370 252 C482 267 566 226 680 198 V330 H0Z" fill="url(#landingHillB)"/>
+          <path d="M0 304 C134 264 294 270 442 286 C532 296 608 282 680 266 V330 H0Z" fill="url(#landingHillC)"/>
+          <g fill="none" stroke="#c8e56b" stroke-linecap="round">
+            <path d="M80 330 C132 279 204 259 302 258" stroke-width="1.5" opacity=".24"/>
+            <path d="M170 330 C214 279 272 262 352 259" stroke-width="1.5" opacity=".2"/>
+            <path d="M264 330 C296 288 342 270 410 263" stroke-width="1.5" opacity=".18"/>
+            <path d="M366 330 C390 297 428 278 474 270" stroke-width="1.5" opacity=".15"/>
+            <path d="M474 330 C490 303 518 284 556 277" stroke-width="1.5" opacity=".13"/>
+            <path d="M584 330 C600 306 622 290 656 282" stroke-width="1.5" opacity=".1"/>
+          </g>
+          <g fill="#c8e56b" opacity=".5">
+            <circle cx="128" cy="194" r="2"/><circle cx="144" cy="182" r="1.4"/><circle cx="108" cy="203" r="1.4"/>
+            <circle cx="594" cy="180" r="1.6"/><circle cx="614" cy="168" r="1.2"/>
+          </g>
+          <path d="M92 148 C134 133 171 135 207 145 C165 143 129 146 92 148Z" fill="#c8e56b" opacity=".12"/>
+        </svg>
+      </div>
+
+      <p class="login-showcase-foot">XX农场 · 把田间数据变成从容的决策</p>
+    </section>
+
+    <section class="login-panel">
+      <div class="login-card">
+        <div class="login-mobile-brand">
+          <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-sprout"></use></svg></span>
+          <span><strong>XX农场</strong><small>FARM CONTROL</small></span>
+        </div>
+        <span class="login-eyebrow">管理员入口</span>
+        <h2>登录控制台</h2>
+        <p class="login-subtitle">使用管理员账号进入农场运营中心</p>
+
+        {% if error %}
+        <div class="login-alert login-alert-error" role="alert">
+          <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+          <span>{{ error }}</span>
+        </div>
+        {% endif %}
+
+        {% if remaining %}
+        <div class="login-alert login-alert-warning" role="alert">
+          <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+          <p id="lock-hint" aria-live="off">已失败 {{ failures }} 次，当前已锁定，剩余 <strong id="countdown">{{ remaining }}</strong> 秒。</p>
+        </div>
+        {% elif hint %}
+        <p class="login-hint" aria-live="polite">
+          <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+          <span>{{ hint }}</span>
+        </p>
+        {% endif %}
+
+        <form id="loginForm" method="post" class="login-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="next" value="{{ next_url }}">
+          <div class="login-field">
+            <label for="username">用户名</label>
+            <div class="login-input-wrap">
+              <svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg>
+              <input id="username" name="username" autocomplete="username" placeholder="请输入管理员用户名" required autofocus>
+            </div>
+          </div>
+          <div class="login-field">
+            <label for="password">密码</label>
+            <div class="login-input-wrap">
+              <svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>
+              <input id="password" name="password" type="password" autocomplete="current-password" placeholder="请输入登录密码" required>
+              <button id="togglePassword" class="login-password-toggle" type="button" aria-label="显示密码" aria-pressed="false">
+                <svg class="icon" aria-hidden="true"><use id="passwordToggleIcon" href="#i-eye"></use></svg>
+              </button>
+            </div>
+          </div>
+          <button id="login-button" class="btn btn-primary btn-lg login-submit" type="submit"{% if remaining %} disabled{% endif %}>
+            <span id="loginButtonLabel">进入控制台</span>
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+          </button>
+        </form>
+
+        {% if remaining %}<p id="unlock-status" class="login-hint login-unlock-status" role="status">锁定结束后可重新登录。</p>{% endif %}
+
+        <div class="login-security-note">
+          <svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>
+          <span>登录会话经过加密保护，账号由系统管理员配置</span>
+        </div>
+      </div>
+      <p class="login-panel-foot">© XX农场 · 智能控制平台</p>
+    </section>
+  </main>
+
+  <script>
+  (() => {
+    const password = document.getElementById('password');
+    const toggle = document.getElementById('togglePassword');
+    const toggleIcon = document.getElementById('passwordToggleIcon');
+    if (password && toggle && toggleIcon) {
+      toggle.addEventListener('click', () => {
+        const show = password.type === 'password';
+        password.type = show ? 'text' : 'password';
+        toggleIcon.setAttribute('href', show ? '#i-eye-off' : '#i-eye');
+        toggle.setAttribute('aria-label', show ? '隐藏密码' : '显示密码');
+        toggle.setAttribute('aria-pressed', String(show));
+        password.focus({ preventScroll: true });
+      });
+    }
+
+    const seconds = {{ remaining | int }};
+    if (seconds <= 0) return;
+    const countdown = document.getElementById('countdown');
+    const button = document.getElementById('login-button');
+    const hint = document.getElementById('lock-hint');
+    const status = document.getElementById('unlock-status');
+    const deadline = Date.now() + seconds * 1000;
+    let timer;
+    function tick() {
+      const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      if (countdown) countdown.textContent = String(left);
+      if (left === 0) {
+        clearInterval(timer);
+        if (button) button.disabled = false;
+        if (hint) hint.textContent = '锁定时间已结束，可以重新尝试登录。';
+        if (status) status.textContent = '请重新输入用户名和密码。';
+        const username = document.getElementById('username');
+        if (username) username.focus({ preventScroll: true });
+      }
+    }
+    tick();
+    timer = setInterval(tick, 250);
+  })();
+  </script>
+</body>
+</html>

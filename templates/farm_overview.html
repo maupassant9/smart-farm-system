@@ -1,61 +1,584 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>农场地图总览 · Smart Farm</title>
-<style>
-:root{font-family:system-ui,-apple-system,"Microsoft YaHei",sans-serif;color:#17432e;background:#fff}*{box-sizing:border-box}body{margin:0;background:#fff}main{max-width:1160px;margin:auto;padding:24px 18px}h1{font-size:clamp(23px,3vw,32px);margin:18px 0 8px}p{color:#658072}.nav{display:flex;flex-wrap:wrap;gap:9px}.nav a,.btn{border:1px solid #a4d3b6;border-radius:11px;padding:10px 15px;color:#176544;background:#fff;text-decoration:none;font-weight:600;cursor:pointer}.nav a:hover,.btn:hover{background:#eaf7ef}.card{border:1px solid #dcebe1;border-radius:18px;box-shadow:0 8px 28px #134f3012;padding:18px;margin-top:20px}.map{position:relative;border-radius:13px;overflow:hidden;background:#eef6ef;min-height:170px}.map img{display:block;width:100%;height:auto}.overlay{position:absolute;inset:0;pointer-events:none}.zone{position:absolute;border:2px solid #16804c;background:#2da76633;color:#06452b;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;font-weight:600;pointer-events:none}.label{position:absolute;transform:translate(-50%,-50%);color:#06452b;font-size:13px;font-weight:600;pointer-events:none;text-shadow:0 1px 2px #fff}.marker{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;border:0;background:transparent;color:#155c3b;cursor:pointer;pointer-events:auto;padding:2px;min-width:40px}.marker .name{font-size:12px;font-weight:400;white-space:nowrap;text-shadow:0 1px 3px #fff}.marker .pin{font-size:22px;line-height:1.1}.marker:hover,.marker:focus-visible{color:#d07b00;filter:drop-shadow(0 0 3px #ffbf52)}dialog{border:1px solid #d5e9dd;border-radius:18px;padding:24px;width:min(94vw,670px);max-height:88vh;overflow:auto;box-shadow:0 20px 60px #163f3050;color:#17432e}dialog::backdrop{background:#102c22a8}.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:16px}.dialog-head h2{margin:0}.sensor-row{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #e4eee8;padding:12px 0}.sensor-row span{overflow-wrap:anywhere}.btn.primary{background:#16804c;color:#fff;border-color:#16804c}.chart-wrap{height:300px;position:relative}.empty{padding:22px;color:#698275;text-align:center}#status{min-height:22px}@media(max-width:600px){main{padding:12px}.card{padding:10px}.nav a{flex:1;text-align:center}dialog{padding:16px}.chart-wrap{height:250px}}
-</style><script src="https://cdn.jsdelivr.net/npm/chart.js"></script><style id="unified-farm-header">
-/* Shared header and navigation design, based on farm zone management */
-html{background:#fff}body{font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#174d35}
-h1,header h1,main h1{font-size:28px!important;font-weight:700!important;line-height:1.3!important;color:#146b47!important;letter-spacing:0!important;margin-top:0!important;margin-bottom:12px!important}
-.farm-main-nav{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:10px!important;background:#fff!important;padding:12px 16px!important;margin:12px 0 20px!important;border:1px solid #d7e8db!important;border-radius:14px!important;box-shadow:0 3px 12px rgba(22,107,66,.06)!important;max-width:none!important}
-.farm-main-nav a{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 1 auto!important;width:auto!important;min-height:42px!important;padding:10px 16px!important;border:1px solid #b7dcc3!important;border-radius:11px!important;background:#eaf7ee!important;color:#105c3e!important;font-family:inherit!important;font-size:14px!important;font-weight:600!important;line-height:1.35!important;text-decoration:none!important;box-shadow:none!important;white-space:normal!important}
-.farm-main-nav a:hover{background:#c9eed6!important;color:#105c3e!important}
-.farm-main-nav a[aria-current="page"]{background:#178353!important;color:#fff!important;border-color:#178353!important}
-@media(max-width:640px){h1,header h1,main h1{font-size:24px!important}.farm-main-nav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important;padding:10px!important}.farm-main-nav a{width:100%!important;min-width:0!important;font-size:14px!important}}
-@media(max-width:390px){.farm-main-nav{grid-template-columns:1fr!important}}
-</style>
-<style>
-/* Logout control aligned with index.html navigation */
-.farm-main-nav{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:10px!important}
-.farm-main-nav .nav-logout-form{margin:0 0 0 auto!important;padding:0!important;display:flex!important;align-items:center!important;background:transparent!important;border:0!important;box-shadow:none!important;width:auto!important}
-.farm-main-nav .nav-logout-button{background:#dc3545!important;color:#fff!important;border:1px solid #dc3545!important;border-radius:9px!important;font-size:14px!important;font-weight:600!important;min-height:42px!important;padding:9px 16px!important;cursor:pointer!important;white-space:nowrap!important}
-.farm-main-nav .nav-logout-button:hover{background:#b42332!important;border-color:#b42332!important}
-@media(max-width:640px){.farm-main-nav .nav-logout-form{margin-left:auto!important}}
-</style><style id="index-nav-unified-final">
-/* Navigation layout matches index.html, including mobile logout row. */
-.farm-main-nav{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:10px!important;background:#fff!important;padding:12px 16px!important;margin:12px 0 20px!important;border:1px solid #d7e8db!important;border-radius:14px!important;box-shadow:0 3px 12px rgba(22,107,66,.06)!important;max-width:none!important;width:auto!important;box-sizing:border-box!important}
-.farm-main-nav>a{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 1 auto!important;width:auto!important;min-height:42px!important;padding:10px 16px!important;border:1px solid #b7dcc3!important;border-radius:11px!important;background:#eaf7ee!important;color:#105c3e!important;font-family:inherit!important;font-size:14px!important;font-weight:600!important;line-height:1.35!important;text-decoration:none!important;box-shadow:none!important;white-space:normal!important;box-sizing:border-box!important}
-.farm-main-nav>a:hover{background:#c9eed6!important;color:#105c3e!important}
-.farm-main-nav>a[aria-current="page"]{background:#178353!important;color:#fff!important;border-color:#178353!important}
-.farm-main-nav>.nav-logout-form{display:flex!important;align-items:center!important;justify-content:center!important;margin:0 0 0 auto!important;padding:0!important;width:auto!important;min-height:42px!important;border:0!important;background:transparent!important;box-shadow:none!important;transform:none!important;align-self:center!important}
-.farm-main-nav .nav-logout-button{display:inline-flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;min-height:42px!important;height:42px!important;margin:0!important;padding:10px 16px!important;background:#c62828!important;color:#fff!important;border:1px solid #b91c1c!important;border-radius:11px!important;font-family:inherit!important;font-size:14px!important;font-weight:600!important;line-height:20px!important;cursor:pointer!important;width:auto!important}
-.farm-main-nav .nav-logout-button:hover{background:#a61b1b!important}
-.farm-main-nav .nav-logout-button:focus-visible{outline:3px solid #fca5a5;outline-offset:2px}
-@media(max-width:640px){.farm-main-nav{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;padding:10px!important}.farm-main-nav>a{width:100%!important;min-width:0!important;font-size:14px!important}.farm-main-nav>.nav-logout-form{grid-column:1/-1!important;margin:0!important;width:100%!important}.farm-main-nav .nav-logout-button{width:100%!important}}
-@media(max-width:390px){.farm-main-nav{grid-template-columns:1fr!important}}
-</style>
-</head><body><main>
+{% extends "base.html" %}
+{% set active_page = 'overview' %}
+{% block title %}农场总览{% endblock %}
+{% block eyebrow %}运营中心 · OVERVIEW{% endblock %}
+{% block page_title %}农场总览{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='farm-pages.css') }}">{% endblock %}
 
-<h1>🌿 农场地图总览</h1>
-<nav class="farm-main-nav" aria-label="网站导航"><a href="/">传感器监控</a><a href="/switches">开关控制</a><a href="/tables">数据表</a><a href="/devices">设备管理</a><a href="/farm-map">农场地图</a><a href="/farm-overview" aria-current="page">农场地图总览</a>{% if logout_csrf_token is defined %}<form class="nav-logout-form" method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ logout_csrf_token }}"><button type="submit" class="nav-logout-button">退出登录</button></form>{% else %}<form class="nav-logout-form" method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ session.get('csrf_token','') }}"><button type="submit" class="nav-logout-button">退出登录</button></form>{% endif %}</nav><p>点击地图中的设备标记，查看设备信息和传感器最近 24 小时的数据。此页面为只读模式。</p>
-<section class="card"><div id="map" class="map"><img id="photo" alt="农场地图" hidden><div id="overlay" class="overlay"></div></div><p id="status" role="status" aria-live="polite"></p></section>
-</main>
-<dialog id="deviceDialog" aria-labelledby="deviceTitle"><div class="dialog-head"><h2 id="deviceTitle">设备信息</h2><button type="button" class="btn" id="closeDevice">关闭</button></div><p id="deviceSummary"></p><div id="sensors"></div></dialog>
-<dialog id="chartDialog" aria-labelledby="chartTitle"><div class="dialog-head"><h2 id="chartTitle">最近 24 小时</h2><button type="button" class="btn" id="closeChart">关闭</button></div><p id="chartStatus" role="status"></p><div class="chart-wrap"><canvas id="chart" aria-label="传感器历史曲线"></canvas></div></dialog>
+{% block content %}
+<section class="hero-card" aria-labelledby="heroGreeting">
+  <div class="hero-content">
+    <span class="hero-badge"><span class="hero-badge-dot" aria-hidden="true"></span> 农场实时态势</span>
+    <h2 id="heroGreeting">欢迎回到农场控制台</h2>
+    <p>从地块、设备到控制指令，一屏掌握农场运行全貌，让每一次判断都有数据支撑。</p>
+    <div class="hero-actions">
+      <a class="btn btn-lime" href="{{ url_for('index') }}">
+        打开实时监测
+        <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+      </a>
+      <a class="btn btn-ghost-light" href="{{ url_for('farm_map_page') }}">管理农场地图</a>
+    </div>
+  </div>
+  <div class="hero-visual" aria-hidden="true">
+    <svg viewBox="0 0 320 220" fill="none" focusable="false">
+      <circle cx="160" cy="108" r="96" stroke="rgba(200,229,107,.16)" stroke-dasharray="2 8"/>
+      <circle cx="160" cy="108" r="70" stroke="rgba(200,229,107,.2)"/>
+      <circle cx="160" cy="108" r="45" fill="rgba(200,229,107,.07)" stroke="rgba(200,229,107,.26)"/>
+      <path d="M43 142C84 111 116 128 160 108C211 86 245 66 280 78" stroke="rgba(200,229,107,.35)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="3 6"/>
+      <path d="M54 89C98 92 121 74 160 108C199 142 230 121 270 132" stroke="rgba(200,229,107,.2)" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M108 33C128 58 139 74 160 108C178 139 186 164 196 190" stroke="rgba(200,229,107,.16)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="2 7"/>
+      <circle cx="160" cy="108" r="11" fill="rgba(200,229,107,.16)"/>
+      <svg x="143" y="91" width="34" height="34" viewBox="0 0 24 24" class="icon" style="color:#c8e56b">
+        <use href="#i-sprout"></use>
+      </svg>
+      <circle class="hero-orbit-dot" cx="81" cy="78" r="3.5" fill="#c8e56b"/>
+      <circle class="hero-orbit-dot" cx="228" cy="132" r="3" fill="#c8e56b" opacity=".7"/>
+      <circle class="hero-orbit-dot" cx="191" cy="192" r="2.5" fill="#c8e56b" opacity=".55"/>
+      <circle cx="119" cy="157" r="2" fill="#fff" opacity=".4"/>
+      <circle cx="238" cy="59" r="2" fill="#fff" opacity=".35"/>
+    </svg>
+  </div>
+</section>
+
+<section class="kpi-grid" aria-label="农场关键指标">
+  <article class="kpi-card">
+    <div class="kpi-head">
+      <span class="kpi-label">注册设备</span>
+      <span class="kpi-icon"><svg class="icon" aria-hidden="true"><use href="#i-chip"></use></svg></span>
+    </div>
+    <div class="kpi-value"><span id="kpiDevices">—</span><small>台</small></div>
+    <p class="kpi-note">已接入控制台的设备总数</p>
+  </article>
+  <article class="kpi-card">
+    <div class="kpi-head">
+      <span class="kpi-label">农场分区</span>
+      <span class="kpi-icon icon-lime"><svg class="icon" aria-hidden="true"><use href="#i-field"></use></svg></span>
+    </div>
+    <div class="kpi-value"><span id="kpiZones">—</span><small>个</small></div>
+    <p class="kpi-note">地图中已绘制的地块数量</p>
+  </article>
+  <article class="kpi-card">
+    <div class="kpi-head">
+      <span class="kpi-label">已布点设备</span>
+      <span class="kpi-icon icon-info"><svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg></span>
+    </div>
+    <div class="kpi-value"><span id="kpiPositions">—</span><small>台</small></div>
+    <p class="kpi-note">已在地图上标注位置的设备</p>
+  </article>
+  <article class="kpi-card">
+    <div class="kpi-head">
+      <span class="kpi-label">待确认指令</span>
+      <span class="kpi-icon icon-amber"><svg class="icon" aria-hidden="true"><use href="#i-clock-fast"></use></svg></span>
+    </div>
+    <div class="kpi-value"><span id="kpiPending">—</span><small>条</small></div>
+    <p class="kpi-note">开关指令等待设备回执确认</p>
+  </article>
+</section>
+
+<div class="overview-grid">
+  <section class="panel map-panel" aria-labelledby="mapPanelTitle">
+    <header class="panel-head">
+      <div>
+        <h2 id="mapPanelTitle">农场空间态势</h2>
+        <p>点击地图中的设备标记，查看设备信息与传感器数据。</p>
+      </div>
+      <div class="panel-tools">
+        <span class="chip chip-green"><svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg>只读视图</span>
+        <a class="btn btn-secondary btn-sm" href="{{ url_for('farm_map_page') }}">
+          <svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg>编辑地图
+        </a>
+      </div>
+    </header>
+    <div id="map" class="map-stage">
+      <img id="photo" alt="农场地图" hidden>
+      <div id="mapEmpty" class="map-empty" hidden>
+        <span class="map-empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg></span>
+        <strong>尚未绘制农场地图</strong>
+        <p>上传一张农场底图，标注地块和设备点位后，就能在这里查看农场的空间态势。</p>
+        <a class="btn btn-primary btn-sm" href="{{ url_for('farm_map_page') }}">前往地图管理</a>
+      </div>
+      <div id="overlay" class="map-overlay"></div>
+    </div>
+    <footer class="map-foot">
+      <span id="status" role="status" aria-live="polite">正在加载农场地图…</span>
+      <div class="map-legend" aria-label="地图图例">
+        <span><i class="legend-swatch" aria-hidden="true"></i>地块分区</span>
+        <span><i class="legend-pin" aria-hidden="true"></i>设备点位</span>
+      </div>
+    </footer>
+  </section>
+
+  <aside class="overview-side" aria-label="农场资产与快捷入口">
+    <section class="panel list-panel" aria-labelledby="assetsTitle">
+      <header class="panel-head">
+        <div>
+          <h2 id="assetsTitle">地块与设备</h2>
+          <p>当前地图上的分区和设备点位。</p>
+        </div>
+        <span class="chip" id="mapObjectCount">0 项</span>
+      </header>
+      <div class="side-scroll">
+        <div class="list-group-head"><span>农场分区</span><span id="zoneCount">0</span></div>
+        <ul class="map-list" id="zoneList"></ul>
+        <div class="list-group-head"><span>设备点位</span><span id="positionCount">0</span></div>
+        <ul class="map-list" id="deviceList"></ul>
+      </div>
+    </section>
+
+    <nav class="quick-grid" aria-label="快捷入口">
+      <a class="quick-link" href="{{ url_for('index') }}">
+        <span class="quick-icon"><svg class="icon" aria-hidden="true"><use href="#i-activity"></use></svg></span>
+        <span class="quick-copy"><strong>实时监测</strong><small>查看传感器实时曲线</small></span>
+        <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
+      </a>
+      <a class="quick-link" href="{{ url_for('switches_page') }}">
+        <span class="quick-icon"><svg class="icon" aria-hidden="true"><use href="#i-toggle"></use></svg></span>
+        <span class="quick-copy"><strong>开关控制</strong><small>远程下发设备指令</small></span>
+        <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
+      </a>
+      <a class="quick-link" href="{{ url_for('tables_page') }}">
+        <span class="quick-icon"><svg class="icon" aria-hidden="true"><use href="#i-database"></use></svg></span>
+        <span class="quick-copy"><strong>历史数据</strong><small>筛选与追溯采集记录</small></span>
+        <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
+      </a>
+    </nav>
+  </aside>
+</div>
+
+<dialog id="deviceDialog" class="modal" aria-labelledby="deviceTitle">
+  <div class="modal-head">
+    <div class="modal-title-wrap">
+      <span class="modal-icon"><svg class="icon" aria-hidden="true"><use href="#i-chip"></use></svg></span>
+      <div>
+        <span class="modal-kicker">设备详情</span>
+        <h2 id="deviceTitle">设备信息</h2>
+      </div>
+    </div>
+    <button type="button" class="icon-button" id="closeDevice" aria-label="关闭设备详情">
+      <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+    </button>
+  </div>
+  <p id="deviceSummary" class="modal-desc" role="status"></p>
+  <div id="sensors" class="sensor-list"></div>
+</dialog>
+
+<dialog id="chartDialog" class="modal modal-chart" aria-labelledby="chartTitle">
+  <div class="modal-head">
+    <div class="modal-title-wrap">
+      <span class="modal-icon"><svg class="icon" aria-hidden="true"><use href="#i-activity"></use></svg></span>
+      <div>
+        <span class="modal-kicker">24 小时历史曲线</span>
+        <h2 id="chartTitle">最近 24 小时</h2>
+      </div>
+    </div>
+    <button type="button" class="icon-button" id="closeChart" aria-label="关闭历史曲线">
+      <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+    </button>
+  </div>
+  <div class="chart-modal-body">
+    <p id="chartStatus" class="chart-status" role="status" aria-live="polite"></p>
+    <div class="chart-wrap">
+      <canvas id="chart" aria-label="传感器历史曲线"></canvas>
+    </div>
+  </div>
+</dialog>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
 <script>
-(()=>{'use strict';
-const $=id=>document.getElementById(id);let chart=null,requestSeq=0;
-const svgNS='http://www.w3.org/2000/svg';
-async function get(url){const r=await fetch(url,{credentials:'same-origin'});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
-function num(v){return typeof v==='number'&&Number.isFinite(v)?v:0}
-function centroid(pts){if(!pts.length)return [0.5,0.5];let area=0,cx=0,cy=0;for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length],k=a[0]*b[1]-b[0]*a[1];area+=k;cx+=(a[0]+b[0])*k;cy+=(a[1]+b[1])*k}return Math.abs(area)>1e-10?[cx/(3*area),cy/(3*area)]:[pts.reduce((s,p)=>s+p[0],0)/pts.length,pts.reduce((s,p)=>s+p[1],0)/pts.length]}
-function zone(z,layer){let g={};try{g=JSON.parse(z.geometry||'{}')}catch{};const shape=z.shape||'rect';if(!Object.keys(g).length)g=z;
-if(shape==='rect'){const d=document.createElement('div');d.className='zone';Object.assign(d.style,{left:num(g.x)*100+'%',top:num(g.y)*100+'%',width:num(g.w)*100+'%',height:num(g.h)*100+'%'});d.textContent=z.name;layer.append(d);return}
-const svg=document.createElementNS(svgNS,'svg');svg.setAttribute('viewBox','0 0 1000 1000');svg.setAttribute('preserveAspectRatio','none');Object.assign(svg.style,{position:'absolute',inset:'0',width:'100%',height:'100%'});const e=document.createElementNS(svgNS,shape==='polygon'?'polygon':'ellipse');let pos;
-if(shape==='polygon'){const pts=Array.isArray(g.points)?g.points:[];e.setAttribute('points',pts.map(p=>num(p[0])*1000+','+num(p[1])*1000).join(' '));pos=centroid(pts)}else{e.setAttribute('cx',num(g.x)*1000);e.setAttribute('cy',num(g.y)*1000);const rx=shape==='circle'?num(g.r)*$('photo').clientHeight/Math.max(1,$('photo').clientWidth):num(g.rx);const ry=shape==='circle'?num(g.r):num(g.ry);e.setAttribute('rx',rx*1000);e.setAttribute('ry',ry*1000);pos=[g.x,g.y]}
-e.setAttribute('fill','#2da76633');e.setAttribute('stroke','#16804c');e.setAttribute('stroke-width','2');e.setAttribute('vector-effect','non-scaling-stroke');svg.append(e);layer.append(svg);const t=document.createElement('span');t.className='label';t.style.left=num(pos[0])*100+'%';t.style.top=num(pos[1])*100+'%';t.textContent=z.name;layer.append(t)}
-async function showDevice(device){$('deviceTitle').textContent=device;$('deviceSummary').textContent='正在加载设备信息…';$('sensors').replaceChildren();$('deviceDialog').showModal();try{const d=await get('/api/farm-overview/device?device='+encodeURIComponent(device));if(!$('deviceDialog').open||$('deviceTitle').textContent!==device)return;$('deviceSummary').textContent=d.sensors.length?'已注册传感器：'+d.sensors.length+' 个':'该设备暂无已注册传感器';for(const sensor of d.sensors){const row=document.createElement('div');row.className='sensor-row';const label=document.createElement('span');label.textContent=sensor;const btn=document.createElement('button');btn.className='btn primary';btn.type='button';btn.textContent='数据';btn.addEventListener('click',()=>showChart(device,sensor));row.append(label,btn);$('sensors').append(row)}}catch(e){$('deviceSummary').textContent='设备信息加载失败：'+e.message}}
-async function showChart(device,sensor){const seq=++requestSeq;$('chartTitle').textContent=device+' · '+sensor;$('chartStatus').textContent='正在加载最近 24 小时数据…';$('chartDialog').showModal();if(chart){chart.destroy();chart=null}try{const d=await get('/api/farm-overview/history?device='+encodeURIComponent(device)+'&sensor='+encodeURIComponent(sensor));if(seq!==requestSeq||!$('chartDialog').open)return;const pts=d.points.filter(p=>Number.isFinite(p.ts)&&Number.isFinite(p.value));$('chartStatus').textContent=pts.length?'最近 24 小时全部原始数据（共 '+pts.length+' 条，未求平均）':'最近 24 小时暂无数据';if(!pts.length)return;if(typeof Chart==='undefined'){$('chartStatus').textContent='图表组件加载失败，请检查网络';return}chart=new Chart($('chart'),{type:'line',data:{labels:pts.map(p=>new Date(p.ts*1000).toLocaleString('zh-CN',{hour:'2-digit',minute:'2-digit',second:'2-digit'})),datasets:[{label:sensor,data:pts.map(p=>p.value),borderColor:'#16804c',backgroundColor:'#16804c22',pointRadius:0,tension:.2,fill:true}]},options:{responsive:true,maintainAspectRatio:false,interaction:{intersect:false,mode:'index'},scales:{x:{ticks:{maxTicksLimit:8}},y:{title:{display:true,text:'测量值'}}}}})}catch(e){if(seq===requestSeq)$('chartStatus').textContent='数据加载失败：'+e.message}}
-function draw(d){const layer=$('overlay');layer.replaceChildren();for(const z of d.zones||[])zone(z,layer);for(const p of d.positions||[]){if(!Number.isFinite(p.x)||!Number.isFinite(p.y))continue;const b=document.createElement('button');b.type='button';b.className='marker';b.style.left=p.x*100+'%';b.style.top=p.y*100+'%';b.setAttribute('aria-label','查看设备 '+p.device);const n=document.createElement('span');n.className='name';n.textContent=p.device;const pin=document.createElement('span');pin.className='pin';pin.textContent='📍';b.append(n,pin);b.addEventListener('click',()=>showDevice(p.device));layer.append(b)}}
-$('closeDevice').addEventListener('click',()=>$('deviceDialog').close());$('closeChart').addEventListener('click',()=>$('chartDialog').close());$('chartDialog').addEventListener('close',()=>{requestSeq++;if(chart){chart.destroy();chart=null}});
-(async()=>{try{const d=await get('/api/farm-map');if(!d.has_map){$('status').textContent='尚未上传农场地图，请先在农场地图管理页面上传 JPG 图片。';return}const photo=$('photo');photo.addEventListener('load',()=>draw(d),{once:true});photo.src='/farm-map/image';photo.hidden=false;$('status').textContent='只读地图 · 点击设备标记查看信息'}catch(e){$('status').textContent='地图加载失败：'+e.message}})();
+(() => {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const photo = $('photo');
+  const map = $('map');
+  const overlay = $('overlay');
+  let mapData = { zones: [], positions: [], devices: [], has_map: false };
+  let chart = null;
+  let requestSeq = 0;
+
+  async function getJson(url) {
+    const response = await fetch(url, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    return response.json();
+  }
+
+  function svgIcon(href) {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('class', 'icon');
+    svg.setAttribute('aria-hidden', 'true');
+    const use = document.createElementNS(SVG_NS, 'use');
+    use.setAttribute('href', href);
+    svg.appendChild(use);
+    return svg;
+  }
+
+  function number(value) {
+    return typeof value === 'number' && Number.isFinite(value) ? value : 0;
+  }
+
+  function centroid(points) {
+    if (!points.length) return [0.5, 0.5];
+    let area = 0;
+    let cx = 0;
+    let cy = 0;
+    for (let i = 0; i < points.length; i += 1) {
+      const a = points[i];
+      const b = points[(i + 1) % points.length];
+      const cross = a[0] * b[1] - b[0] * a[1];
+      area += cross;
+      cx += (a[0] + b[0]) * cross;
+      cy += (a[1] + b[1]) * cross;
+    }
+    if (Math.abs(area) > 1e-10) return [cx / (3 * area), cy / (3 * area)];
+    return [
+      points.reduce((sum, p) => sum + p[0], 0) / points.length,
+      points.reduce((sum, p) => sum + p[1], 0) / points.length
+    ];
+  }
+
+  function drawZone(zone, layer) {
+    let geometry = {};
+    try { geometry = JSON.parse(zone.geometry || '{}'); } catch (error) { geometry = {}; }
+    const shape = zone.shape || 'rect';
+    if (!Object.keys(geometry).length) geometry = zone;
+
+    if (shape === 'rect') {
+      const box = document.createElement('div');
+      box.className = 'map-zone';
+      Object.assign(box.style, {
+        left: number(geometry.x) * 100 + '%',
+        top: number(geometry.y) * 100 + '%',
+        width: number(geometry.w) * 100 + '%',
+        height: number(geometry.h) * 100 + '%'
+      });
+      box.textContent = zone.name;
+      layer.appendChild(box);
+      return;
+    }
+
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('class', 'map-shape');
+    svg.setAttribute('viewBox', '0 0 1000 1000');
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svg.setAttribute('aria-hidden', 'true');
+    const element = document.createElementNS(SVG_NS, shape === 'polygon' ? 'polygon' : 'ellipse');
+    let anchor;
+    if (shape === 'polygon') {
+      const points = Array.isArray(geometry.points) ? geometry.points : [];
+      element.setAttribute('points', points.map((p) => number(p[0]) * 1000 + ',' + number(p[1]) * 1000).join(' '));
+      anchor = centroid(points);
+    } else {
+      element.setAttribute('cx', number(geometry.x) * 1000);
+      element.setAttribute('cy', number(geometry.y) * 1000);
+      const rx = shape === 'circle'
+        ? number(geometry.r) * photo.clientHeight / Math.max(1, photo.clientWidth)
+        : number(geometry.rx);
+      const ry = shape === 'circle' ? number(geometry.r) : number(geometry.ry);
+      element.setAttribute('rx', rx * 1000);
+      element.setAttribute('ry', ry * 1000);
+      anchor = [number(geometry.x), number(geometry.y)];
+    }
+    element.setAttribute('fill', 'rgba(61,154,104,.28)');
+    element.setAttribute('stroke', '#1a774e');
+    element.setAttribute('stroke-width', '2');
+    element.setAttribute('vector-effect', 'non-scaling-stroke');
+    svg.appendChild(element);
+    layer.appendChild(svg);
+
+    const label = document.createElement('span');
+    label.className = 'map-zone-label';
+    label.style.left = number(anchor[0]) * 100 + '%';
+    label.style.top = number(anchor[1]) * 100 + '%';
+    label.textContent = zone.name;
+    layer.appendChild(label);
+  }
+
+  function draw(data) {
+    overlay.replaceChildren();
+    for (const zone of data.zones || []) drawZone(zone, overlay);
+    for (const position of data.positions || []) {
+      if (!Number.isFinite(position.x) || !Number.isFinite(position.y)) continue;
+      const marker = document.createElement('button');
+      marker.type = 'button';
+      marker.className = 'map-marker';
+      marker.style.left = position.x * 100 + '%';
+      marker.style.top = position.y * 100 + '%';
+      marker.setAttribute('aria-label', '查看设备 ' + position.device);
+      const name = document.createElement('span');
+      name.className = 'marker-name';
+      name.textContent = position.device;
+      const pin = document.createElement('span');
+      pin.className = 'marker-pin';
+      pin.appendChild(svgIcon('#i-pin'));
+      marker.append(name, pin);
+      marker.addEventListener('click', () => showDevice(position.device));
+      overlay.appendChild(marker);
+    }
+  }
+
+  function renderMapLists(data) {
+    const zones = data.zones || [];
+    const positions = data.positions || [];
+    const zoneList = $('zoneList');
+    const deviceList = $('deviceList');
+    zoneList.replaceChildren();
+    deviceList.replaceChildren();
+
+    if (!zones.length) {
+      const item = document.createElement('li');
+      item.className = 'list-empty';
+      item.textContent = '还没有绘制地块分区';
+      zoneList.appendChild(item);
+    } else {
+      for (const zone of zones) {
+        const item = document.createElement('li');
+        item.className = 'zone-list-item';
+        const swatch = document.createElement('span');
+        swatch.className = 'zone-swatch';
+        swatch.setAttribute('aria-hidden', 'true');
+        const name = document.createElement('span');
+        name.textContent = zone.name;
+        item.append(swatch, name);
+        zoneList.appendChild(item);
+      }
+    }
+
+    if (!positions.length) {
+      const item = document.createElement('li');
+      item.className = 'list-empty';
+      item.textContent = '还没有标注设备点位';
+      deviceList.appendChild(item);
+    } else {
+      for (const position of positions) {
+        const item = document.createElement('li');
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'device-list-item';
+        button.setAttribute('aria-label', '查看设备 ' + position.device + ' 的详情');
+        const iconBox = document.createElement('span');
+        iconBox.className = 'device-list-icon';
+        iconBox.appendChild(svgIcon('#i-chip'));
+        const name = document.createElement('span');
+        name.className = 'device-list-name';
+        name.textContent = position.device;
+        const arrow = svgIcon('#i-chevron-right');
+        arrow.classList.add('list-arrow');
+        button.append(iconBox, name, arrow);
+        button.addEventListener('click', () => showDevice(position.device));
+        item.appendChild(button);
+        deviceList.appendChild(item);
+      }
+    }
+
+    $('zoneCount').textContent = String(zones.length);
+    $('positionCount').textContent = String(positions.length);
+    $('mapObjectCount').textContent = zones.length + positions.length + ' 项';
+  }
+
+  function setCount(id, value) {
+    $(id).textContent = value === null || value === undefined ? '—' : String(value);
+  }
+
+  function applyMapData(data) {
+    mapData = {
+      zones: Array.isArray(data.zones) ? data.zones : [],
+      positions: Array.isArray(data.positions) ? data.positions : [],
+      devices: Array.isArray(data.devices) ? data.devices : [],
+      has_map: Boolean(data.has_map)
+    };
+    setCount('kpiDevices', mapData.devices.length);
+    setCount('kpiZones', mapData.zones.length);
+    setCount('kpiPositions', mapData.positions.length);
+    renderMapLists(mapData);
+
+    if (!mapData.has_map) {
+      photo.hidden = true;
+      map.classList.add('is-empty');
+      $('mapEmpty').hidden = false;
+      overlay.replaceChildren();
+      $('status').textContent = '尚未上传农场地图，可前往地图管理上传底图。';
+      return;
+    }
+
+    $('mapEmpty').hidden = true;
+    photo.hidden = false;
+    photo.addEventListener('load', () => {
+      map.classList.remove('is-empty');
+      draw(mapData);
+      $('status').textContent = '只读视图 · 已加载 ' + mapData.zones.length + ' 个分区、' + mapData.positions.length + ' 个设备点位';
+    }, { once: true });
+    photo.addEventListener('error', () => {
+      map.classList.add('is-empty');
+      $('mapEmpty').hidden = false;
+      const title = $('mapEmpty').querySelector('strong');
+      const description = $('mapEmpty').querySelector('p');
+      if (title) title.textContent = '农场底图加载失败';
+      if (description) description.textContent = '请刷新页面重试，或前往地图管理重新上传底图。';
+      $('status').textContent = '农场底图加载失败';
+    }, { once: true });
+    photo.src = '/farm-map/image?v=' + Date.now();
+  }
+
+  async function showDevice(device) {
+    const dialog = $('deviceDialog');
+    $('deviceTitle').textContent = device;
+    $('deviceSummary').textContent = '正在加载设备信息…';
+    $('sensors').replaceChildren();
+    if (!dialog.open) dialog.showModal();
+    try {
+      const data = await getJson('/api/farm-overview/device?device=' + encodeURIComponent(device));
+      if (!dialog.open || $('deviceTitle').textContent !== device) return;
+      $('deviceSummary').textContent = data.sensors.length
+        ? '该设备已注册 ' + data.sensors.length + ' 个传感器，选择一个查看最近 24 小时数据。'
+        : '该设备暂无已注册传感器。';
+      if (!data.sensors.length) {
+        const empty = document.createElement('div');
+        empty.className = 'list-empty';
+        empty.textContent = '请先在设备管理页面为该设备注册传感器。';
+        $('sensors').appendChild(empty);
+        return;
+      }
+      for (const sensor of data.sensors) {
+        const row = document.createElement('div');
+        row.className = 'sensor-row';
+        const label = document.createElement('span');
+        label.className = 'sensor-row-name';
+        label.append(svgIcon('#i-activity'));
+        const text = document.createElement('span');
+        text.textContent = sensor;
+        label.appendChild(text);
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn btn-secondary btn-sm';
+        button.append(document.createTextNode('查看数据'));
+        button.appendChild(svgIcon('#i-chevron-right'));
+        button.addEventListener('click', () => showChart(device, sensor));
+        row.append(label, button);
+        $('sensors').appendChild(row);
+      }
+    } catch (error) {
+      $('deviceSummary').textContent = '设备信息加载失败：' + error.message;
+    }
+  }
+
+  async function showChart(device, sensor) {
+    const seq = ++requestSeq;
+    $('chartTitle').textContent = device + ' · ' + sensor;
+    $('chartStatus').textContent = '正在加载最近 24 小时数据…';
+    const dialog = $('chartDialog');
+    if (!dialog.open) dialog.showModal();
+    if (chart) { chart.destroy(); chart = null; }
+    try {
+      const data = await getJson('/api/farm-overview/history?device=' + encodeURIComponent(device) + '&sensor=' + encodeURIComponent(sensor));
+      if (seq !== requestSeq || !dialog.open) return;
+      const points = data.points.filter((point) => Number.isFinite(point.ts) && Number.isFinite(point.value));
+      $('chartStatus').textContent = points.length
+        ? '最近 24 小时全部原始数据（共 ' + points.length + ' 条，未求平均）'
+        : '最近 24 小时暂无数据';
+      if (!points.length) return;
+      if (typeof Chart === 'undefined') {
+        $('chartStatus').textContent = '图表组件加载失败，请刷新页面后重试';
+        return;
+      }
+      chart = new Chart($('chart'), {
+        type: 'line',
+        data: {
+          labels: points.map((point) => new Date(point.ts * 1000).toLocaleString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })),
+          datasets: [{
+            label: sensor,
+            data: points.map((point) => point.value),
+            borderColor: '#2a7f54',
+            backgroundColor: 'rgba(42,127,84,.12)',
+            borderWidth: 2,
+            pointRadius: 0,
+            pointHoverRadius: 4,
+            tension: 0.25,
+            fill: true
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          interaction: { intersect: false, mode: 'index' },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#123a2b',
+              titleFont: { size: 12 },
+              bodyFont: { size: 12 },
+              padding: 10,
+              displayColors: false
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              border: { display: false },
+              ticks: { color: '#6a7d70', maxTicksLimit: 8, font: { size: 11 } }
+            },
+            y: {
+              border: { display: false },
+              grid: { color: 'rgba(211,221,210,.55)' },
+              ticks: { color: '#6a7d70', font: { size: 11 } },
+              title: { display: true, text: '测量值', color: '#6a7d70', font: { size: 11 } }
+            }
+          }
+        }
+      });
+    } catch (error) {
+      if (seq === requestSeq) $('chartStatus').textContent = '数据加载失败：' + error.message;
+    }
+  }
+
+  async function boot() {
+    const greetingNode = $('heroGreeting');
+    const hour = new Date().getHours();
+    const greeting = hour < 5 ? '夜深了' : hour < 11 ? '早上好' : hour < 14 ? '中午好' : hour < 18 ? '下午好' : '晚上好';
+    greetingNode.textContent = greeting + '，农场运行尽在掌握';
+
+    const [mapResult, switchResult] = await Promise.allSettled([
+      getJson('/api/farm-map'),
+      getJson('/api/switches')
+    ]);
+    if (mapResult.status === 'fulfilled') {
+      applyMapData(mapResult.value || {});
+    } else {
+      map.classList.add('is-empty');
+      $('mapEmpty').hidden = false;
+      $('status').textContent = '农场地图加载失败，请刷新页面重试。';
+      setCount('kpiDevices', null);
+      setCount('kpiZones', null);
+      setCount('kpiPositions', null);
+    }
+    if (switchResult.status === 'fulfilled' && Array.isArray(switchResult.value)) {
+      setCount('kpiPending', switchResult.value.filter((item) => item.version > item.acknowledged_version).length);
+    }
+  }
+
+  $('closeDevice').addEventListener('click', () => $('deviceDialog').close());
+  $('closeChart').addEventListener('click', () => $('chartDialog').close());
+  $('chartDialog').addEventListener('close', () => {
+    requestSeq += 1;
+    if (chart) { chart.destroy(); chart = null; }
+  });
+  [$('deviceDialog'), $('chartDialog')].forEach((dialog) => {
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  });
+
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(() => {
+      if (mapData.has_map && photo.complete && photo.naturalWidth > 0) draw(mapData);
+    }, 150);
+  });
+
+  boot();
 })();
-</script></body></html>
+</script>
+{% endblock %}

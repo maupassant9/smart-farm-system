@@ -5,8 +5,9 @@ import json
 import hmac
 import os
 import sqlite3
+import time
 from pathlib import Path
-from flask import abort, jsonify, render_template, request, session, send_file
+from flask import Response, abort, jsonify, render_template, request, session
 
 MAX_BYTES = 8 * 1024 * 1024
 
@@ -70,7 +71,9 @@ def install_farm_map(app, db_path):
         guard()
         if not map_path.is_file():
             abort(404)
-        return send_file(map_path, mimetype='image/jpeg', conditional=True)
+        # Read into memory so the image response never keeps the map file open.
+        # This lets a new upload replace the file reliably on Windows as well.
+        return Response(map_path.read_bytes(), mimetype='image/jpeg', headers={'Cache-Control': 'no-store'})
 
     @app.post('/api/farm-map/upload')
     def farm_map_upload():
@@ -96,7 +99,27 @@ def install_farm_map(app, db_path):
             abort(400, 'JPG 解码失败')
         tmp = map_path.with_suffix('.upload')
         tmp.write_bytes(data)
-        os.replace(tmp, map_path)
+        # A browser may still be finishing an image request when a replacement is
+        # uploaded. Retry briefly if Windows reports the destination as in use.
+        for attempt in range(20):
+            try:
+                os.replace(tmp, map_path)
+                break
+            except PermissionError as replace_error:
+                if attempt == 19:
+                    # Some Windows file-system filters keep denying an atomic
+                    # rename while still allowing an ordinary overwrite.
+                    try:
+                        with open(map_path, 'wb') as target_file:
+                            target_file.write(data)
+                    except OSError:
+                        raise replace_error
+                    try:
+                        tmp.unlink()
+                    except OSError:
+                        pass
+                    break
+                time.sleep(0.1)
         # New map invalidates old coordinates; clear annotations deliberately.
         with connect() as db:
             db.execute('DELETE FROM farm_zones')

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12382a">
+  <title>{% block title %}农场总览{% endblock %} · XX农场</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='farm-platform.css') }}">
+  {% block styles %}{% endblock %}
+</head>
+<body class="app-page">
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+  {% include "_icons.html" %}
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="侧边导航">
+      <button class="sidebar-close" id="sidebarClose" type="button" aria-label="关闭导航">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+      </button>
+      <a class="brand" href="{{ url_for('farm_overview_page') }}" aria-label="XX农场 · 返回农场总览">
+        <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-sprout"></use></svg></span>
+        <span class="brand-copy">
+          <strong>XX农场</strong>
+          <small>FARM CONTROL</small>
+        </span>
+      </a>
+
+      <div class="farm-context">
+        <span class="farm-context-icon"><svg class="icon" aria-hidden="true"><use href="#i-field"></use></svg></span>
+        <span class="farm-context-copy">
+          <small>当前工作区</small>
+          <strong>农场运营控制台</strong>
+        </span>
+        <span class="farm-context-dot" aria-hidden="true"></span>
+      </div>
+
+      <nav class="side-nav" aria-label="功能导航">
+        <p class="side-label">运营中心</p>
+        <a class="side-link" href="{{ url_for('farm_overview_page') }}"{% if active_page == 'overview' %} aria-current="page"{% endif %}>
+          <svg class="icon" aria-hidden="true"><use href="#i-dashboard"></use></svg>
+          <span>农场总览</span>
+        </a>
+        <a class="side-link" href="{{ url_for('index') }}"{% if active_page == 'monitor' %} aria-current="page"{% endif %}>
+          <svg class="icon" aria-hidden="true"><use href="#i-activity"></use></svg>
+          <span>实时监测</span>
+        </a>
+        <a class="side-link" href="{{ url_for('switches_page') }}"{% if active_page == 'switches' %} aria-current="page"{% endif %}>
+          <svg class="icon" aria-hidden="true"><use href="#i-toggle"></use></svg>
+          <span>开关控制</span>
+        </a>
+
+        <p class="side-label">数据与资产</p>
+        <a class="side-link" href="{{ url_for('tables_page') }}"{% if active_page == 'tables' %} aria-current="page"{% endif %}>
+          <svg class="icon" aria-hidden="true"><use href="#i-database"></use></svg>
+          <span>历史数据</span>
+        </a>
+        <a class="side-link" href="{{ url_for('manage_registry') }}"{% if active_page == 'devices' %} aria-current="page"{% endif %}>
+          <svg class="icon" aria-hidden="true"><use href="#i-chip"></use></svg>
+          <span>设备管理</span>
+        </a>
+        <a class="side-link" href="{{ url_for('farm_map_page') }}"{% if active_page == 'map' %} aria-current="page"{% endif %}>
+          <svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg>
+          <span>农场地图</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-note">
+          <span class="sidebar-note-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg></span>
+          <div>
+            <strong>ESP32 数据通道</strong>
+            <span>API Key 鉴权接入</span>
+          </div>
+        </div>
+        <form method="post" action="{{ url_for('logout') }}" class="side-logout-form">
+          <input type="hidden" name="csrf_token" value="{{ logout_csrf_token if logout_csrf_token is defined else session.get('csrf_token', '') }}">
+          <button class="side-logout-button" type="submit">
+            <svg class="icon" aria-hidden="true"><use href="#i-logout"></use></svg>
+            <span>退出登录</span>
+          </button>
+        </form>
+      </div>
+    </aside>
+
+    <button class="sidebar-scrim" id="sidebarScrim" type="button" tabindex="-1" aria-label="关闭导航"></button>
+
+    <div class="workspace">
+      <header class="topbar">
+        <button class="menu-button" id="menuToggle" type="button" aria-label="打开导航" aria-controls="sidebar" aria-expanded="false">
+          <svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg>
+        </button>
+        <div class="topbar-copy">
+          <span class="eyebrow">{% block eyebrow %}农场控制台{% endblock %}</span>
+          <h1>{% block page_title %}农场总览{% endblock %}</h1>
+        </div>
+        <div class="topbar-tools">
+          {% block top_actions %}{% endblock %}
+          <div class="topbar-date" aria-label="当前日期">
+            <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
+            <span id="topbarDate">今日</span>
+          </div>
+          <div class="health-chip" id="healthChip" data-health-url="{{ url_for('health') }}" title="服务连接状态">
+            <span class="health-dot" aria-hidden="true"></span>
+            <span id="healthLabel">系统在线</span>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-content" id="main-content" tabindex="-1">
+        {% block content %}{% endblock %}
+      </main>
+
+      <footer class="page-footer">
+        <span>XX农场 · 智能控制平台</span>
+        <span>ESP32 物联网监测与远程控制</span>
+      </footer>
+    </div>
+  </div>
+
+  <div class="toast-region" id="toastRegion" role="status" aria-live="polite"></div>
+
+  <script src="{{ url_for('static', filename='farm-platform.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
