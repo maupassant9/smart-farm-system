@@ -550,7 +550,11 @@ def manage_registry():
             error = str(exc)
     devices = [r["name"] for r in db.execute("SELECT name FROM registered_devices ORDER BY name")]
     device_types = {r['name']:r['device_type'] for r in db.execute("SELECT name,device_type FROM registered_devices")}
-    return render_template("devices.html", devices=devices, device_types=device_types, registry=sensor_catalog(db),
+    registered_switches = [dict(r) for r in db.execute("SELECT device,name FROM registered_switches ORDER BY device,name")]
+    registered_analogs = [dict(r) for r in db.execute("SELECT device,name FROM registered_analogs ORDER BY device,name")]
+    return render_template("devices.html", devices=devices, device_types=device_types,
+                           registered_switches=registered_switches, registered_analogs=registered_analogs,
+                           registry=sensor_catalog(db),
                            csrf_token=session["csrf_token"], message=message, error=error)
 
 if __name__ == "__main__":

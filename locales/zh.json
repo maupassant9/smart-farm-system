@@ -132,7 +132,8 @@
     "switches_heading": "开关",
     "switch_kicker": "开关状态",
     "switch_status_current": "当前状态",
-    "close_switch": "关闭开关状态"
+    "close_switch": "关闭开关状态",
+    "analogs_heading": "模拟输出"
   },
   "monitor": {
     "eyebrow": "运营中心 · LIVE MONITOR",
@@ -261,16 +262,18 @@
     "confirm_sensor_label": "输入“设备名称/传感器名称”以确认删除",
     "confirm_sensor_placeholder": "例如 ESP32-01/temperature",
     "delete_sensor_btn": "永久删除传感器及其数据",
+    "col_components": "功能组件",
+    "no_components": "暂无组件",
     "device_type": "设备类型",
     "type_input": "输入型设备",
     "type_output": "输出型设备",
     "type_mixed": "输入输出混合型设备",
-    "add_component": "添加功能组件",
-    "component_type": "组件类型",
-    "component_name": "组件名称",
     "kind_sensor": "传感器",
     "kind_switch": "开关输出",
     "kind_analog": "模拟输出",
+    "add_component": "添加功能组件",
+    "component_type": "组件类型",
+    "component_name": "组件名称",
     "min_value": "最小值",
     "max_value": "最大值",
     "delete_component": "删除功能组件",
@@ -315,10 +318,7 @@
     "rename": "重命名",
     "delete": "删除开关",
     "empty_title": "尚未注册开关",
-    "empty_desc": "使用上方“添加开关”表单注册第一个控制点，然后就可以在这里远程切换设备状态。",
-    "analog_value": "模拟输出值",
-    "analog_target": "目标值",
-    "send_analog": "发送模拟量"
+    "empty_desc": "使用上方“添加开关”表单注册第一个控制点，然后就可以在这里远程切换设备状态。"
   },
   "map": {
     "eyebrow": "数据与资产 · FARM MAP",
@@ -410,12 +410,7 @@
     "unknown_action": "未知操作",
     "delete_confirm_mismatch": "删除确认名称不匹配",
     "switch_name_length": "名称长度应为 1～64 个字符",
-    "switch_name_exists": "目标名称已存在",
-    "device_type_invalid": "请选择有效的设备类型",
-    "device_type_forbidden": "此设备类型不允许该组件",
-    "analog_invalid": "模拟值必须是有限数字",
-    "analog_range_invalid": "最小值必须小于最大值",
-    "analog_out_of_range": "模拟值超出允许范围"
+    "switch_name_exists": "目标名称已存在"
   },
   "client": {
     "shell": {
@@ -472,7 +467,14 @@
       "greeting_noon": "中午好，农场运行尽在掌握",
       "greeting_afternoon": "下午好，农场运行尽在掌握",
       "greeting_evening": "晚上好，农场运行尽在掌握",
-      "map_boot_failed": "农场地图加载失败，请刷新页面重试。"
+      "map_boot_failed": "农场地图加载失败，请刷新页面重试。",
+      "analog_actual": "实际值",
+      "analog_target": "目标值",
+      "analog_pending": "待确认",
+      "analog_confirmed": "已确认",
+      "analog_sync": "待同步",
+      "analog_unreported": "未报告",
+      "analog_not_found": "模拟输出不存在"
     },
     "monitor": {
       "no_sensors": "该设备暂无已注册传感器",
@@ -510,8 +512,7 @@
     },
     "switches": {
       "control_failed": "控制请求失败：{message}",
-      "delete_confirm": "确认删除此开关注册信息？",
-      "analog_out_of_range": "模拟值超出允许范围"
+      "delete_confirm": "确认删除此开关注册信息？"
     },
     "map": {
       "hint_idle": "默认状态下，单击选中地块、按住拖动可平移；双击可改名，按 Delete 可删除。",

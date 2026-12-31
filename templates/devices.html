@@ -62,15 +62,15 @@
           <label for="new-device">{{ t('devices.device_name') }}</label>
           <input id="new-device" name="device" maxlength="64" placeholder="{{ t('devices.device_placeholder') }}" required>
         </div>
-          <div class="field">
-            <label for="new-device-type">{{ t('devices.device_type') }}</label>
-            <select id="new-device-type" name="device_type" required>
-              <option value="" selected disabled>{{ t('common.select') }}</option>
-              <option value="input">{{ t('devices.type_input') }}</option>
-              <option value="output">{{ t('devices.type_output') }}</option>
-              <option value="mixed">{{ t('devices.type_mixed') }}</option>
-            </select>
-          </div>
+        <div class="field">
+          <label for="new-device-type">{{ t('devices.device_type') }}</label>
+          <select id="new-device-type" name="device_type" required>
+            <option value="" selected disabled>{{ t('common.select') }}</option>
+            <option value="input">{{ t('devices.type_input') }}</option>
+            <option value="output">{{ t('devices.type_output') }}</option>
+            <option value="mixed">{{ t('devices.type_mixed') }}</option>
+          </select>
+        </div>
         <button class="btn btn-primary" type="submit">{{ t('devices.register_device') }}</button>
       </form>
         <form method="post" action="{{ url_for('manage_registry') }}" class="action-form" id="component-form">
@@ -169,12 +169,15 @@
         <thead>
           <tr>
             <th scope="col">{{ t('devices.col_device') }}</th>
-            <th scope="col">{{ t('devices.col_sensors') }}</th>
+              <th scope="col">{{ t('devices.device_type') }}</th>
+              <th scope="col">{{ t('devices.col_components') }}</th>
           </tr>
         </thead>
         <tbody>
           {% for device in devices %}
           {% set device_sensors = registry|selectattr('device', 'equalto', device)|list %}
+            {% set device_switches = registered_switches|selectattr('device', 'equalto', device)|list %}
+            {% set device_analogs = registered_analogs|selectattr('device', 'equalto', device)|list %}
           <tr>
             <td>
               <span class="registry-device">
@@ -182,15 +185,23 @@
                 <span>{{ device }}</span>
               </span>
             </td>
-            <td>
-              <div class="tag-row">
-                {% for item in device_sensors %}
-                <span class="sensor-tag">{{ item.sensor }}</span>
-                {% else %}
-                <span class="tag-muted">{{ t('devices.no_sensors') }}</span>
-                {% endfor %}
-              </div>
-            </td>
+              <td>{{ t('devices.type_' ~ device_types[device]) }}</td>
+              <td>
+                <div class="tag-row">
+                  {% for item in device_sensors %}
+                  <span class="sensor-tag">{{ t('devices.kind_sensor') }}: {{ item.sensor }}</span>
+                  {% endfor %}
+                  {% for item in device_switches %}
+                  <span class="sensor-tag">{{ t('devices.kind_switch') }}: {{ item.name }}</span>
+                  {% endfor %}
+                  {% for item in device_analogs %}
+                  <span class="sensor-tag">{{ t('devices.kind_analog') }}: {{ item.name }}</span>
+                  {% endfor %}
+                  {% if not device_sensors and not device_switches and not device_analogs %}
+                  <span class="tag-muted">{{ t('devices.no_components') }}</span>
+                  {% endif %}
+                </div>
+              </td>
           </tr>
           {% endfor %}
         </tbody>

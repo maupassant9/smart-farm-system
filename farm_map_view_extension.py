@@ -4,24 +4,19 @@ import time
 from pathlib import Path
 from flask import abort, jsonify, render_template, request, session
 
-
 def install_farm_map_view(app, db_path):
     path = Path(db_path)
-
     def guard():
         if not session.get('logged_in'):
             abort(401)
-
     def connect():
         db = sqlite3.connect(path)
         db.row_factory = sqlite3.Row
         return db
-
     @app.get('/farm-overview')
     def farm_overview_page():
         guard()
         return render_template('farm_overview.html')
-
     @app.get('/api/farm-overview/device')
     def farm_overview_device():
         guard()
@@ -50,8 +45,17 @@ def install_farm_map_view(app, db_path):
                 ''', (device,))]
             else:
                 switches = []
-        return jsonify(device=device, sensors=sensors, switches=switches)
-
+            has_analog_registry = db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='registered_analogs'"
+            ).fetchone()
+            if has_analog_registry:
+                analogs = [dict(r) for r in db.execute('''
+                    SELECT name, desired, reported, version, acknowledged_version
+                    FROM registered_analogs WHERE device=? ORDER BY name
+                ''', (device,))]
+            else:
+                analogs = []
+        return jsonify(device=device, sensors=sensors, switches=switches, analogs=analogs)
     @app.get('/api/farm-overview/history')
     def farm_overview_history():
         guard()

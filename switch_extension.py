@@ -108,7 +108,7 @@ def install_switches(app, db_path):
                 cur = db.execute('DELETE FROM registered_switches WHERE device=? AND name=?', (device,name))
                 if not cur.rowcount: abort(404)
             else: abort(400)
-        return redirect(url_for('switches_page'))
+        return redirect(url_for('switches_page' if action == 'rename' else 'manage_registry'))
 
     @app.post('/api/switches/control')
     def switches_control():

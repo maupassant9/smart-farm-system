@@ -165,6 +165,10 @@
     <h3 class="device-detail-heading">{{ t('overview.switches_heading') }}</h3>
     <div id="switches" class="sensor-list"></div>
   </div>
+    <div id="analogSection" hidden>
+      <h3 class="device-detail-heading">{{ t('overview.analogs_heading') }}</h3>
+      <div id="analogs" class="sensor-list"></div>
+    </div>
 </dialog>
 
 <dialog id="chartDialog" class="modal modal-chart" aria-labelledby="chartTitle">
@@ -209,6 +213,27 @@
     </div>
   </div>
 </dialog>
+<dialog id="analogDialog" class="modal modal-switch" aria-labelledby="analogTitle">
+  <div class="modal-head">
+    <div class="modal-title-wrap">
+      <span class="modal-icon"><svg class="icon" aria-hidden="true"><use href="#i-toggle"></use></svg></span>
+      <div>
+        <span class="modal-kicker">{{ t('overview.analogs_heading') }}</span>
+        <h2 id="analogTitle"></h2>
+      </div>
+    </div>
+    <button type="button" class="icon-button" id="closeAnalog" aria-label="{{ t('overview.close_switch') }}">
+      <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+    </button>
+  </div>
+  <div class="switch-modal-body">
+    <div id="analogStatusCard" class="switch-status-card is-message" role="status" aria-live="polite">
+      <span class="switch-status-label">{{ t('overview.analogs_heading') }}</span>
+      <strong id="analogStatusValue" class="switch-status-value"></strong>
+      <p id="analogStatusMeta" class="switch-status-meta"></p>
+    </div>
+  </div>
+</dialog>
 {% endblock %}
 
 {% block scripts %}
@@ -226,6 +251,7 @@
   let chart = null;
   let requestSeq = 0;
   let switchRequestSeq = 0;
+  let analogRequestSeq = 0;
 
   async function getJson(url) {
     const response = await fetch(url, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } });
@@ -475,6 +501,8 @@
     $('deviceSummary').textContent = tr('overview.loading_device');
     $('sensors').replaceChildren();
     $('switches').replaceChildren();
+    $('analogs').replaceChildren();
+    $('analogSection').hidden = true;
     $('sensorHeading').hidden = true;
     $('switchSection').hidden = true;
     if (!dialog.open) dialog.showModal();
@@ -483,6 +511,7 @@
       if (!dialog.open || $('deviceTitle').textContent !== device) return;
       const sensors = Array.isArray(data.sensors) ? data.sensors : [];
       const switches = Array.isArray(data.switches) ? data.switches : [];
+      const analogs = Array.isArray(data.analogs) ? data.analogs : [];
       if (sensors.length && switches.length) {
         $('deviceSummary').textContent = tr('overview.device_sensors_switches_summary', { sensors: sensors.length, switches: switches.length });
       } else if (sensors.length) {
@@ -492,8 +521,11 @@
       } else {
         $('deviceSummary').textContent = tr('overview.device_no_sensors');
       }
+      if (analogs.length) {
+        $('deviceSummary').textContent += ' · ' + tr('overview.analogs_heading') + ': ' + analogs.length;
+      }
       $('sensorHeading').hidden = !(sensors.length && switches.length);
-      if (!sensors.length) {
+      if (!sensors.length && !switches.length && !analogs.length) {
         const empty = document.createElement('div');
         empty.className = 'list-empty';
         empty.textContent = tr('overview.device_no_sensors_hint');
@@ -506,6 +538,10 @@
       $('switchSection').hidden = switches.length === 0;
       for (const item of switches) {
         appendDetailRow($('switches'), item.name, '#i-toggle', () => showSwitchStatus(device, item.name), 'switch-row');
+      }
+      $('analogSection').hidden = analogs.length === 0;
+      for (const item of analogs) {
+        appendDetailRow($('analogs'), item.name, '#i-activity', () => showAnalogStatus(device, item.name));
       }
     } catch (error) {
       $('deviceSummary').textContent = tr('overview.device_load_failed', { message: error.message });
@@ -547,6 +583,39 @@
     }
   }
 
+  async function showAnalogStatus(device, analogName) {
+    const seq = ++analogRequestSeq;
+    $('analogTitle').textContent = analogName;
+    $('analogStatusCard').className = 'switch-status-card is-message';
+    $('analogStatusValue').textContent = tr('overview.switch_status_loading');
+    $('analogStatusMeta').textContent = '';
+    const dialog = $('analogDialog');
+    if (!dialog.open) dialog.showModal();
+    try {
+      const data = await getJson('/api/farm-overview/device?device=' + encodeURIComponent(device));
+      if (seq !== analogRequestSeq || !dialog.open) return;
+      const analogs = Array.isArray(data.analogs) ? data.analogs : [];
+      const item = analogs.find((candidate) => candidate.name === analogName);
+      if (!item) {
+        $('analogStatusValue').textContent = tr('overview.analog_not_found');
+        return;
+      }
+      const unreported = item.reported === null || item.reported === undefined;
+      const pending = item.version > item.acknowledged_version;
+      const mismatch = !pending && !unreported && item.desired !== null && item.desired !== undefined && item.reported !== item.desired;
+      const state = pending ? tr('overview.analog_pending') : mismatch ? tr('overview.analog_sync') : tr('overview.analog_confirmed');
+      const actual = unreported ? tr('overview.analog_unreported') : String(item.reported);
+      const target = item.desired === null || item.desired === undefined ? '—' : String(item.desired);
+      $('analogStatusCard').className = 'switch-status-card ' + (unreported ? 'is-unreported' : 'is-message');
+      $('analogStatusValue').textContent = tr('overview.analog_actual') + ': ' + actual;
+      $('analogStatusMeta').textContent = tr('overview.analog_target') + ': ' + target + ' · ' + state;
+    } catch (error) {
+      if (seq !== analogRequestSeq || !dialog.open) return;
+      $('analogStatusCard').className = 'switch-status-card is-message';
+      $('analogStatusValue').textContent = tr('overview.switch_status_failed', {message: error.message});
+      $('analogStatusMeta').textContent = '';
+    }
+  }
   async function showChart(device, sensor) {
     const seq = ++requestSeq;
     $('chartTitle').textContent = device + ' · ' + sensor;
@@ -645,6 +714,7 @@
   $('closeDevice').addEventListener('click', () => $('deviceDialog').close());
   $('closeChart').addEventListener('click', () => $('chartDialog').close());
   $('closeSwitch').addEventListener('click', () => $('switchDialog').close());
+  $('closeAnalog').addEventListener('click', () => $('analogDialog').close());
   $('chartDialog').addEventListener('close', () => {
     requestSeq += 1;
     if (chart) { chart.destroy(); chart = null; }
@@ -652,7 +722,8 @@
   $('switchDialog').addEventListener('close', () => {
     switchRequestSeq += 1;
   });
-  [$('deviceDialog'), $('chartDialog'), $('switchDialog')].forEach((dialog) => {
+  $('analogDialog').addEventListener('close', () => { analogRequestSeq += 1; });
+  [$('deviceDialog'), $('chartDialog'), $('switchDialog'), $('analogDialog')].forEach((dialog) => {
     dialog.addEventListener('click', (event) => {
       if (event.target === dialog) dialog.close();
     });

@@ -132,7 +132,8 @@
     "switches_heading": "Interruptores",
     "switch_kicker": "Status do interruptor",
     "switch_status_current": "Estado atual",
-    "close_switch": "Fechar status do interruptor"
+    "close_switch": "Fechar status do interruptor",
+    "analogs_heading": "Saídas analógicas"
   },
   "monitor": {
     "eyebrow": "Operações · MONITORAMENTO AO VIVO",
@@ -261,16 +262,18 @@
     "confirm_sensor_label": "Digite “nome do dispositivo/nome do sensor” para confirmar a exclusão",
     "confirm_sensor_placeholder": "ex.: ESP32-01/temperature",
     "delete_sensor_btn": "Excluir sensor e dados permanentemente",
+    "col_components": "Componentes",
+    "no_components": "Nenhum componente",
     "device_type": "Tipo de dispositivo",
     "type_input": "Dispositivo de entrada",
     "type_output": "Dispositivo de saída",
     "type_mixed": "Dispositivo de entrada e saída",
-    "add_component": "Adicionar componente",
-    "component_type": "Tipo de componente",
-    "component_name": "Nome do componente",
     "kind_sensor": "Sensor",
     "kind_switch": "Saída digital",
     "kind_analog": "Saída analógica",
+    "add_component": "Adicionar componente",
+    "component_type": "Tipo de componente",
+    "component_name": "Nome do componente",
     "min_value": "Mínimo",
     "max_value": "Máximo",
     "delete_component": "Excluir componente",
@@ -315,10 +318,7 @@
     "rename": "Renomear",
     "delete": "Excluir interruptor",
     "empty_title": "Nenhum interruptor registrado ainda",
-    "empty_desc": "Use o formulário “Adicionar interruptor” acima para registrar o primeiro ponto de controle e depois altere os estados dos dispositivos remotamente aqui.",
-    "analog_value": "Valor analógico",
-    "analog_target": "Valor desejado",
-    "send_analog": "Enviar valor analógico"
+    "empty_desc": "Use o formulário “Adicionar interruptor” acima para registrar o primeiro ponto de controle e depois altere os estados dos dispositivos remotamente aqui."
   },
   "map": {
     "eyebrow": "Dados e Ativos · MAPA DA FAZENDA",
@@ -410,12 +410,7 @@
     "unknown_action": "Ação desconhecida",
     "delete_confirm_mismatch": "O nome informado para confirmação da exclusão não corresponde",
     "switch_name_length": "O nome deve ter de 1 a 64 caracteres",
-    "switch_name_exists": "Esse nome desejado já está em uso",
-    "device_type_invalid": "Selecione um tipo válido",
-    "device_type_forbidden": "Componente não permitido para este tipo",
-    "analog_invalid": "O valor deve ser um número finito",
-    "analog_range_invalid": "O mínimo deve ser menor que o máximo",
-    "analog_out_of_range": "Valor fora do intervalo permitido"
+    "switch_name_exists": "Esse nome desejado já está em uso"
   },
   "client": {
     "shell": {
@@ -472,7 +467,14 @@
       "greeting_noon": "Boa tarde! A fazenda está na palma da sua mão.",
       "greeting_afternoon": "Boa tarde! A fazenda está na palma da sua mão.",
       "greeting_evening": "Boa noite! A fazenda está na palma da sua mão.",
-      "map_boot_failed": "Falha ao carregar o mapa da fazenda. Atualize a página e tente novamente."
+      "map_boot_failed": "Falha ao carregar o mapa da fazenda. Atualize a página e tente novamente.",
+      "analog_actual": "Valor real",
+      "analog_target": "Valor desejado",
+      "analog_pending": "Pendente",
+      "analog_confirmed": "Confirmado",
+      "analog_sync": "Fora de sincronização",
+      "analog_unreported": "Não informado",
+      "analog_not_found": "Saída analógica não encontrada"
     },
     "monitor": {
       "no_sensors": "Este dispositivo não tem sensores registrados",
@@ -510,8 +512,7 @@
     },
     "switches": {
       "control_failed": "Falha na solicitação de controle: {message}",
-      "delete_confirm": "Excluir o registro deste interruptor?",
-      "analog_out_of_range": "Valor fora do intervalo permitido"
+      "delete_confirm": "Excluir o registro deste interruptor?"
     },
     "map": {
       "hint_idle": "Por padrão, clique para selecionar um talhão ou mantenha pressionado e arraste para mover a visualização; clique duas vezes para renomear e pressione Delete para excluir.",

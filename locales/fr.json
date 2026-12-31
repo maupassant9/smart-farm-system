@@ -132,7 +132,8 @@
     "switches_heading": "Interrupteurs",
     "switch_kicker": "État de l'interrupteur",
     "switch_status_current": "État actuel",
-    "close_switch": "Fermer l'état de l'interrupteur"
+    "close_switch": "Fermer l'état de l'interrupteur",
+    "analogs_heading": "Sorties analogiques"
   },
   "monitor": {
     "eyebrow": "Opérations · SUIVI EN DIRECT",
@@ -261,16 +262,18 @@
     "confirm_sensor_label": "Saisissez « nom de l'appareil/nom du capteur » pour confirmer la suppression",
     "confirm_sensor_placeholder": "ex. : ESP32-01/temperature",
     "delete_sensor_btn": "Supprimer définitivement le capteur et ses données",
-    "device_type": "Type d'appareil",
-    "type_input": "Appareil d'entrée",
+    "col_components": "Composants",
+    "no_components": "Aucun composant",
+    "device_type": "Type d’appareil",
+    "type_input": "Appareil d’entrée",
     "type_output": "Appareil de sortie",
-    "type_mixed": "Appareil d'entrée/sortie",
-    "add_component": "Ajouter un composant",
-    "component_type": "Type de composant",
-    "component_name": "Nom du composant",
+    "type_mixed": "Appareil d’entrée/sortie",
     "kind_sensor": "Capteur",
     "kind_switch": "Sortie interrupteur",
     "kind_analog": "Sortie analogique",
+    "add_component": "Ajouter un composant",
+    "component_type": "Type de composant",
+    "component_name": "Nom du composant",
     "min_value": "Minimum",
     "max_value": "Maximum",
     "delete_component": "Supprimer le composant",
@@ -315,10 +318,7 @@
     "rename": "Renommer",
     "delete": "Supprimer l'interrupteur",
     "empty_title": "Aucun interrupteur enregistré pour le moment",
-    "empty_desc": "Utilisez le formulaire « Ajouter un interrupteur » ci-dessus pour enregistrer un premier point de commande, puis pilotez les états des appareils à distance depuis cet écran.",
-    "analog_value": "Valeur analogique",
-    "analog_target": "Valeur cible",
-    "send_analog": "Envoyer la valeur"
+    "empty_desc": "Utilisez le formulaire « Ajouter un interrupteur » ci-dessus pour enregistrer un premier point de commande, puis pilotez les états des appareils à distance depuis cet écran."
   },
   "map": {
     "eyebrow": "Données et actifs · CARTE DE LA FERME",
@@ -410,12 +410,7 @@
     "unknown_action": "Action inconnue",
     "delete_confirm_mismatch": "Le nom saisi pour la suppression ne correspond pas",
     "switch_name_length": "Le nom doit comporter de 1 à 64 caractères",
-    "switch_name_exists": "Ce nom cible est déjà utilisé",
-    "device_type_invalid": "Sélectionnez un type valide",
-    "device_type_forbidden": "Composant interdit pour ce type",
-    "analog_invalid": "La valeur doit être un nombre fini",
-    "analog_range_invalid": "Le minimum doit être inférieur au maximum",
-    "analog_out_of_range": "Valeur hors de la plage autorisée"
+    "switch_name_exists": "Ce nom cible est déjà utilisé"
   },
   "client": {
     "shell": {
@@ -472,7 +467,14 @@
       "greeting_noon": "Bonjour ! La ferme est à portée de main.",
       "greeting_afternoon": "Bon après-midi ! La ferme est à portée de main.",
       "greeting_evening": "Bonsoir ! La ferme est à portée de main.",
-      "map_boot_failed": "Échec du chargement de la carte de la ferme. Actualisez la page et réessayez."
+      "map_boot_failed": "Échec du chargement de la carte de la ferme. Actualisez la page et réessayez.",
+      "analog_actual": "Valeur réelle",
+      "analog_target": "Valeur cible",
+      "analog_pending": "En attente",
+      "analog_confirmed": "Confirmé",
+      "analog_sync": "Non synchronisé",
+      "analog_unreported": "Non signalé",
+      "analog_not_found": "Sortie analogique introuvable"
     },
     "monitor": {
       "no_sensors": "Cet appareil n'a aucun capteur enregistré",
@@ -506,12 +508,11 @@
       "select_device_first": "Sélectionnez d'abord un appareil",
       "mismatch_alert": "Les noms de confirmation ne correspondent pas. Aucune donnée n'a été supprimée.",
       "delete_confirm": "Cette action supprimera définitivement toutes les mesures associées à {target}. Voulez-vous continuer ?",
-      "invalid_component": "Type d'appareil ou plage invalide"
+      "invalid_component": "Type d’appareil ou plage invalide"
     },
     "switches": {
       "control_failed": "Échec de la demande de commande : {message}",
-      "delete_confirm": "Supprimer l'enregistrement de cet interrupteur ?",
-      "analog_out_of_range": "Valeur hors de la plage autorisée"
+      "delete_confirm": "Supprimer l'enregistrement de cet interrupteur ?"
     },
     "map": {
       "hint_idle": "Par défaut, cliquez pour sélectionner une parcelle ou maintenez et faites glisser pour déplacer la carte ; double-cliquez pour renommer et appuyez sur Delete pour supprimer.",
