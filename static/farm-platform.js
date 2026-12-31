@@ -1,6 +1,22 @@
 (function () {
   'use strict';
 
+  const catalog = window.FARM_I18N && typeof window.FARM_I18N === 'object' ? window.FARM_I18N : {};
+  const locale = window.FARM_LOCALE || 'zh-CN';
+
+  function t(key, values) {
+    let node = catalog;
+    for (const part of String(key).split('.')) {
+      if (!node || typeof node !== 'object' || !(part in node)) return key;
+      node = node[part];
+    }
+    if (typeof node !== 'string') return key;
+    if (!values) return node;
+    return node.replace(/\{(\w+)\}/g, function (match, name) {
+      return Object.prototype.hasOwnProperty.call(values, name) ? String(values[name]) : match;
+    });
+  }
+
   const sidebar = document.getElementById('sidebar');
   const menuToggle = document.getElementById('menuToggle');
   const sidebarScrim = document.getElementById('sidebarScrim');
@@ -10,7 +26,7 @@
     if (!sidebar || !menuToggle) return;
     document.body.classList.toggle('nav-open', open);
     menuToggle.setAttribute('aria-expanded', String(open));
-    menuToggle.setAttribute('aria-label', open ? '关闭导航' : '打开导航');
+    menuToggle.setAttribute('aria-label', t(open ? 'shell.close_nav' : 'shell.open_nav'));
   }
 
   if (menuToggle) {
@@ -47,11 +63,11 @@
   const dateNode = document.getElementById('topbarDate');
   if (dateNode) {
     try {
-      dateNode.textContent = new Intl.DateTimeFormat('zh-CN', {
+      dateNode.textContent = new Intl.DateTimeFormat(locale, {
         month: 'long', day: 'numeric', weekday: 'short'
       }).format(new Date());
     } catch (error) {
-      dateNode.textContent = new Date().toLocaleDateString('zh-CN');
+      dateNode.textContent = new Date().toLocaleDateString(locale);
     }
   }
 
@@ -69,11 +85,11 @@
       return response.json();
     }).then(function (data) {
       if (!data || data.status !== 'ok') throw new Error('health check failed');
-      healthLabel.textContent = '服务在线';
+      healthLabel.textContent = t('shell.health_online');
     }).catch(function () {
       healthChip.classList.add('is-down');
-      healthLabel.textContent = '服务连接异常';
-      healthChip.title = '暂时无法连接服务，请稍后重试';
+      healthLabel.textContent = t('shell.health_down');
+      healthChip.title = t('shell.health_down_title');
     }).finally(function () {
       if (timer) window.clearTimeout(timer);
     });
@@ -103,7 +119,7 @@
     const close = document.createElement('button');
     close.type = 'button';
     close.className = 'toast-close';
-    close.setAttribute('aria-label', '关闭消息');
+    close.setAttribute('aria-label', t('shell.toast_close'));
     const closeIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     closeIcon.setAttribute('class', 'icon');
     closeIcon.setAttribute('aria-hidden', 'true');
@@ -129,6 +145,8 @@
 
   window.FarmUI = Object.freeze({
     toast: toast,
+    t: t,
+    locale: locale,
     closeNavigation: function () { setNavigation(false); }
   });
 })();

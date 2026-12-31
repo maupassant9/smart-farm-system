@@ -1,22 +1,22 @@
 {% extends "base.html" %}
 {% set active_page = 'overview' %}
-{% block title %}农场总览{% endblock %}
-{% block eyebrow %}运营中心 · OVERVIEW{% endblock %}
-{% block page_title %}农场总览{% endblock %}
+{% block title %}{{ t('nav.overview') }}{% endblock %}
+{% block eyebrow %}{{ t('overview.eyebrow') }}{% endblock %}
+{% block page_title %}{{ t('nav.overview') }}{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='farm-pages.css') }}">{% endblock %}
 
 {% block content %}
 <section class="hero-card" aria-labelledby="heroGreeting">
   <div class="hero-content">
-    <span class="hero-badge"><span class="hero-badge-dot" aria-hidden="true"></span> 农场实时态势</span>
-    <h2 id="heroGreeting">欢迎回到农场控制台</h2>
-    <p>从地块、设备到控制指令，一屏掌握农场运行全貌，让每一次判断都有数据支撑。</p>
+    <span class="hero-badge"><span class="hero-badge-dot" aria-hidden="true"></span> {{ t('overview.hero_badge') }}</span>
+    <h2 id="heroGreeting">{{ t('overview.hero_fallback') }}</h2>
+    <p>{{ t('overview.hero_desc') }}</p>
     <div class="hero-actions">
       <a class="btn btn-lime" href="{{ url_for('index') }}">
-        打开实时监测
+        {{ t('overview.open_monitor') }}
         <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
       </a>
-      <a class="btn btn-ghost-light" href="{{ url_for('farm_map_page') }}">管理农场地图</a>
+      <a class="btn btn-ghost-light" href="{{ url_for('farm_map_page') }}">{{ t('overview.manage_map') }}</a>
     </div>
   </div>
   <div class="hero-visual" aria-hidden="true">
@@ -40,38 +40,38 @@
   </div>
 </section>
 
-<section class="kpi-grid" aria-label="农场关键指标">
+<section class="kpi-grid" aria-label="{{ t('overview.kpi_aria') }}">
   <article class="kpi-card">
     <div class="kpi-head">
-      <span class="kpi-label">注册设备</span>
+      <span class="kpi-label">{{ t('overview.kpi_devices') }}</span>
       <span class="kpi-icon"><svg class="icon" aria-hidden="true"><use href="#i-chip"></use></svg></span>
     </div>
-    <div class="kpi-value"><span id="kpiDevices">—</span><small>台</small></div>
-    <p class="kpi-note">已接入控制台的设备总数</p>
+    <div class="kpi-value"><span id="kpiDevices">—</span><small>{{ t('overview.kpi_devices_unit') }}</small></div>
+    <p class="kpi-note">{{ t('overview.kpi_devices_note') }}</p>
   </article>
   <article class="kpi-card">
     <div class="kpi-head">
-      <span class="kpi-label">农场分区</span>
+      <span class="kpi-label">{{ t('overview.kpi_zones') }}</span>
       <span class="kpi-icon icon-lime"><svg class="icon" aria-hidden="true"><use href="#i-field"></use></svg></span>
     </div>
-    <div class="kpi-value"><span id="kpiZones">—</span><small>个</small></div>
-    <p class="kpi-note">地图中已绘制的地块数量</p>
+    <div class="kpi-value"><span id="kpiZones">—</span><small>{{ t('overview.kpi_zones_unit') }}</small></div>
+    <p class="kpi-note">{{ t('overview.kpi_zones_note') }}</p>
   </article>
   <article class="kpi-card">
     <div class="kpi-head">
-      <span class="kpi-label">已布点设备</span>
+      <span class="kpi-label">{{ t('overview.kpi_positions') }}</span>
       <span class="kpi-icon icon-info"><svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg></span>
     </div>
-    <div class="kpi-value"><span id="kpiPositions">—</span><small>台</small></div>
-    <p class="kpi-note">已在地图上标注位置的设备</p>
+    <div class="kpi-value"><span id="kpiPositions">—</span><small>{{ t('overview.kpi_positions_unit') }}</small></div>
+    <p class="kpi-note">{{ t('overview.kpi_positions_note') }}</p>
   </article>
   <article class="kpi-card">
     <div class="kpi-head">
-      <span class="kpi-label">待确认指令</span>
+      <span class="kpi-label">{{ t('overview.kpi_pending') }}</span>
       <span class="kpi-icon icon-amber"><svg class="icon" aria-hidden="true"><use href="#i-clock-fast"></use></svg></span>
     </div>
-    <div class="kpi-value"><span id="kpiPending">—</span><small>条</small></div>
-    <p class="kpi-note">开关指令等待设备回执确认</p>
+    <div class="kpi-value"><span id="kpiPending">—</span><small>{{ t('overview.kpi_pending_unit') }}</small></div>
+    <p class="kpi-note">{{ t('overview.kpi_pending_note') }}</p>
   </article>
 </section>
 
@@ -79,66 +79,66 @@
   <section class="panel map-panel" aria-labelledby="mapPanelTitle">
     <header class="panel-head">
       <div>
-        <h2 id="mapPanelTitle">农场空间态势</h2>
-        <p>点击地图中的设备标记，查看设备信息与传感器数据。</p>
+        <h2 id="mapPanelTitle">{{ t('overview.map_panel_title') }}</h2>
+        <p>{{ t('overview.map_panel_desc') }}</p>
       </div>
       <div class="panel-tools">
-        <span class="chip chip-green"><svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg>只读视图</span>
+        <span class="chip chip-green"><svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg>{{ t('overview.readonly') }}</span>
         <a class="btn btn-secondary btn-sm" href="{{ url_for('farm_map_page') }}">
-          <svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg>编辑地图
+          <svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg>{{ t('overview.edit_map') }}
         </a>
       </div>
     </header>
     <div id="map" class="map-stage">
-      <img id="photo" alt="农场地图" hidden>
+      <img id="photo" alt="{{ t('overview.map_alt') }}" hidden>
       <div id="mapEmpty" class="map-empty" hidden>
         <span class="map-empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg></span>
-        <strong>尚未绘制农场地图</strong>
-        <p>上传一张农场底图，标注地块和设备点位后，就能在这里查看农场的空间态势。</p>
-        <a class="btn btn-primary btn-sm" href="{{ url_for('farm_map_page') }}">前往地图管理</a>
+        <strong>{{ t('overview.empty_title') }}</strong>
+        <p>{{ t('overview.empty_desc') }}</p>
+        <a class="btn btn-primary btn-sm" href="{{ url_for('farm_map_page') }}">{{ t('overview.empty_cta') }}</a>
       </div>
       <div id="overlay" class="map-overlay"></div>
     </div>
     <footer class="map-foot">
-      <span id="status" role="status" aria-live="polite">正在加载农场地图…</span>
-      <div class="map-legend" aria-label="地图图例">
-        <span><i class="legend-swatch" aria-hidden="true"></i>地块分区</span>
-        <span><i class="legend-pin" aria-hidden="true"></i>设备点位</span>
+      <span id="status" role="status" aria-live="polite">{{ t('overview.loading_map') }}</span>
+      <div class="map-legend" aria-label="{{ t('overview.legend_aria') }}">
+        <span><i class="legend-swatch" aria-hidden="true"></i>{{ t('overview.legend_zone') }}</span>
+        <span><i class="legend-pin" aria-hidden="true"></i>{{ t('overview.legend_position') }}</span>
       </div>
     </footer>
   </section>
 
-  <aside class="overview-side" aria-label="农场资产与快捷入口">
+  <aside class="overview-side" aria-label="{{ t('overview.assets_aria') }}">
     <section class="panel list-panel" aria-labelledby="assetsTitle">
       <header class="panel-head">
         <div>
-          <h2 id="assetsTitle">地块与设备</h2>
-          <p>当前地图上的分区和设备点位。</p>
+          <h2 id="assetsTitle">{{ t('overview.assets_title') }}</h2>
+          <p>{{ t('overview.assets_desc') }}</p>
         </div>
-        <span class="chip" id="mapObjectCount">0 项</span>
+        <span class="chip" id="mapObjectCount">{{ t('overview.object_count', count=0) }}</span>
       </header>
       <div class="side-scroll">
-        <div class="list-group-head"><span>农场分区</span><span id="zoneCount">0</span></div>
+        <div class="list-group-head"><span>{{ t('overview.group_zones') }}</span><span id="zoneCount">0</span></div>
         <ul class="map-list" id="zoneList"></ul>
-        <div class="list-group-head"><span>设备点位</span><span id="positionCount">0</span></div>
+        <div class="list-group-head"><span>{{ t('overview.group_positions') }}</span><span id="positionCount">0</span></div>
         <ul class="map-list" id="deviceList"></ul>
       </div>
     </section>
 
-    <nav class="quick-grid" aria-label="快捷入口">
+    <nav class="quick-grid" aria-label="{{ t('overview.quick_aria') }}">
       <a class="quick-link" href="{{ url_for('index') }}">
         <span class="quick-icon"><svg class="icon" aria-hidden="true"><use href="#i-activity"></use></svg></span>
-        <span class="quick-copy"><strong>实时监测</strong><small>查看传感器实时曲线</small></span>
+        <span class="quick-copy"><strong>{{ t('overview.quick_monitor_title') }}</strong><small>{{ t('overview.quick_monitor_desc') }}</small></span>
         <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
       </a>
       <a class="quick-link" href="{{ url_for('switches_page') }}">
         <span class="quick-icon"><svg class="icon" aria-hidden="true"><use href="#i-toggle"></use></svg></span>
-        <span class="quick-copy"><strong>开关控制</strong><small>远程下发设备指令</small></span>
+        <span class="quick-copy"><strong>{{ t('overview.quick_switches_title') }}</strong><small>{{ t('overview.quick_switches_desc') }}</small></span>
         <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
       </a>
       <a class="quick-link" href="{{ url_for('tables_page') }}">
         <span class="quick-icon"><svg class="icon" aria-hidden="true"><use href="#i-database"></use></svg></span>
-        <span class="quick-copy"><strong>历史数据</strong><small>筛选与追溯采集记录</small></span>
+        <span class="quick-copy"><strong>{{ t('overview.quick_tables_title') }}</strong><small>{{ t('overview.quick_tables_desc') }}</small></span>
         <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg>
       </a>
     </nav>
@@ -150,11 +150,11 @@
     <div class="modal-title-wrap">
       <span class="modal-icon"><svg class="icon" aria-hidden="true"><use href="#i-chip"></use></svg></span>
       <div>
-        <span class="modal-kicker">设备详情</span>
-        <h2 id="deviceTitle">设备信息</h2>
+        <span class="modal-kicker">{{ t('overview.device_kicker') }}</span>
+        <h2 id="deviceTitle">{{ t('overview.device_title') }}</h2>
       </div>
     </div>
-    <button type="button" class="icon-button" id="closeDevice" aria-label="关闭设备详情">
+    <button type="button" class="icon-button" id="closeDevice" aria-label="{{ t('overview.close_device') }}">
       <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
     </button>
   </div>
@@ -167,18 +167,18 @@
     <div class="modal-title-wrap">
       <span class="modal-icon"><svg class="icon" aria-hidden="true"><use href="#i-activity"></use></svg></span>
       <div>
-        <span class="modal-kicker">24 小时历史曲线</span>
-        <h2 id="chartTitle">最近 24 小时</h2>
+        <span class="modal-kicker">{{ t('overview.chart_kicker') }}</span>
+        <h2 id="chartTitle">{{ t('overview.chart_title') }}</h2>
       </div>
     </div>
-    <button type="button" class="icon-button" id="closeChart" aria-label="关闭历史曲线">
+    <button type="button" class="icon-button" id="closeChart" aria-label="{{ t('overview.close_chart') }}">
       <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
     </button>
   </div>
   <div class="chart-modal-body">
     <p id="chartStatus" class="chart-status" role="status" aria-live="polite"></p>
     <div class="chart-wrap">
-      <canvas id="chart" aria-label="传感器历史曲线"></canvas>
+      <canvas id="chart" aria-label="{{ t('overview.chart_aria') }}"></canvas>
     </div>
   </div>
 </dialog>
@@ -191,6 +191,7 @@
   'use strict';
   const $ = (id) => document.getElementById(id);
   const SVG_NS = 'http://www.w3.org/2000/svg';
+  const tr = (key, values) => window.FarmUI.t(key, values);
   const photo = $('photo');
   const map = $('map');
   const overlay = $('overlay');
@@ -305,7 +306,7 @@
       marker.className = 'map-marker';
       marker.style.left = position.x * 100 + '%';
       marker.style.top = position.y * 100 + '%';
-      marker.setAttribute('aria-label', '查看设备 ' + position.device);
+      marker.setAttribute('aria-label', tr('overview.device_aria', { device: position.device }));
       const name = document.createElement('span');
       name.className = 'marker-name';
       name.textContent = position.device;
@@ -329,7 +330,7 @@
     if (!zones.length) {
       const item = document.createElement('li');
       item.className = 'list-empty';
-      item.textContent = '还没有绘制地块分区';
+      item.textContent = tr('overview.list_empty_zones');
       zoneList.appendChild(item);
     } else {
       for (const zone of zones) {
@@ -348,7 +349,7 @@
     if (!positions.length) {
       const item = document.createElement('li');
       item.className = 'list-empty';
-      item.textContent = '还没有标注设备点位';
+      item.textContent = tr('overview.list_empty_positions');
       deviceList.appendChild(item);
     } else {
       for (const position of positions) {
@@ -356,7 +357,7 @@
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'device-list-item';
-        button.setAttribute('aria-label', '查看设备 ' + position.device + ' 的详情');
+        button.setAttribute('aria-label', tr('overview.device_detail_aria', { device: position.device }));
         const iconBox = document.createElement('span');
         iconBox.className = 'device-list-icon';
         iconBox.appendChild(svgIcon('#i-chip'));
@@ -374,7 +375,7 @@
 
     $('zoneCount').textContent = String(zones.length);
     $('positionCount').textContent = String(positions.length);
-    $('mapObjectCount').textContent = zones.length + positions.length + ' 项';
+    $('mapObjectCount').textContent = tr('overview.objects_count', { count: zones.length + positions.length });
   }
 
   function setCount(id, value) {
@@ -398,7 +399,7 @@
       map.classList.add('is-empty');
       $('mapEmpty').hidden = false;
       overlay.replaceChildren();
-      $('status').textContent = '尚未上传农场地图，可前往地图管理上传底图。';
+      $('status').textContent = tr('overview.no_map');
       return;
     }
 
@@ -407,16 +408,16 @@
     photo.addEventListener('load', () => {
       map.classList.remove('is-empty');
       draw(mapData);
-      $('status').textContent = '只读视图 · 已加载 ' + mapData.zones.length + ' 个分区、' + mapData.positions.length + ' 个设备点位';
+      $('status').textContent = tr('overview.map_loaded', { zones: mapData.zones.length, positions: mapData.positions.length });
     }, { once: true });
     photo.addEventListener('error', () => {
       map.classList.add('is-empty');
       $('mapEmpty').hidden = false;
       const title = $('mapEmpty').querySelector('strong');
       const description = $('mapEmpty').querySelector('p');
-      if (title) title.textContent = '农场底图加载失败';
-      if (description) description.textContent = '请刷新页面重试，或前往地图管理重新上传底图。';
-      $('status').textContent = '农场底图加载失败';
+      if (title) title.textContent = tr('overview.map_error_title');
+      if (description) description.textContent = tr('overview.map_error_desc');
+      $('status').textContent = tr('overview.map_error_status');
     }, { once: true });
     photo.src = '/farm-map/image?v=' + Date.now();
   }
@@ -424,19 +425,19 @@
   async function showDevice(device) {
     const dialog = $('deviceDialog');
     $('deviceTitle').textContent = device;
-    $('deviceSummary').textContent = '正在加载设备信息…';
+    $('deviceSummary').textContent = tr('overview.loading_device');
     $('sensors').replaceChildren();
     if (!dialog.open) dialog.showModal();
     try {
       const data = await getJson('/api/farm-overview/device?device=' + encodeURIComponent(device));
       if (!dialog.open || $('deviceTitle').textContent !== device) return;
       $('deviceSummary').textContent = data.sensors.length
-        ? '该设备已注册 ' + data.sensors.length + ' 个传感器，选择一个查看最近 24 小时数据。'
-        : '该设备暂无已注册传感器。';
+        ? tr('overview.device_sensors_summary', { count: data.sensors.length })
+        : tr('overview.device_no_sensors');
       if (!data.sensors.length) {
         const empty = document.createElement('div');
         empty.className = 'list-empty';
-        empty.textContent = '请先在设备管理页面为该设备注册传感器。';
+        empty.textContent = tr('overview.device_no_sensors_hint');
         $('sensors').appendChild(empty);
         return;
       }
@@ -452,21 +453,21 @@
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'btn btn-secondary btn-sm';
-        button.append(document.createTextNode('查看数据'));
+        button.append(document.createTextNode(tr('overview.view_data')));
         button.appendChild(svgIcon('#i-chevron-right'));
         button.addEventListener('click', () => showChart(device, sensor));
         row.append(label, button);
         $('sensors').appendChild(row);
       }
     } catch (error) {
-      $('deviceSummary').textContent = '设备信息加载失败：' + error.message;
+      $('deviceSummary').textContent = tr('overview.device_load_failed', { message: error.message });
     }
   }
 
   async function showChart(device, sensor) {
     const seq = ++requestSeq;
     $('chartTitle').textContent = device + ' · ' + sensor;
-    $('chartStatus').textContent = '正在加载最近 24 小时数据…';
+    $('chartStatus').textContent = tr('overview.chart_loading');
     const dialog = $('chartDialog');
     if (!dialog.open) dialog.showModal();
     if (chart) { chart.destroy(); chart = null; }
@@ -475,17 +476,17 @@
       if (seq !== requestSeq || !dialog.open) return;
       const points = data.points.filter((point) => Number.isFinite(point.ts) && Number.isFinite(point.value));
       $('chartStatus').textContent = points.length
-        ? '最近 24 小时全部原始数据（共 ' + points.length + ' 条，未求平均）'
-        : '最近 24 小时暂无数据';
+        ? tr('overview.chart_raw_summary', { count: points.length })
+        : tr('overview.chart_no_data');
       if (!points.length) return;
       if (typeof Chart === 'undefined') {
-        $('chartStatus').textContent = '图表组件加载失败，请刷新页面后重试';
+        $('chartStatus').textContent = tr('overview.chart_library_failed');
         return;
       }
       chart = new Chart($('chart'), {
         type: 'line',
         data: {
-          labels: points.map((point) => new Date(point.ts * 1000).toLocaleString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })),
+          labels: points.map((point) => new Date(point.ts * 1000).toLocaleString(window.FarmUI.locale, { hour: '2-digit', minute: '2-digit', second: '2-digit' })),
           datasets: [{
             label: sensor,
             data: points.map((point) => point.value),
@@ -523,21 +524,21 @@
               border: { display: false },
               grid: { color: 'rgba(211,221,210,.55)' },
               ticks: { color: '#6a7d70', font: { size: 11 } },
-              title: { display: true, text: '测量值', color: '#6a7d70', font: { size: 11 } }
+              title: { display: true, text: tr('overview.chart_y_title'), color: '#6a7d70', font: { size: 11 } }
             }
           }
         }
       });
     } catch (error) {
-      if (seq === requestSeq) $('chartStatus').textContent = '数据加载失败：' + error.message;
+      if (seq === requestSeq) $('chartStatus').textContent = tr('overview.chart_load_failed', { message: error.message });
     }
   }
 
   async function boot() {
     const greetingNode = $('heroGreeting');
     const hour = new Date().getHours();
-    const greeting = hour < 5 ? '夜深了' : hour < 11 ? '早上好' : hour < 14 ? '中午好' : hour < 18 ? '下午好' : '晚上好';
-    greetingNode.textContent = greeting + '，农场运行尽在掌握';
+    const greetingKey = hour < 5 ? 'greeting_early' : hour < 11 ? 'greeting_morning' : hour < 14 ? 'greeting_noon' : hour < 18 ? 'greeting_afternoon' : 'greeting_evening';
+    greetingNode.textContent = tr('overview.' + greetingKey);
 
     const [mapResult, switchResult] = await Promise.allSettled([
       getJson('/api/farm-map'),
@@ -548,7 +549,7 @@
     } else {
       map.classList.add('is-empty');
       $('mapEmpty').hidden = false;
-      $('status').textContent = '农场地图加载失败，请刷新页面重试。';
+      $('status').textContent = tr('overview.map_boot_failed');
       setCount('kpiDevices', null);
       setCount('kpiZones', null);
       setCount('kpiPositions', null);

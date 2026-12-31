@@ -1,17 +1,17 @@
 {% extends "base.html" %}
 {% set active_page = 'devices' %}
-{% block title %}设备管理{% endblock %}
-{% block eyebrow %}数据与资产 · DEVICE REGISTRY{% endblock %}
-{% block page_title %}设备管理{% endblock %}
+{% block title %}{{ t('nav.devices') }}{% endblock %}
+{% block eyebrow %}{{ t('devices.eyebrow') }}{% endblock %}
+{% block page_title %}{{ t('nav.devices') }}{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='farm-pages.css') }}">{% endblock %}
 
 {% block content %}
 <div class="page-lead">
-  <p>维护设备与传感器的注册关系。系统只接收已注册组合的数据；重命名会同步更新对应记录并保留历史测量值，修改后请同步更新 ESP32 发送的名称。</p>
+  <p>{{ t('devices.lead') }}</p>
   <div class="page-lead-actions">
     <a class="btn btn-secondary" href="{{ url_for('index') }}">
       <svg class="icon" aria-hidden="true"><use href="#i-activity"></use></svg>
-      查看实时数据
+      {{ t('devices.live_cta') }}
     </a>
   </div>
 </div>
@@ -19,7 +19,7 @@
 {% if message %}
 <div class="alert alert-success" role="status">
   <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
-  <span><strong>保存成功。</strong> 注册信息已更新。</span>
+  <span><strong>{{ t('devices.success_title') }}</strong> {{ t('devices.success_desc') }}</span>
 </div>
 {% endif %}
 {% if error %}
@@ -29,18 +29,18 @@
 </div>
 {% endif %}
 
-<div class="device-metric-row" aria-label="注册概览">
+<div class="device-metric-row" aria-label="{{ t('devices.overview_aria') }}">
   <article class="metric-tile">
     <span class="metric-icon"><svg class="icon" aria-hidden="true"><use href="#i-chip"></use></svg></span>
-    <div class="metric-copy"><small>已注册设备</small><strong>{{ devices|length }}<em>台</em></strong></div>
+    <div class="metric-copy"><small>{{ t('devices.metric_devices') }}</small><strong>{{ devices|length }}<em>{{ t('devices.unit_devices') }}</em></strong></div>
   </article>
   <article class="metric-tile">
     <span class="metric-icon is-lime"><svg class="icon" aria-hidden="true"><use href="#i-activity"></use></svg></span>
-    <div class="metric-copy"><small>已接入传感器</small><strong>{{ registry|length }}<em>个</em></strong></div>
+    <div class="metric-copy"><small>{{ t('devices.metric_sensors') }}</small><strong>{{ registry|length }}<em>{{ t('devices.unit_sensors') }}</em></strong></div>
   </article>
   <div class="metric-rule">
     <svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>
-    <span>数据接入规则：只有已注册的设备与传感器组合，上传的数据才会写入读数记录。</span>
+    <span>{{ t('devices.rule') }}</span>
   </div>
 </div>
 
@@ -49,39 +49,39 @@
     <div class="action-panel-head">
       <span class="side-panel-icon"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg></span>
       <div>
-        <h2 id="onboardTitle">接入新设备</h2>
-        <p>先注册设备，再为它添加传感器名称。</p>
+        <h2 id="onboardTitle">{{ t('devices.onboard_title') }}</h2>
+        <p>{{ t('devices.onboard_desc') }}</p>
       </div>
     </div>
     <div class="mini-form-grid">
       <form method="post" action="{{ url_for('manage_registry') }}" class="action-form">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <input type="hidden" name="action" value="add_device">
-        <h3><span class="form-index">01</span>注册设备</h3>
+        <h3><span class="form-index">01</span>{{ t('devices.register_device') }}</h3>
         <div class="field">
-          <label for="new-device">设备名称</label>
-          <input id="new-device" name="device" maxlength="64" placeholder="例如 ESP32-01" required>
+          <label for="new-device">{{ t('devices.device_name') }}</label>
+          <input id="new-device" name="device" maxlength="64" placeholder="{{ t('devices.device_placeholder') }}" required>
         </div>
-        <button class="btn btn-primary" type="submit">注册设备</button>
+        <button class="btn btn-primary" type="submit">{{ t('devices.register_device') }}</button>
       </form>
       <form method="post" action="{{ url_for('manage_registry') }}" class="action-form">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <input type="hidden" name="action" value="add_sensor">
-        <h3><span class="form-index">02</span>添加传感器</h3>
+        <h3><span class="form-index">02</span>{{ t('devices.add_sensor') }}</h3>
         <div class="field">
-          <label for="sensor-device">选择已注册设备</label>
+          <label for="sensor-device">{{ t('devices.choose_device') }}</label>
           <select id="sensor-device" name="device" required>
-            <option value="">请选择</option>
+            <option value="">{{ t('common.select') }}</option>
             {% for device in devices %}
             <option value="{{ device }}">{{ device }}</option>
             {% endfor %}
           </select>
         </div>
         <div class="field">
-          <label for="sensor-name">传感器名称</label>
-          <input id="sensor-name" name="sensor" maxlength="64" placeholder="例如 temperature" required>
+          <label for="sensor-name">{{ t('devices.sensor_name') }}</label>
+          <input id="sensor-name" name="sensor" maxlength="64" placeholder="{{ t('devices.sensor_placeholder') }}" required>
         </div>
-        <button class="btn btn-primary" type="submit">注册传感器</button>
+        <button class="btn btn-primary" type="submit">{{ t('devices.register_sensor') }}</button>
       </form>
     </div>
   </section>
@@ -90,54 +90,54 @@
     <div class="action-panel-head">
       <span class="side-panel-icon"><svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg></span>
       <div>
-        <h2 id="renameTitle">整理名称</h2>
-        <p>重命名会同步更新读数，历史数据不会丢失。</p>
+        <h2 id="renameTitle">{{ t('devices.rename_title') }}</h2>
+        <p>{{ t('devices.rename_desc') }}</p>
       </div>
     </div>
     <div class="mini-form-grid">
       <form method="post" action="{{ url_for('manage_registry') }}" class="action-form">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <input type="hidden" name="action" value="rename_device">
-        <h3><span class="form-index">03</span>修改设备名称</h3>
+        <h3><span class="form-index">03</span>{{ t('devices.rename_device') }}</h3>
         <div class="field">
-          <label for="rename-device">原设备</label>
+          <label for="rename-device">{{ t('devices.old_device') }}</label>
           <select id="rename-device" name="device" required>
-            <option value="">请选择</option>
+            <option value="">{{ t('common.select') }}</option>
             {% for device in devices %}
             <option value="{{ device }}">{{ device }}</option>
             {% endfor %}
           </select>
         </div>
         <div class="field">
-          <label for="device-new-name">新设备名称</label>
+          <label for="device-new-name">{{ t('devices.new_device_name') }}</label>
           <input id="device-new-name" name="new_name" maxlength="64" required>
         </div>
-        <button class="btn btn-secondary" type="submit">保存设备名称</button>
+        <button class="btn btn-secondary" type="submit">{{ t('devices.save_device_name') }}</button>
       </form>
       <form method="post" action="{{ url_for('manage_registry') }}" class="action-form">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <input type="hidden" name="action" value="rename_sensor">
-        <h3><span class="form-index">04</span>修改传感器名称</h3>
+        <h3><span class="form-index">04</span>{{ t('devices.rename_sensor') }}</h3>
         <div class="field">
-          <label for="rename-sensor-device">设备</label>
+          <label for="rename-sensor-device">{{ t('common.device') }}</label>
           <select id="rename-sensor-device" name="device" required>
-            <option value="">请选择</option>
+            <option value="">{{ t('common.select') }}</option>
             {% for device in devices %}
             <option value="{{ device }}">{{ device }}</option>
             {% endfor %}
           </select>
         </div>
         <div class="field">
-          <label for="old-sensor">原传感器</label>
+          <label for="old-sensor">{{ t('devices.old_sensor') }}</label>
           <select id="old-sensor" name="sensor" required>
-            <option value="">请先选择设备</option>
+            <option value="">{{ t('common.select_device_first') }}</option>
           </select>
         </div>
         <div class="field">
-          <label for="new-sensor">新传感器名称</label>
+          <label for="new-sensor">{{ t('devices.new_sensor_name') }}</label>
           <input id="new-sensor" name="new_name" maxlength="64" required>
         </div>
-        <button class="btn btn-secondary" type="submit">保存传感器名称</button>
+        <button class="btn btn-secondary" type="submit">{{ t('devices.save_sensor_name') }}</button>
       </form>
     </div>
   </section>
@@ -146,10 +146,10 @@
 <section class="panel registry-panel" aria-labelledby="registryTitle">
   <header class="panel-head">
     <div>
-      <h2 id="registryTitle">已注册设备与传感器</h2>
-      <p>设备与传感器的名称需要与 ESP32 上传时保持一致。</p>
+      <h2 id="registryTitle">{{ t('devices.registry_title') }}</h2>
+      <p>{{ t('devices.registry_desc') }}</p>
     </div>
-    <span class="chip chip-green">{{ devices|length }} 台设备 · {{ registry|length }} 个传感器</span>
+    <span class="chip chip-green">{{ t('devices.registry_count', devices=devices|length, sensors=registry|length) }}</span>
   </header>
   <div class="panel-body">
     {% if devices %}
@@ -157,8 +157,8 @@
       <table class="data-table registry-table">
         <thead>
           <tr>
-            <th scope="col">设备</th>
-            <th scope="col">已注册传感器</th>
+            <th scope="col">{{ t('devices.col_device') }}</th>
+            <th scope="col">{{ t('devices.col_sensors') }}</th>
           </tr>
         </thead>
         <tbody>
@@ -176,7 +176,7 @@
                 {% for item in device_sensors %}
                 <span class="sensor-tag">{{ item.sensor }}</span>
                 {% else %}
-                <span class="tag-muted">暂无传感器</span>
+                <span class="tag-muted">{{ t('devices.no_sensors') }}</span>
                 {% endfor %}
               </div>
             </td>
@@ -188,11 +188,11 @@
     {% else %}
     <div class="empty-state compact">
       <span class="empty-state-icon"><svg class="icon" aria-hidden="true"><use href="#i-chip"></use></svg></span>
-      <strong>还没有注册设备</strong>
-      <p>使用上方“注册设备”表单添加第一台设备，然后为它注册传感器。</p>
+      <strong>{{ t('devices.empty_title') }}</strong>
+      <p>{{ t('devices.empty_desc') }}</p>
     </div>
     {% endif %}
-    <p class="registry-empty-note">已注册设备：{% if devices %}{{ devices|join('、') }}{% else %}暂无{% endif %}</p>
+    <p class="registry-empty-note">{{ t('devices.registered_label', devices=(devices|join(t('common.list_separator')) if devices else t('common.none'))) }}</p>
   </div>
 </section>
 
@@ -200,58 +200,58 @@
   <summary>
     <span class="danger-summary-icon"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg></span>
     <span class="danger-summary-copy">
-      <strong>危险操作：删除设备或传感器</strong>
-      <small>删除会永久移除注册信息及对应的全部历史测量记录，操作前请先备份 sensor.db。</small>
+      <strong>{{ t('devices.danger_title') }}</strong>
+      <small>{{ t('devices.danger_summary') }}</small>
     </span>
     <svg class="icon danger-chevron" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
   </summary>
   <div class="danger-content">
-    <p class="danger-note">以下操作无法通过页面恢复，请确认名称无误后再执行。删除后，对应设备或传感器将不再接收新数据。</p>
+    <p class="danger-note">{{ t('devices.danger_note') }}</p>
     <div class="danger-grid">
       <form method="post" action="{{ url_for('manage_registry') }}" class="danger-form delete-form" data-kind="device">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <input type="hidden" name="action" value="delete_device">
-        <h3>永久删除设备及其数据</h3>
+        <h3>{{ t('devices.delete_device_title') }}</h3>
         <div class="field">
-          <label for="delete-device">选择要删除的设备</label>
+          <label for="delete-device">{{ t('devices.select_device_delete') }}</label>
           <select id="delete-device" name="device" required>
-            <option value="">请选择设备</option>
+            <option value="">{{ t('common.select_device') }}</option>
             {% for device in devices %}
             <option value="{{ device }}">{{ device }}</option>
             {% endfor %}
           </select>
         </div>
         <div class="field">
-          <label for="delete-device-confirm">输入完整设备名称以确认删除</label>
-          <input id="delete-device-confirm" name="confirmation" autocomplete="off" required placeholder="输入完整设备名称">
+          <label for="delete-device-confirm">{{ t('devices.confirm_device_label') }}</label>
+          <input id="delete-device-confirm" name="confirmation" autocomplete="off" required placeholder="{{ t('devices.confirm_device_placeholder') }}">
         </div>
-        <button class="btn btn-danger" type="submit">永久删除设备及其数据</button>
+        <button class="btn btn-danger" type="submit">{{ t('devices.delete_device_btn') }}</button>
       </form>
 
       <form method="post" action="{{ url_for('manage_registry') }}" class="danger-form delete-form" data-kind="sensor">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <input type="hidden" name="action" value="delete_sensor">
-        <h3>永久删除传感器及其数据</h3>
+        <h3>{{ t('devices.delete_sensor_title') }}</h3>
         <div class="field">
-          <label for="delete-sensor-device">设备</label>
+          <label for="delete-sensor-device">{{ t('common.device') }}</label>
           <select id="delete-sensor-device" name="device" required>
-            <option value="">请选择设备</option>
+            <option value="">{{ t('common.select_device') }}</option>
             {% for device in devices %}
             <option value="{{ device }}">{{ device }}</option>
             {% endfor %}
           </select>
         </div>
         <div class="field">
-          <label for="delete-sensor">传感器</label>
+          <label for="delete-sensor">{{ t('common.sensor') }}</label>
           <select id="delete-sensor" name="sensor" required>
-            <option value="">请先选择设备</option>
+            <option value="">{{ t('common.select_device_first') }}</option>
           </select>
         </div>
         <div class="field">
-          <label for="delete-sensor-confirm">输入“设备名称/传感器名称”以确认删除</label>
-          <input id="delete-sensor-confirm" name="confirmation" autocomplete="off" required placeholder="例如 ESP32-01/temperature">
+          <label for="delete-sensor-confirm">{{ t('devices.confirm_sensor_label') }}</label>
+          <input id="delete-sensor-confirm" name="confirmation" autocomplete="off" required placeholder="{{ t('devices.confirm_sensor_placeholder') }}">
         </div>
-        <button class="btn btn-danger" type="submit">永久删除传感器及其数据</button>
+        <button class="btn btn-danger" type="submit">{{ t('devices.delete_sensor_btn') }}</button>
       </form>
     </div>
   </div>
@@ -262,6 +262,7 @@
 <script>
 (() => {
   'use strict';
+  const tr = (key, values) => window.FarmUI.t(key, values);
   const registry = {{ registry|tojson }};
   const renameDevice = document.getElementById('rename-sensor-device');
   const renameSensor = document.getElementById('old-sensor');
@@ -285,12 +286,12 @@
 
   if (renameDevice && renameSensor) {
     renameDevice.addEventListener('change', () => {
-      fillSensorSelect(renameSensor, renameDevice.value, '请选择传感器', renameDevice.value ? '该设备暂无传感器' : '请先选择设备');
+      fillSensorSelect(renameSensor, renameDevice.value, tr('devices.choose_sensor'), renameDevice.value ? tr('devices.no_sensors_for_device') : tr('devices.select_device_first'));
     });
   }
   if (deleteDevice && deleteSensor) {
     deleteDevice.addEventListener('change', () => {
-      fillSensorSelect(deleteSensor, deleteDevice.value, '请选择传感器', deleteDevice.value ? '该设备暂无传感器' : '请先选择设备');
+      fillSensorSelect(deleteSensor, deleteDevice.value, tr('devices.choose_sensor'), deleteDevice.value ? tr('devices.no_sensors_for_device') : tr('devices.select_device_first'));
     });
   }
 
@@ -301,10 +302,10 @@
       const expected = sensorField ? device + '/' + sensorField.value : device;
       if (form.elements.namedItem('confirmation').value !== expected) {
         event.preventDefault();
-        alert('确认名称不匹配，未删除任何数据。');
+        alert(tr('devices.mismatch_alert'));
         return;
       }
-      if (!confirm('此操作将永久删除 ' + expected + ' 对应的全部测量记录，确定继续吗？')) {
+      if (!confirm(tr('devices.delete_confirm', { target: expected }))) {
         event.preventDefault();
       }
     });

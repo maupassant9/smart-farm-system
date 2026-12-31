@@ -167,6 +167,7 @@ body.login-page {
   letter-spacing: .05em;
 }
 .login-panel {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -174,6 +175,7 @@ body.login-page {
   min-width: 0;
   padding: 32px clamp(24px, 5vw, 76px);
 }
+.login-language-form { position: absolute; top: 22px; right: 26px; z-index: 5; }
 .login-card { width: 100%; max-width: 410px; }
 .login-mobile-brand { display: none; }
 .login-eyebrow {
@@ -311,6 +313,7 @@ body.login-page {
     min-height: 100vh;
     padding: 28px 20px;
   }
+  .login-language-form { top: 16px; right: 16px; }
   .login-card {
     max-width: 430px;
     padding: 30px 27px 28px;

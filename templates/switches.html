@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% set active_page = 'switches' %}
-{% block title %}开关控制{% endblock %}
-{% block eyebrow %}运营中心 · REMOTE CONTROL{% endblock %}
-{% block page_title %}开关控制{% endblock %}
+{% block title %}{{ t('nav.switches') }}{% endblock %}
+{% block eyebrow %}{{ t('switches.eyebrow') }}{% endblock %}
+{% block page_title %}{{ t('nav.switches') }}{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='farm-pages.css') }}">{% endblock %}
 
 {% block content %}
@@ -13,27 +13,27 @@
 {% endfor %}
 
 <div class="page-lead">
-  <p>远程查看并切换各设备的开关状态。每次控制都会递增指令版本，设备回执后标记为已确认；页面每 10 秒自动同步一次状态。</p>
+  <p>{{ t('switches.lead') }}</p>
   <div class="page-lead-actions">
     <button class="btn btn-secondary" type="button" id="refreshNow">
       <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>
-      刷新状态
+      {{ t('switches.refresh') }}
     </button>
   </div>
 </div>
 
-<div class="metric-row" aria-label="开关概览">
+<div class="metric-row" aria-label="{{ t('switches.overview_aria') }}">
   <article class="metric-tile">
     <span class="metric-icon"><svg class="icon" aria-hidden="true"><use href="#i-toggle"></use></svg></span>
-    <div class="metric-copy"><small>已注册开关</small><strong>{{ switches|length }}<em>个</em></strong></div>
+    <div class="metric-copy"><small>{{ t('switches.metric_registered') }}</small><strong>{{ switches|length }}<em>{{ t('switches.unit_switches') }}</em></strong></div>
   </article>
   <article class="metric-tile">
     <span class="metric-icon is-lime"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></span>
-    <div class="metric-copy"><small>目标为开启</small><strong>{{ counts.open }}<em>个</em></strong></div>
+    <div class="metric-copy"><small>{{ t('switches.metric_on') }}</small><strong>{{ counts.open }}<em>{{ t('switches.unit_switches') }}</em></strong></div>
   </article>
   <article class="metric-tile">
     <span class="metric-icon is-amber"><svg class="icon" aria-hidden="true"><use href="#i-clock-fast"></use></svg></span>
-    <div class="metric-copy"><small>待设备确认</small><strong>{{ counts.pending }}<em>条</em></strong></div>
+    <div class="metric-copy"><small>{{ t('switches.metric_pending') }}</small><strong>{{ counts.pending }}<em>{{ t('switches.unit_pending') }}</em></strong></div>
   </article>
 </div>
 
@@ -41,32 +41,32 @@
   <section class="panel add-switch-panel" aria-labelledby="addSwitchTitle">
     <header class="panel-head">
       <div>
-        <h2 id="addSwitchTitle">添加开关</h2>
-        <p>为设备注册一个新的开关控制点；设备名称可以填写已有设备，也可以新建仅带开关的设备。</p>
+        <h2 id="addSwitchTitle">{{ t('switches.add_title') }}</h2>
+        <p>{{ t('switches.add_desc') }}</p>
       </div>
     </header>
     <form class="add-switch-form" method="post" action="{{ url_for('switches_manage') }}">
       <input type="hidden" name="csrf_token" value="{{ session.get('csrf_token', '') }}">
       <input type="hidden" name="action" value="add">
       <div class="field">
-        <label for="add-switch-device">设备名称</label>
-        <input id="add-switch-device" name="device" placeholder="例如 ESP32-01" required maxlength="64">
+        <label for="add-switch-device">{{ t('switches.device_name') }}</label>
+        <input id="add-switch-device" name="device" placeholder="{{ t('switches.device_placeholder') }}" required maxlength="64">
       </div>
       <div class="field">
-        <label for="add-switch-name">开关名称</label>
-        <input id="add-switch-name" name="name" placeholder="例如 灌溉水泵" required maxlength="64">
+        <label for="add-switch-name">{{ t('switches.switch_name') }}</label>
+        <input id="add-switch-name" name="name" placeholder="{{ t('switches.switch_name_placeholder') }}" required maxlength="64">
       </div>
       <button class="btn btn-primary" type="submit">
         <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
-        注册开关
+        {{ t('switches.register') }}
       </button>
     </form>
   </section>
   <aside class="panel control-note">
     <span class="control-note-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg></span>
     <div>
-      <h2>指令如何生效</h2>
-      <p>点击“开启”或“关闭”后，指令会立即写入并等待设备回执。显示“待确认”时，说明设备尚未确认最新版本；在管理区输入名称期间，页面会暂停自动刷新。</p>
+      <h2>{{ t('switches.how_title') }}</h2>
+      <p>{{ t('switches.how_desc') }}</p>
     </div>
   </aside>
 </div>
@@ -76,7 +76,7 @@
   {% for s in switches %}
   {% set pending = s.version > s.acknowledged_version %}
   {% set mismatch = (not pending) and (s.reported is not none) and (s.reported != s.desired) %}
-  {% set actual_text = '未报告' if s.reported is none else ('开启' if s.reported == 1 else '关闭') %}
+  {% set actual_text = t('switches.reported_none') if s.reported is none else (t('switches.on') if s.reported == 1 else t('switches.off')) %}
   <article class="switch-card{% if s.desired %} is-on{% endif %}">
     <div class="switch-top">
       <span class="switch-device">
@@ -84,43 +84,43 @@
         <span class="switch-device-name" title="{{ s.device }}">{{ s.device }}</span>
       </span>
       {% if pending %}
-      <span class="switch-state-badge is-pending">待确认</span>
+      <span class="switch-state-badge is-pending">{{ t('switches.badge_pending') }}</span>
       {% elif mismatch %}
-      <span class="switch-state-badge is-pending">待同步</span>
+      <span class="switch-state-badge is-pending">{{ t('switches.badge_sync') }}</span>
       {% else %}
-      <span class="switch-state-badge">已确认</span>
+      <span class="switch-state-badge">{{ t('switches.badge_confirmed') }}</span>
       {% endif %}
     </div>
 
     <h3 class="switch-title">{{ s.name }}</h3>
-    <p class="switch-subtitle">设备控制开关 · 指令版本 v{{ s.version }}</p>
+    <p class="switch-subtitle">{{ t('switches.subtitle', version=s.version) }}</p>
 
     <div class="switch-readout{% if s.desired %} is-on{% else %} is-off{% endif %}">
       <div class="switch-readout-copy">
-        <span class="switch-readout-label">实际状态</span>
+        <span class="switch-readout-label">{{ t('switches.actual_label') }}</span>
         <strong>{{ actual_text }}</strong>
-        <small>目标：{{ '开启' if s.desired else '关闭' }}</small>
+        <small>{{ t('switches.target_label', state=(t('switches.on') if s.desired else t('switches.off'))) }}</small>
       </div>
-      <div class="segmented-control" role="group" aria-label="{{ s.name }} 开关控制">
-        <button type="button" class="segment-btn on{% if s.desired %} is-active{% endif %}" data-device="{{ s.device }}" data-name="{{ s.name }}" data-state="true" aria-pressed="{{ 'true' if s.desired else 'false' }}" aria-label="开启 {{ s.name }}">
+      <div class="segmented-control" role="group" aria-label="{{ t('switches.group_aria', name=s.name) }}">
+        <button type="button" class="segment-btn on{% if s.desired %} is-active{% endif %}" data-device="{{ s.device }}" data-name="{{ s.name }}" data-state="true" aria-pressed="{{ 'true' if s.desired else 'false' }}" aria-label="{{ t('switches.open_aria', name=s.name) }}">
           <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
-          开启
+          {{ t('switches.on') }}
         </button>
-        <button type="button" class="segment-btn off{% if not s.desired %} is-active{% endif %}" data-device="{{ s.device }}" data-name="{{ s.name }}" data-state="false" aria-pressed="{{ 'false' if s.desired else 'true' }}" aria-label="关闭 {{ s.name }}">
+        <button type="button" class="segment-btn off{% if not s.desired %} is-active{% endif %}" data-device="{{ s.device }}" data-name="{{ s.name }}" data-state="false" aria-pressed="{{ 'false' if s.desired else 'true' }}" aria-label="{{ t('switches.close_aria', name=s.name) }}">
           <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
-          关闭
+          {{ t('switches.off') }}
         </button>
       </div>
     </div>
 
     <p class="switch-meta">
-      <span>目标版本 v{{ s.version }}</span>
-      <span>已确认版本 v{{ s.acknowledged_version }}</span>
+      <span>{{ t('switches.target_version', version=s.version) }}</span>
+      <span>{{ t('switches.ack_version', version=s.acknowledged_version) }}</span>
     </p>
 
     <details class="switch-manage">
       <summary>
-        <span>管理开关</span>
+        <span>{{ t('switches.manage') }}</span>
         <svg class="icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
       </summary>
       <div class="switch-manage-body">
@@ -129,17 +129,17 @@
           <input type="hidden" name="action" value="rename">
           <input type="hidden" name="device" value="{{ s.device }}">
           <input type="hidden" name="name" value="{{ s.name }}">
-          <input name="new_name" placeholder="输入新的开关名称" aria-label="新开关名称" required maxlength="64">
-          <button class="btn btn-secondary btn-sm" type="submit">重命名</button>
+          <input name="new_name" placeholder="{{ t('switches.new_name_placeholder') }}" aria-label="{{ t('switches.new_name_aria') }}" required maxlength="64">
+          <button class="btn btn-secondary btn-sm" type="submit">{{ t('switches.rename') }}</button>
         </form>
-        <form class="delete-form" method="post" action="{{ url_for('switches_manage') }}" onsubmit="return confirm('确认删除此开关注册信息？')">
+        <form class="delete-form" method="post" action="{{ url_for('switches_manage') }}" onsubmit='return confirm({{ t('client.switches.delete_confirm')|tojson }})'>
           <input type="hidden" name="csrf_token" value="{{ session.get('csrf_token', '') }}">
           <input type="hidden" name="action" value="delete">
           <input type="hidden" name="device" value="{{ s.device }}">
           <input type="hidden" name="name" value="{{ s.name }}">
           <button class="btn btn-danger-soft btn-sm" type="submit">
             <svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg>
-            删除开关
+            {{ t('switches.delete') }}
           </button>
         </form>
       </div>
@@ -151,8 +151,8 @@
 <section class="panel">
   <div class="empty-state">
     <span class="empty-state-icon"><svg class="icon" aria-hidden="true"><use href="#i-toggle"></use></svg></span>
-    <strong>尚未注册开关</strong>
-    <p>使用上方“添加开关”表单注册第一个控制点，然后就可以在这里远程切换设备状态。</p>
+    <strong>{{ t('switches.empty_title') }}</strong>
+    <p>{{ t('switches.empty_desc') }}</p>
   </div>
 </section>
 {% endif %}
@@ -162,6 +162,7 @@
 <script>
 (() => {
   'use strict';
+  const tr = (key, values) => window.FarmUI.t(key, values);
   const csrf = {{ session.get('csrf_token', '')|tojson }};
   const refreshMs = 10000;
 
@@ -183,7 +184,7 @@
       location.reload();
     } catch (error) {
       buttons.forEach((button) => { button.disabled = false; });
-      const message = '控制请求失败：' + error.message;
+      const message = tr('switches.control_failed', { message: error.message });
       if (window.FarmUI) window.FarmUI.toast(message, 'error');
       else alert(message);
     }

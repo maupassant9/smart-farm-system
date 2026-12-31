@@ -19,6 +19,16 @@ import secrets
 from switch_extension import install_switches
 from farm_map_extension import install_farm_map
 from farm_map_view_extension import install_farm_map_view
+from i18n import (
+    COOKIE_MAX_AGE,
+    COOKIE_NAME,
+    LANGUAGE_OPTIONS,
+    SUPPORTED_LANGUAGES,
+    client_catalog,
+    get_locale,
+    locale_code,
+    t,
+)
 
 
 DATA_DIR = os.environ.get("DATA_DIR", "./data")
@@ -56,9 +66,27 @@ def safe_next(target):
     return target if target and target.startswith("/") and not target.startswith("//") and not parts.netloc and not parts.scheme else "/farm-overview"
 
 
+@app.post("/language")
+def set_language():
+    language = request.form.get("lang", "")
+    if language not in SUPPORTED_LANGUAGES:
+        abort(400)
+    response = redirect(safe_next(request.form.get("next")))
+    response.set_cookie(
+        COOKIE_NAME,
+        language,
+        max_age=COOKIE_MAX_AGE,
+        samesite="Lax",
+        secure=app.config.get("SESSION_COOKIE_SECURE", True),
+        httponly=True,
+        path="/",
+    )
+    return response
+
+
 @app.before_request
 def require_login():
-    if request.endpoint in {"login", "upload", "health", "static", "device_switch_commands", "device_switch_ack"}:
+    if request.endpoint in {"login", "upload", "health", "static", "device_switch_commands", "device_switch_ack", "set_language"}:
         return None
     if not session.get("logged_in"):
         if request.path.startswith("/api/"):
@@ -104,9 +132,9 @@ def login_attempt(ip, success=False):
 
 def login_hint(failures, remaining):
     if remaining:
-        return f"已失败 {failures} 次，当前已锁定，请在 {remaining} 秒后重试。"
+        return t("messages.login_locked_hint", failures=failures, remaining=remaining)
     if failures:
-        return f"已失败 {failures} 次，还可尝试 {max(0, MAX_LOGIN_FAILURES - failures)} 次。"
+        return t("messages.login_remaining_hint", failures=failures, remaining=max(0, MAX_LOGIN_FAILURES - failures))
     return None
 
 
@@ -124,7 +152,7 @@ def login():
         if not secrets.compare_digest(request.form.get("csrf_token", ""), session["csrf_token"]):
             abort(400)
         if remaining:
-            error = "登录尝试次数过多"
+            error = t("messages.login_too_many")
         else:
             username = request.form.get("username", "")
             password = request.form.get("password", "")
@@ -139,7 +167,7 @@ def login():
                     return redirect(next_url)
             else:
                 failures, remaining = login_attempt(ip)
-            error = "用户名或密码错误" if not remaining else "登录尝试次数过多"
+            error = t("messages.login_invalid") if not remaining else t("messages.login_too_many")
         failures, remaining = login_state(ip)
     hint = login_hint(failures, remaining)
     response = render_template("login.html", error=error, hint=hint, failures=failures, remaining=remaining,
@@ -160,6 +188,17 @@ def logout():
 @app.context_processor
 def auth_template_context():
     return {"logout_csrf_token": session.get("csrf_token", "")}
+
+
+@app.context_processor
+def i18n_template_context():
+    return {
+        "t": t,
+        "current_lang": get_locale(),
+        "html_lang": locale_code(),
+        "languages": LANGUAGE_OPTIONS,
+        "client_catalog": client_catalog(),
+    }
 
 
 
@@ -366,7 +405,7 @@ def tables_page():
         start_ts=datetime.fromisoformat(start_time).timestamp() if start_time else None
         end_ts=datetime.fromisoformat(end_time).timestamp() if end_time else None
         if start_ts is not None and end_ts is not None and start_ts>end_ts:
-            raise ValueError("起始时间不能晚于截止时间")
+            raise ValueError(t("messages.time_range_invalid"))
         if start_ts is not None:conditions.append("ts>=?");params.append(start_ts)
         if end_ts is not None:conditions.append("ts<=?");params.append(end_ts)
     except (ValueError,OverflowError,OSError) as exc:error=str(exc)
@@ -414,7 +453,7 @@ def index():
 def valid_registry_name(name):
     name = str(name).strip()
     if not 1 <= len(name) <= 64 or any(c in name for c in "\x00\n\r"):
-        raise ValueError("名称必须为1到64个字符，不能包含换行或空字符")
+        raise ValueError(t("messages.name_invalid"))
     return name
 
 
@@ -427,31 +466,31 @@ def registry_change(db,action,device,sensor="",new_name=""):
         if action=="add_device":
             db.execute("INSERT INTO registered_devices(name) VALUES(?)",(device,))
         elif action=="add_sensor":
-            if not db.execute("SELECT 1 FROM registered_devices WHERE name=?",(device,)).fetchone():raise ValueError("请先注册设备")
+            if not db.execute("SELECT 1 FROM registered_devices WHERE name=?",(device,)).fetchone():raise ValueError(t("messages.register_device_first"))
             ensure_sensor_table(db,device,sensor)
         elif action=="rename_device":
-            if device==new_name:raise ValueError("新旧名称相同")
-            if not db.execute("SELECT 1 FROM registered_devices WHERE name=?",(device,)).fetchone():raise ValueError("设备不存在")
-            if db.execute("SELECT 1 FROM registered_devices WHERE name=?",(new_name,)).fetchone():raise ValueError("新设备名称已存在")
+            if device==new_name:raise ValueError(t("messages.same_name"))
+            if not db.execute("SELECT 1 FROM registered_devices WHERE name=?",(device,)).fetchone():raise ValueError(t("messages.device_not_found"))
+            if db.execute("SELECT 1 FROM registered_devices WHERE name=?",(new_name,)).fetchone():raise ValueError(t("messages.device_exists"))
             db.execute("UPDATE registered_devices SET name=? WHERE name=?",(new_name,device))
             db.execute("UPDATE readings SET device=? WHERE device=?",(new_name,device))
             db.execute("UPDATE sensor_registry SET device=? WHERE device=?",(new_name,device))
         elif action=="rename_sensor":
-            if sensor==new_name:raise ValueError("新旧名称相同")
-            if not db.execute("SELECT 1 FROM sensor_registry WHERE device=? AND sensor=?",(device,sensor)).fetchone():raise ValueError("传感器不存在")
-            if db.execute("SELECT 1 FROM sensor_registry WHERE device=? AND sensor=?",(device,new_name)).fetchone():raise ValueError("新传感器名称已存在")
+            if sensor==new_name:raise ValueError(t("messages.same_name"))
+            if not db.execute("SELECT 1 FROM sensor_registry WHERE device=? AND sensor=?",(device,sensor)).fetchone():raise ValueError(t("messages.sensor_not_found"))
+            if db.execute("SELECT 1 FROM sensor_registry WHERE device=? AND sensor=?",(device,new_name)).fetchone():raise ValueError(t("messages.sensor_exists"))
             db.execute("UPDATE readings SET sensor=? WHERE device=? AND sensor=?",(new_name,device,sensor))
             db.execute("UPDATE sensor_registry SET sensor=? WHERE device=? AND sensor=?",(new_name,device,sensor))
         elif action=="delete_sensor":
-            if not db.execute("SELECT 1 FROM sensor_registry WHERE device=? AND sensor=?",(device,sensor)).fetchone():raise ValueError("传感器不存在")
+            if not db.execute("SELECT 1 FROM sensor_registry WHERE device=? AND sensor=?",(device,sensor)).fetchone():raise ValueError(t("messages.sensor_not_found"))
             db.execute("DELETE FROM readings WHERE device=? AND sensor=?",(device,sensor))
             db.execute("DELETE FROM sensor_registry WHERE device=? AND sensor=?",(device,sensor))
         elif action=="delete_device":
-            if not db.execute("SELECT 1 FROM registered_devices WHERE name=?",(device,)).fetchone():raise ValueError("设备不存在")
+            if not db.execute("SELECT 1 FROM registered_devices WHERE name=?",(device,)).fetchone():raise ValueError(t("messages.device_not_found"))
             db.execute("DELETE FROM readings WHERE device=?",(device,))
             db.execute("DELETE FROM sensor_registry WHERE device=?",(device,))
             db.execute("DELETE FROM registered_devices WHERE name=?",(device,))
-        else:raise ValueError("未知操作")
+        else:raise ValueError(t("messages.unknown_action"))
         db.commit()
     except Exception:
         db.rollback();raise
@@ -478,13 +517,13 @@ def manage_registry():
             if action == "delete_sensor":
                 expected += "/" + request.form.get("sensor", "").strip()
             if request.form.get("confirmation", "") != expected:
-                abort(400, description="删除确认名称不匹配")
+                abort(400, description=t("messages.delete_confirm_mismatch"))
         try:
             registry_change(db, request.form.get("action", ""),
                             request.form.get("device", ""),
                             request.form.get("sensor", ""),
                             request.form.get("new_name", ""))
-            return redirect(url_for("manage_registry", message="保存成功"))
+            return redirect(url_for("manage_registry", message=t("devices.saved_short")))
         except (ValueError, sqlite3.IntegrityError, sqlite3.OperationalError) as exc:
             error = str(exc)
     devices = [r["name"] for r in db.execute("SELECT name FROM registered_devices ORDER BY name")]

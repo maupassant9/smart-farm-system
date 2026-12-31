@@ -8,6 +8,7 @@ import sqlite3
 import time
 from pathlib import Path
 from flask import Response, abort, jsonify, render_template, request, session
+from i18n import t
 
 MAX_BYTES = 8 * 1024 * 1024
 
@@ -49,7 +50,7 @@ def install_farm_map(app, db_path):
 
     def number(v):
         if type(v) not in (int, float) or not 0 <= v <= 1:
-            abort(400, '坐标必须为 0 到 1')
+            abort(400, t('map.error_coordinates'))
         return float(v)
 
     @app.get('/farm-map')
@@ -80,10 +81,10 @@ def install_farm_map(app, db_path):
         guard(True)
         uploaded = request.files.get('map')
         if not uploaded or not uploaded.filename.lower().endswith(('.jpg', '.jpeg')):
-            abort(400, '仅支持 JPG')
+            abort(400, t('map.error_only_jpg'))
         data = uploaded.stream.read(MAX_BYTES + 1)
         if not data or len(data) > MAX_BYTES or not data.startswith(b'\xff\xd8\xff') or not data.endswith(b'\xff\xd9'):
-            abort(400, '无效或过大的 JPG 文件')
+            abort(400, t('map.error_invalid_jpg'))
         # Decode JPEG to reject malformed files. Pillow is required for map uploads.
         try:
             from PIL import Image
@@ -92,11 +93,11 @@ def install_farm_map(app, db_path):
             image.verify()
             image = Image.open(BytesIO(data))
             if image.format != 'JPEG' or image.width * image.height > 30000000:
-                abort(400, '地图尺寸过大或格式错误')
+                abort(400, t('map.error_too_large'))
         except ImportError:
-            abort(500, "请安装 Pillow 以验证 JPG 文件")
+            abort(500, t('map.error_pillow'))
         except (OSError, ValueError):
-            abort(400, 'JPG 解码失败')
+            abort(400, t('map.error_decode'))
         tmp = map_path.with_suffix('.upload')
         tmp.write_bytes(data)
         # A browser may still be finishing an image request when a replacement is
@@ -128,9 +129,9 @@ def install_farm_map(app, db_path):
 
     def zone_payload(d):
         name = str(d.get('name') or '').strip()
-        if not 1 <= len(name) <= 60: abort(400, '区域名称长度需为 1～60')
+        if not 1 <= len(name) <= 60: abort(400, t('map.error_zone_name'))
         shape = d.get('shape', 'rect')
-        if shape not in ('rect', 'circle', 'ellipse', 'polygon'): abort(400, '不支持的区域类型')
+        if shape not in ('rect', 'circle', 'ellipse', 'polygon'): abort(400, t('map.error_zone_shape'))
         if shape == 'rect':
             x,y,w,h = (number(d.get(k)) for k in ('x','y','w','h'))
             if w < .005 or h < .005 or x+w > 1 or y+h > 1: abort(400)
@@ -141,14 +142,14 @@ def install_farm_map(app, db_path):
             geo = dict(x=x,y=y,r=r)
         elif shape == 'ellipse':
             x,y,rx,ry = (number(d.get(k)) for k in ('x','y','rx','ry'))
-            if rx < .0025 or ry < .0025 or x-rx < 0 or y-ry < 0 or x+rx > 1 or y+ry > 1: abort(400, '椭圆超出地图或半径过小')
+            if rx < .0025 or ry < .0025 or x-rx < 0 or y-ry < 0 or x+rx > 1 or y+ry > 1: abort(400, t('map.error_ellipse_bounds'))
             geo = dict(x=x,y=y,rx=rx,ry=ry)
         else:
             pts = d.get('points')
-            if not isinstance(pts,list) or not 3 <= len(pts) <= 60: abort(400, '多边形需要 3～60 个顶点')
+            if not isinstance(pts,list) or not 3 <= len(pts) <= 60: abort(400, t('map.error_polygon_vertices'))
             geo = {'points': [[number(p[0]),number(p[1])] for p in pts if isinstance(p,list) and len(p)==2]}
             if len(geo['points']) != len(pts): abort(400)
-            if abs(sum(geo['points'][i][0]*geo['points'][(i+1)%len(pts)][1]-geo['points'][(i+1)%len(pts)][0]*geo['points'][i][1] for i in range(len(pts)))) < .0001: abort(400,'多边形面积过小')
+            if abs(sum(geo['points'][i][0]*geo['points'][(i+1)%len(pts)][1]-geo['points'][(i+1)%len(pts)][0]*geo['points'][i][1] for i in range(len(pts)))) < .0001: abort(400,t('map.error_polygon_area'))
         return name,shape,geo
 
     @app.post('/api/farm-map/zones')
@@ -199,7 +200,7 @@ def install_farm_map(app, db_path):
         guard(True)
         d = request.get_json(silent=True) or {}
         dx,dy = d.get('dx'),d.get('dy')
-        if any(type(v) not in (int,float) or not -1 <= v <= 1 for v in (dx,dy)): abort(400, '移动距离无效')
+        if any(type(v) not in (int,float) or not -1 <= v <= 1 for v in (dx,dy)): abort(400, t('map.error_move_distance'))
         dx,dy=float(dx),float(dy)
         with connect() as db:
             row=db.execute('SELECT * FROM farm_zones WHERE id=?',(zone_id,)).fetchone()
@@ -210,7 +211,7 @@ def install_farm_map(app, db_path):
             geo=json.loads(json.dumps(old))
             if shape=='polygon':
                 geo['points']=[[x+dx,y+dy] for x,y in old['points']]
-                if any(x<0 or x>1 or y<0 or y>1 for x,y in geo['points']): abort(400,'区域超出地图')
+                if any(x<0 or x>1 or y<0 or y>1 for x,y in geo['points']): abort(400,t('map.error_zone_outside'))
             else:
                 geo['x']+=dx;geo['y']+=dy
                 if shape=='rect':
@@ -219,10 +220,10 @@ def install_farm_map(app, db_path):
                     rx=geo['rx'] if shape=='ellipse' else geo['r']
                     ry=geo['ry'] if shape=='ellipse' else geo['r']
                     valid=geo['x']-rx>=0 and geo['x']+rx<=1 and geo['y']-ry>=0 and geo['y']+ry<=1
-                if not valid: abort(400,'区域超出地图')
+                if not valid: abort(400,t('map.error_zone_outside'))
             positions=list(db.execute('SELECT device,x,y FROM farm_device_positions'))
             affected=[p for p in positions if inside_zone(shape,old,p['x'],p['y'])]
-            if any(not (0<=p['x']+dx<=1 and 0<=p['y']+dy<=1) for p in affected): abort(400,'设备位置超出地图')
+            if any(not (0<=p['x']+dx<=1 and 0<=p['y']+dy<=1) for p in affected): abort(400,t('map.error_device_outside'))
             db.execute('UPDATE farm_zones SET geometry=?,x=?,y=?,w=?,h=? WHERE id=?',
                 (json.dumps(geo),geo.get('x',0),geo.get('y',0),geo.get('w',0),geo.get('h',0),zone_id))
             for item in affected:
@@ -245,7 +246,7 @@ def install_farm_map(app, db_path):
         device = str(d.get('device') or '')
         x,y = number(d.get('x')),number(d.get('y'))
         with connect() as db:
-            if device not in known_devices(db): abort(400, '设备未注册')
+            if device not in known_devices(db): abort(400, t('map.error_device_unregistered'))
             db.execute('INSERT INTO farm_device_positions(device,x,y) VALUES(?,?,?) ON CONFLICT(device) DO UPDATE SET x=excluded.x,y=excluded.y',(device,x,y))
         return jsonify(ok=True)
 

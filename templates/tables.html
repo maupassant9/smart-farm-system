@@ -1,142 +1,142 @@
 {% extends "base.html" %}
 {% set active_page = 'tables' %}
-{% block title %}历史数据{% endblock %}
-{% block eyebrow %}数据与资产 · DATA EXPLORER{% endblock %}
-{% block page_title %}历史数据{% endblock %}
+{% block title %}{{ t('nav.tables') }}{% endblock %}
+{% block eyebrow %}{{ t('tables.eyebrow') }}{% endblock %}
+{% block page_title %}{{ t('nav.tables') }}{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='farm-pages.css') }}">{% endblock %}
 
 {% block content %}
 <div class="page-lead">
-  <p>按设备、传感器与采集时间检索已存储的读数，支持排序、分页与逐页浏览。时间留空时表示不限制该端时间。</p>
+  <p>{{ t('tables.lead') }}</p>
   <div class="page-lead-actions">
     <a class="btn btn-secondary" href="{{ url_for('index') }}">
       <svg class="icon" aria-hidden="true"><use href="#i-activity"></use></svg>
-      查看实时曲线
+      {{ t('tables.live_cta') }}
     </a>
   </div>
 </div>
 
-<div class="metric-row" aria-label="数据概览">
+<div class="metric-row" aria-label="{{ t('tables.overview_aria') }}">
   <article class="metric-tile">
     <span class="metric-icon"><svg class="icon" aria-hidden="true"><use href="#i-database"></use></svg></span>
-    <div class="metric-copy"><small>筛选结果</small><strong>{{ total }}<em>条</em></strong></div>
+    <div class="metric-copy"><small>{{ t('tables.result') }}</small><strong>{{ total }}<em>{{ t('tables.units_items') }}</em></strong></div>
   </article>
   <article class="metric-tile">
     <span class="metric-icon is-lime"><svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg></span>
-    <div class="metric-copy"><small>当前页码</small><strong>{{ page }}<em>/ {{ pages }}</em></strong></div>
+    <div class="metric-copy"><small>{{ t('tables.current_page') }}</small><strong>{{ page }}<em>/ {{ pages }}</em></strong></div>
   </article>
   <article class="metric-tile">
     <span class="metric-icon is-info"><svg class="icon" aria-hidden="true"><use href="#i-filter"></use></svg></span>
-    <div class="metric-copy"><small>每页显示</small><strong>{{ per_page }}<em>条</em></strong></div>
+    <div class="metric-copy"><small>{{ t('tables.per_page_display') }}</small><strong>{{ per_page }}<em>{{ t('tables.units_items') }}</em></strong></div>
   </article>
 </div>
 
 <section class="panel filter-panel" aria-labelledby="filterTitle">
   <div class="filter-head">
-    <h2 id="filterTitle"><svg class="icon" aria-hidden="true"><use href="#i-filter"></use></svg>筛选条件</h2>
+    <h2 id="filterTitle"><svg class="icon" aria-hidden="true"><use href="#i-filter"></use></svg>{{ t('tables.filters_title') }}</h2>
     <a class="filter-reset" href="{{ url_for('tables_page') }}">
       <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>
-      清空条件
+      {{ t('tables.clear_filters') }}
     </a>
   </div>
   <form method="get" action="{{ url_for('tables_page') }}" id="tableFilters">
     <div class="filter-grid">
       <div class="field field-table">
-        <label for="tableSelect">数据表</label>
+        <label for="tableSelect">{{ t('tables.table') }}</label>
         <select id="tableSelect" name="table" onchange="this.form.requestSubmit()">
-          {% for t in tables %}
-          <option value="{{ t }}" {% if t == table %}selected{% endif %}>{{ t }} · 读数</option>
+          {% for table_name in tables %}
+          <option value="{{ table_name }}" {% if table_name == table %}selected{% endif %}>{{ table_name }} · {{ t('tables.readings') }}</option>
           {% endfor %}
         </select>
       </div>
       <div class="field field-device">
-        <label for="tableDevice">设备</label>
+        <label for="tableDevice">{{ t('common.device') }}</label>
         <select id="tableDevice" name="device">
-          <option value="">全部设备</option>
+          <option value="">{{ t('common.all_devices') }}</option>
           {% for d in devices %}
           <option value="{{ d }}" {% if d == device %}selected{% endif %}>{{ d }}</option>
           {% endfor %}
         </select>
       </div>
       <div class="field field-sensor">
-        <label for="tableSensor">传感器</label>
+        <label for="tableSensor">{{ t('common.sensor') }}</label>
         <select id="tableSensor" name="sensor">
-          <option value="">全部传感器</option>
+          <option value="">{{ t('common.all_sensors') }}</option>
           {% for s in sensors %}
           <option value="{{ s }}" {% if s == sensor %}selected{% endif %}>{{ s }}</option>
           {% endfor %}
         </select>
       </div>
       <div class="field field-order">
-        <label for="tableOrder">排序</label>
+        <label for="tableOrder">{{ t('tables.order') }}</label>
         <select id="tableOrder" name="order" onchange="this.form.requestSubmit()">
-          <option value="desc" {% if order == 'desc' %}selected{% endif %}>最新在前</option>
-          <option value="asc" {% if order == 'asc' %}selected{% endif %}>最早在前</option>
+          <option value="desc" {% if order == 'desc' %}selected{% endif %}>{{ t('tables.order_desc') }}</option>
+          <option value="asc" {% if order == 'asc' %}selected{% endif %}>{{ t('tables.order_asc') }}</option>
         </select>
       </div>
       <div class="field field-per">
-        <label for="tablePerPage">每页</label>
+        <label for="tablePerPage">{{ t('tables.per_page') }}</label>
         <select id="tablePerPage" name="per_page" onchange="this.form.requestSubmit()">
           {% for n in [20, 50, 100, 200] %}
-          <option value="{{ n }}" {% if n == per_page %}selected{% endif %}>{{ n }} 条</option>
+          <option value="{{ n }}" {% if n == per_page %}selected{% endif %}>{{ t('tables.per_page_option', count=n) }}</option>
           {% endfor %}
         </select>
       </div>
       <div class="field field-date field-start">
-        <label for="startTime">起始时间</label>
+        <label for="startTime">{{ t('tables.start_time') }}</label>
         <input id="startTime" type="datetime-local" name="start_time" value="{{ start_time }}" step="1">
       </div>
       <div class="field field-date field-end">
-        <label for="endTime">截止时间</label>
+        <label for="endTime">{{ t('tables.end_time') }}</label>
         <input id="endTime" type="datetime-local" name="end_time" value="{{ end_time }}" step="1">
       </div>
       <div class="filter-actions">
         <button class="btn btn-primary" type="submit">
           <svg class="icon" aria-hidden="true"><use href="#i-filter"></use></svg>
-          应用筛选
+          {{ t('tables.apply_filters') }}
         </button>
       </div>
     </div>
-    <p class="hint filter-hint">设备、排序或每页条数变更后会自动刷新；选择设备后，传感器列表只显示该设备已注册的传感器。</p>
+    <p class="hint filter-hint">{{ t('tables.filter_hint') }}</p>
   </form>
 </section>
 
 <section class="panel table-panel" aria-labelledby="recordsTitle">
   <header class="table-panel-head">
     <div>
-      <h2 id="recordsTitle">读数明细</h2>
-      <p>数据表 {{ table }} · 第 {{ page }} / {{ pages }} 页 · 共 {{ total }} 条记录</p>
+      <h2 id="recordsTitle">{{ t('tables.records_title') }}</h2>
+      <p>{{ t('tables.records_meta', table=table, page=page, pages=pages, total=total) }}</p>
     </div>
     <div class="panel-tools">
-      <span class="chip"><svg class="icon" aria-hidden="true"><use href="#i-chip"></use></svg>{{ device if device else '全部设备' }}</span>
-      <span class="chip chip-lime"><svg class="icon" aria-hidden="true"><use href="#i-activity"></use></svg>{{ sensor if sensor else '全部传感器' }}</span>
+      <span class="chip"><svg class="icon" aria-hidden="true"><use href="#i-chip"></use></svg>{{ device if device else t('common.all_devices') }}</span>
+      <span class="chip chip-lime"><svg class="icon" aria-hidden="true"><use href="#i-activity"></use></svg>{{ sensor if sensor else t('common.all_sensors') }}</span>
     </div>
   </header>
 
   {% if error %}
   <div class="empty-state">
     <span class="empty-state-icon"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg></span>
-    <strong>筛选条件有误</strong>
+    <strong>{{ t('tables.error_title') }}</strong>
     <p>{{ error }}</p>
-    <a class="btn btn-secondary btn-sm" href="{{ url_for('tables_page') }}">清空筛选条件</a>
+    <a class="btn btn-secondary btn-sm" href="{{ url_for('tables_page') }}">{{ t('tables.reset_filters') }}</a>
   </div>
   {% elif not tables %}
   <div class="empty-state">
     <span class="empty-state-icon"><svg class="icon" aria-hidden="true"><use href="#i-database"></use></svg></span>
-    <strong>数据库里还没有可浏览的数据表</strong>
-    <p>当设备开始上传传感器读数后，这里就会出现记录。</p>
+    <strong>{{ t('tables.no_tables_title') }}</strong>
+    <p>{{ t('tables.no_tables_desc') }}</p>
   </div>
   {% elif rows %}
-  <p class="table-scroll-hint">左右滑动表格可查看全部 5 列</p>
+  <p class="table-scroll-hint">{{ t('tables.scroll_hint') }}</p>
   <div class="table-wrap">
     <table class="data-table">
       <thead>
         <tr>
-          <th scope="col">编号</th>
-          <th scope="col">设备</th>
-          <th scope="col">传感器</th>
-          <th scope="col">数值</th>
-          <th scope="col">采集时间</th>
+          <th scope="col">{{ t('tables.col_id') }}</th>
+          <th scope="col">{{ t('tables.col_device') }}</th>
+          <th scope="col">{{ t('tables.col_sensor') }}</th>
+          <th scope="col">{{ t('tables.col_value') }}</th>
+          <th scope="col">{{ t('tables.col_time') }}</th>
         </tr>
       </thead>
       <tbody>
@@ -155,22 +155,24 @@
   {% else %}
   <div class="empty-state">
     <span class="empty-state-icon"><svg class="icon" aria-hidden="true"><use href="#i-filter"></use></svg></span>
-    <strong>没有符合条件的读数</strong>
-    <p>尝试调整设备、传感器或时间范围，或清空筛选条件后重新查看。</p>
-    <a class="btn btn-secondary btn-sm" href="{{ url_for('tables_page') }}">清空筛选条件</a>
+    <strong>{{ t('tables.empty_title') }}</strong>
+    <p>{{ t('tables.empty_desc') }}</p>
+    <a class="btn btn-secondary btn-sm" href="{{ url_for('tables_page') }}">{{ t('tables.reset_cta') }}</a>
   </div>
   {% endif %}
 
   {% if not error and tables %}
-  <nav class="pager" aria-label="数据分页">
-    <span class="pager-summary">第 <strong>{{ page }}</strong> / {{ pages }} 页 · 共 <strong>{{ total }}</strong> 条记录</span>
+  {% set pager_summary = t('tables.pager_summary', page='[[PAGE]]', pages='[[PAGES]]', total='[[TOTAL]]') %}
+  {% set pager_summary = pager_summary|replace('[[PAGE]]', '<strong>' ~ (page|string) ~ '</strong>')|replace('[[PAGES]]', pages|string)|replace('[[TOTAL]]', '<strong>' ~ (total|string) ~ '</strong>') %}
+  <nav class="pager" aria-label="{{ t('tables.pager_aria') }}">
+    <span class="pager-summary">{{ pager_summary|safe }}</span>
     <div class="pager-controls">
       {% if page > 1 %}
-      <a class="page-btn" href="{{ url_for('tables_page', table=table, per_page=per_page, order=order, start_time=start_time, end_time=end_time, device=device, sensor=sensor, page=1) }}">首页</a>
-      <a class="page-btn" href="{{ url_for('tables_page', table=table, per_page=per_page, order=order, start_time=start_time, end_time=end_time, device=device, sensor=sensor, page=page - 1) }}" aria-label="上一页">上一页</a>
+      <a class="page-btn" href="{{ url_for('tables_page', table=table, per_page=per_page, order=order, start_time=start_time, end_time=end_time, device=device, sensor=sensor, page=1) }}">{{ t('tables.first') }}</a>
+      <a class="page-btn" href="{{ url_for('tables_page', table=table, per_page=per_page, order=order, start_time=start_time, end_time=end_time, device=device, sensor=sensor, page=page - 1) }}" aria-label="{{ t('tables.prev_aria') }}">{{ t('tables.prev') }}</a>
       {% else %}
-      <span class="page-btn is-disabled" aria-disabled="true">首页</span>
-      <span class="page-btn is-disabled" aria-disabled="true">上一页</span>
+      <span class="page-btn is-disabled" aria-disabled="true">{{ t('tables.first') }}</span>
+      <span class="page-btn is-disabled" aria-disabled="true">{{ t('tables.prev') }}</span>
       {% endif %}
       {% set start_page = page - 2 if page > 2 else 1 %}
       {% set end_page = page + 2 if page + 2 < pages else pages %}
@@ -178,15 +180,15 @@
         {% if p == page %}
         <span class="page-btn is-current" aria-current="page">{{ p }}</span>
         {% else %}
-        <a class="page-btn" href="{{ url_for('tables_page', table=table, per_page=per_page, order=order, start_time=start_time, end_time=end_time, device=device, sensor=sensor, page=p) }}" aria-label="第 {{ p }} 页">{{ p }}</a>
+        <a class="page-btn" href="{{ url_for('tables_page', table=table, per_page=per_page, order=order, start_time=start_time, end_time=end_time, device=device, sensor=sensor, page=p) }}" aria-label="{{ t('tables.page_aria', page=p) }}">{{ p }}</a>
         {% endif %}
       {% endfor %}
       {% if page < pages %}
-      <a class="page-btn" href="{{ url_for('tables_page', table=table, per_page=per_page, order=order, start_time=start_time, end_time=end_time, device=device, sensor=sensor, page=page + 1) }}" aria-label="下一页">下一页</a>
-      <a class="page-btn" href="{{ url_for('tables_page', table=table, per_page=per_page, order=order, start_time=start_time, end_time=end_time, device=device, sensor=sensor, page=pages) }}">末页</a>
+      <a class="page-btn" href="{{ url_for('tables_page', table=table, per_page=per_page, order=order, start_time=start_time, end_time=end_time, device=device, sensor=sensor, page=page + 1) }}" aria-label="{{ t('tables.next_aria') }}">{{ t('tables.next') }}</a>
+      <a class="page-btn" href="{{ url_for('tables_page', table=table, per_page=per_page, order=order, start_time=start_time, end_time=end_time, device=device, sensor=sensor, page=pages) }}">{{ t('tables.last') }}</a>
       {% else %}
-      <span class="page-btn is-disabled" aria-disabled="true">下一页</span>
-      <span class="page-btn is-disabled" aria-disabled="true">末页</span>
+      <span class="page-btn is-disabled" aria-disabled="true">{{ t('tables.next') }}</span>
+      <span class="page-btn is-disabled" aria-disabled="true">{{ t('tables.last') }}</span>
       {% endif %}
     </div>
   </nav>

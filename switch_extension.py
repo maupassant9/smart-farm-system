@@ -6,6 +6,7 @@ import os
 import sqlite3
 import time
 from flask import abort, jsonify, redirect, render_template, request, session, url_for
+from i18n import t
 
 
 def install_switches(app, db_path):
@@ -44,7 +45,7 @@ def install_switches(app, db_path):
     def text(value):
         value = str(value or '').strip()
         if not 1 <= len(value) <= 64 or any(ord(c) < 32 for c in value):
-            abort(400, '名称长度应为 1～64 个字符')
+            abort(400, t('messages.switch_name_length'))
         return value
 
     @app.get('/switches')
@@ -77,7 +78,7 @@ def install_switches(app, db_path):
             elif action == 'rename':
                 new_name = text(request.form.get('new_name'))
                 if db.execute('SELECT 1 FROM registered_switches WHERE device=? AND name=?', (device,new_name)).fetchone():
-                    abort(409, '目标名称已存在')
+                    abort(409, t('messages.switch_name_exists'))
                 cur = db.execute('UPDATE registered_switches SET name=? WHERE device=? AND name=?', (new_name,device,name))
                 if not cur.rowcount: abort(404)
             elif action == 'delete':

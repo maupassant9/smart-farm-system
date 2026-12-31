@@ -1,17 +1,17 @@
 {% extends "base.html" %}
 {% set active_page = 'map' %}
-{% block title %}农场地图{% endblock %}
-{% block eyebrow %}数据与资产 · FARM MAP{% endblock %}
-{% block page_title %}农场地图{% endblock %}
+{% block title %}{{ t('nav.map') }}{% endblock %}
+{% block eyebrow %}{{ t('map.eyebrow') }}{% endblock %}
+{% block page_title %}{{ t('nav.map') }}{% endblock %}
 {% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='farm-pages.css') }}">{% endblock %}
 
 {% block content %}
 <div class="page-lead">
-  <p>上传农场底图，在地图上绘制地块分区，并标注设备的实际位置。区域与点位会同步显示在只读的农场总览中。</p>
+  <p>{{ t('map.lead') }}</p>
   <div class="page-lead-actions">
     <a class="btn btn-secondary" href="{{ url_for('farm_overview_page') }}">
       <svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg>
-      查看农场总览
+      {{ t('map.overview_cta') }}
     </a>
   </div>
 </div>
@@ -20,95 +20,95 @@
   <section class="panel map-editor-panel" aria-labelledby="mapTitle">
     <header class="panel-head">
       <div>
-        <h2 id="mapTitle">农场底图</h2>
-        <p>使用绘制工具，在上传的底图上绘制地块或标注设备。</p>
+        <h2 id="mapTitle">{{ t('map.title') }}</h2>
+        <p>{{ t('map.desc') }}</p>
       </div>
       <div class="map-meta-chips">
-        <span class="chip" id="zoneCountChip">分区 0</span>
-        <span class="chip chip-lime" id="positionCountChip">点位 0</span>
+        <span class="chip" id="zoneCountChip">{{ t('map.zone_chip', count=0) }}</span>
+        <span class="chip chip-lime" id="positionCountChip">{{ t('map.position_chip', count=0) }}</span>
       </div>
     </header>
     <div id="stage" class="map-stage-editor is-empty">
-      <img id="mapImage" alt="农场地图" hidden>
+      <img id="mapImage" alt="{{ t('map.alt') }}" hidden>
       <div id="layer" class="map-layer"></div>
       <div id="stageEmpty" class="map-empty">
         <span class="map-empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg></span>
-        <strong>上传一张农场底图</strong>
-        <p>支持 JPG 格式，上传后即可在地图上绘制分区，并为已注册设备标记位置。</p>
+        <strong>{{ t('map.empty_title') }}</strong>
+        <p>{{ t('map.empty_desc') }}</p>
         <button class="btn btn-primary btn-sm" type="button" id="emptyUploadBtn">
           <svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg>
-          上传 JPG 底图
+          {{ t('map.empty_upload') }}
         </button>
       </div>
     </div>
     <footer class="editor-foot">
-      <span id="notice" role="status" aria-live="polite">正在加载农场地图…</span>
-      <div class="editor-legend" aria-label="地图图例">
-        <span><i class="legend-zone" aria-hidden="true"></i>地块</span>
-        <span><i class="legend-selected" aria-hidden="true"></i>已选中</span>
-        <span><i class="legend-device" aria-hidden="true"></i>设备</span>
+      <span id="notice" role="status" aria-live="polite">{{ t('map.loading') }}</span>
+      <div class="editor-legend" aria-label="{{ t('map.legend_aria') }}">
+        <span><i class="legend-zone" aria-hidden="true"></i>{{ t('map.legend_zone') }}</span>
+        <span><i class="legend-selected" aria-hidden="true"></i>{{ t('map.legend_selected') }}</span>
+        <span><i class="legend-device" aria-hidden="true"></i>{{ t('map.legend_device') }}</span>
       </div>
     </footer>
   </section>
 
-  <aside class="map-side" aria-label="地图编辑工具">
+  <aside class="map-side" aria-label="{{ t('map.tools_aria') }}">
     <section class="panel editor-panel" aria-labelledby="toolsTitle">
       <div class="side-panel-head">
         <span class="side-panel-icon"><svg class="icon" aria-hidden="true"><use href="#i-sliders"></use></svg></span>
         <div>
-          <h2 id="toolsTitle">绘制工具</h2>
-          <p>选择工具后在地图上拖动或点击。</p>
+          <h2 id="toolsTitle">{{ t('map.tools_title') }}</h2>
+          <p>{{ t('map.tools_desc') }}</p>
         </div>
       </div>
-      <span class="field-label" id="modeLabel">编辑模式</span>
+      <span class="field-label" id="modeLabel">{{ t('map.edit_mode') }}</span>
       <div id="modeButtons" class="mode-grid" role="group" aria-labelledby="modeLabel">
-        <button type="button" class="mode-button" data-mode="zone" aria-pressed="false" title="矩形：按住并拖动">
-          <svg class="icon" aria-hidden="true"><use href="#i-rect"></use></svg><span>矩形地块</span>
+        <button type="button" class="mode-button" data-mode="zone" aria-pressed="false" title="{{ t('map.tool_title_zone') }}">
+          <svg class="icon" aria-hidden="true"><use href="#i-rect"></use></svg><span>{{ t('map.tool_zone') }}</span>
         </button>
-        <button type="button" class="mode-button" data-mode="circle" aria-pressed="false" title="圆形：从圆心向外拖动">
-          <svg class="icon" aria-hidden="true"><use href="#i-circle"></use></svg><span>圆形地块</span>
+        <button type="button" class="mode-button" data-mode="circle" aria-pressed="false" title="{{ t('map.tool_title_circle') }}">
+          <svg class="icon" aria-hidden="true"><use href="#i-circle"></use></svg><span>{{ t('map.tool_circle') }}</span>
         </button>
-        <button type="button" class="mode-button" data-mode="ellipse" aria-pressed="false" title="椭圆：按外接矩形拖动">
-          <svg class="icon" aria-hidden="true"><use href="#i-ellipse"></use></svg><span>椭圆地块</span>
+        <button type="button" class="mode-button" data-mode="ellipse" aria-pressed="false" title="{{ t('map.tool_title_ellipse') }}">
+          <svg class="icon" aria-hidden="true"><use href="#i-ellipse"></use></svg><span>{{ t('map.tool_ellipse') }}</span>
         </button>
-        <button type="button" class="mode-button" data-mode="polygon" aria-pressed="false" title="多边形：逐点点击，再次点击完成">
-          <svg class="icon" aria-hidden="true"><use href="#i-polygon"></use></svg><span>多边形</span>
+        <button type="button" class="mode-button" data-mode="polygon" aria-pressed="false" title="{{ t('map.tool_title_polygon') }}">
+          <svg class="icon" aria-hidden="true"><use href="#i-polygon"></use></svg><span>{{ t('map.tool_polygon') }}</span>
         </button>
-        <button type="button" class="mode-button" data-mode="device" aria-pressed="false" title="标记设备：先选择设备，再点击地图">
-          <svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg><span>标记设备</span>
+        <button type="button" class="mode-button" data-mode="device" aria-pressed="false" title="{{ t('map.tool_title_device') }}">
+          <svg class="icon" aria-hidden="true"><use href="#i-pin"></use></svg><span>{{ t('map.tool_device') }}</span>
         </button>
       </div>
-      <select id="mode" aria-label="编辑模式" hidden>
-        <option value="idle" selected>未选择工具</option>
-        <option value="zone">矩形：拖拽</option>
-        <option value="circle">圆形：中心向外拖拽</option>
-        <option value="ellipse">椭圆：拖拽确定外接矩形</option>
-        <option value="polygon">多边形：逐点点击</option>
-        <option value="move">选择区域</option>
-        <option value="device">点击标记设备</option>
+      <select id="mode" aria-label="{{ t('map.edit_mode') }}" hidden>
+        <option value="idle" selected>{{ t('map.mode_idle') }}</option>
+        <option value="zone">{{ t('map.mode_zone') }}</option>
+        <option value="circle">{{ t('map.mode_circle') }}</option>
+        <option value="ellipse">{{ t('map.mode_ellipse') }}</option>
+        <option value="polygon">{{ t('map.mode_polygon') }}</option>
+        <option value="move">{{ t('map.mode_move') }}</option>
+        <option value="device">{{ t('map.mode_device') }}</option>
       </select>
       <label class="device-picker" for="device">
-        <span>标记设备</span>
+        <span>{{ t('map.mark_device') }}</span>
         <select id="device">
-          <option value="">选择已注册设备</option>
+          <option value="">{{ t('map.select_device') }}</option>
         </select>
       </label>
       <button id="finishPolygon" class="btn btn-primary btn-block" type="button" hidden>
         <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
-        完成多边形
+        {{ t('map.finish_polygon') }}
       </button>
-      <p id="modeHint" class="mode-hint">默认状态下，单击选中地块、按住拖动可平移；双击可改名，按 Delete 可删除。</p>
+      <p id="modeHint" class="mode-hint">{{ t('map.hint_idle') }}</p>
     </section>
 
     <section class="panel selection-panel" aria-labelledby="selectionTitle">
       <div class="side-panel-head">
         <span class="side-panel-icon"><svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg></span>
         <div>
-          <h2 id="selectionTitle">地块管理</h2>
-          <p>对当前选中的地块执行操作。</p>
+          <h2 id="selectionTitle">{{ t('map.selection_title') }}</h2>
+          <p>{{ t('map.selection_desc') }}</p>
         </div>
       </div>
-      <p id="selectionEmpty" class="selection-empty">单击地图中的地块即可选中，支持拖动、重命名或删除。</p>
+      <p id="selectionEmpty" class="selection-empty">{{ t('map.selection_empty') }}</p>
       <div id="selectionContent" hidden>
         <div class="selected-zone-head">
           <span class="selected-zone-swatch" aria-hidden="true"></span>
@@ -117,10 +117,10 @@
         <p class="selected-zone-meta" id="selectedZoneMeta"></p>
         <div class="selection-actions">
           <button class="btn btn-secondary btn-sm" type="button" id="renameZoneBtn">
-            <svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg>重命名
+            <svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg>{{ t('map.rename') }}
           </button>
           <button class="btn btn-danger-soft btn-sm" type="button" id="deleteZoneBtn">
-            <svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg>删除地块
+            <svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg>{{ t('map.delete_zone') }}
           </button>
         </div>
       </div>
@@ -130,7 +130,7 @@
       <summary>
         <span class="upload-summary-copy">
           <svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg>
-          更换农场底图
+          {{ t('map.upload_summary') }}
         </span>
         <svg class="icon upload-chevron" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
       </summary>
@@ -138,23 +138,23 @@
         <label class="file-drop" for="mapFile">
           <span class="file-drop-icon"><svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg></span>
           <span class="file-drop-copy">
-            <strong id="fileLabel">选择 JPG 图片</strong>
-            <small>支持 JPG，最大 8 MB</small>
+            <strong id="fileLabel">{{ t('map.select_file') }}</strong>
+            <small>{{ t('map.upload_limit') }}</small>
           </span>
           <input type="file" id="mapFile" accept="image/jpeg" required>
         </label>
-        <button class="btn btn-primary btn-block" type="submit">上传并替换底图</button>
-        <p class="hint">上传新底图会清空已有区域及设备位置，请先确认不再需要当前标注。</p>
+        <button class="btn btn-primary btn-block" type="submit">{{ t('map.upload_submit') }}</button>
+        <p class="hint">{{ t('map.upload_hint') }}</p>
       </form>
     </details>
 
     <section class="panel editor-tips" aria-labelledby="tipsTitle">
-      <h2 id="tipsTitle">操作提示</h2>
+      <h2 id="tipsTitle">{{ t('map.tips_title') }}</h2>
       <ul>
-        <li>默认状态下，单击选中地块并按住拖动；双击地块可改名，按 <span class="tip-key">Delete</span> 可删除。</li>
-        <li>按住设备标记拖动，可直接调整设备所在位置。</li>
-        <li>多边形至少需要 3 个顶点，点击“多边形”按钮或“完成多边形”保存。</li>
-        <li>重新上传底图会清空全部分区与点位，请提前备份地图和数据库。</li>
+        <li>{{ t('map.tip_1_prefix') }}<span class="tip-key">Delete</span>{{ t('map.tip_1_suffix') }}</li>
+        <li>{{ t('map.tip_2') }}</li>
+        <li>{{ t('map.tip_3') }}</li>
+        <li>{{ t('map.tip_4') }}</li>
       </ul>
     </section>
   </aside>
@@ -167,6 +167,7 @@
   'use strict';
   const $ = (id) => document.getElementById(id);
   const SVG_NS = 'http://www.w3.org/2000/svg';
+  const tr = (key, values) => window.FarmUI.t(key, values);
   const stage = $('stage');
   const layer = $('layer');
   const img = $('mapImage');
@@ -181,14 +182,19 @@
   const csrf = {{ session.get('csrf_token', '')|tojson }};
 
   const MODE_HINTS = {
-    idle: '默认状态下，单击选中地块、按住拖动可平移；双击可改名，按 Delete 可删除。',
-    zone: '按住并拖动，绘制矩形地块。',
-    circle: '从圆心按住并向外拖动，绘制圆形地块。',
-    ellipse: '按住并拖动，按外接矩形范围绘制椭圆地块。',
-    polygon: '逐点点击地图添加顶点，至少 3 个顶点后再次点击“多边形”或“完成多边形”保存。',
-    device: '先选择要标记的设备，然后点击地图放置该设备的点位。'
+    idle: tr('map.hint_idle'),
+    zone: tr('map.hint_zone'),
+    circle: tr('map.hint_circle'),
+    ellipse: tr('map.hint_ellipse'),
+    polygon: tr('map.hint_polygon'),
+    device: tr('map.hint_device')
   };
-  const SHAPE_NAMES = { rect: '矩形', circle: '圆形', ellipse: '椭圆', polygon: '多边形' };
+  const SHAPE_NAMES = {
+    rect: tr('map.shape_rect'),
+    circle: tr('map.shape_circle'),
+    ellipse: tr('map.shape_ellipse'),
+    polygon: tr('map.shape_polygon')
+  };
 
   let data = { zones: [], positions: [], devices: [], has_map: false };
   let selectedZoneId = null;
@@ -229,7 +235,7 @@
           detail = (paragraph && paragraph.textContent) || doc.title || '';
         }
       } catch (error) { detail = ''; }
-      throw new Error(detail ? detail.slice(0, 140) : '请求失败（HTTP ' + response.status + '）');
+      throw new Error(detail ? detail.slice(0, 140) : tr('map.request_failed', { status: response.status }));
     }
     return response.json();
   }
@@ -387,8 +393,8 @@
     marker.dataset.device = position.device;
     marker.style.left = position.x * 100 + '%';
     marker.style.top = position.y * 100 + '%';
-    marker.title = '按住并拖动以移动设备：' + position.device;
-    marker.setAttribute('aria-label', '设备 ' + position.device + '，按住并拖动可移动');
+    marker.title = tr('map.marker_title', { device: position.device });
+    marker.setAttribute('aria-label', tr('map.marker_aria', { device: position.device }));
     const name = element('span', 'device-name', position.device);
     const pin = element('span', 'device-pin');
     pin.appendChild(svgIcon('#i-pin'));
@@ -457,8 +463,8 @@
   }
 
   function updateCounts() {
-    $('zoneCountChip').textContent = '分区 ' + data.zones.length;
-    $('positionCountChip').textContent = '点位 ' + data.positions.length;
+    $('zoneCountChip').textContent = tr('map.zone_chip', { count: data.zones.length });
+    $('positionCountChip').textContent = tr('map.position_chip', { count: data.positions.length });
   }
 
   function updateSelectionPanel() {
@@ -467,13 +473,13 @@
       $('selectionEmpty').hidden = true;
       $('selectionContent').hidden = false;
       $('selectedZoneName').textContent = zone.name;
-      $('selectedZoneMeta').textContent = (SHAPE_NAMES[zone.shape || 'rect'] || '区域') + '地块 · 在地图上按住拖动可调整位置';
+      $('selectedZoneMeta').textContent = tr('map.selected_zone_meta', { shape: SHAPE_NAMES[zone.shape || 'rect'] || tr('map.shape_area') });
     } else {
       $('selectionContent').hidden = true;
       $('selectionEmpty').hidden = false;
       $('selectionEmpty').textContent = selectedDevice
-        ? '已选中设备 ' + selectedDevice + '，按住设备标记拖动可调整位置。'
-        : '单击地图中的地块即可选中，支持拖动、重命名或删除。';
+        ? tr('map.selected_device_hint', { device: selectedDevice })
+        : tr('map.selection_empty');
     }
   }
 
@@ -540,7 +546,7 @@
       if (selectedDevice && !data.positions.some((position) => position.device === selectedDevice)) selectedDevice = null;
 
       const previous = deviceSelect.value;
-      deviceSelect.replaceChildren(new Option('选择已注册设备', ''));
+      deviceSelect.replaceChildren(new Option(tr('map.select_registered_device'), ''));
       data.devices.forEach((device) => deviceSelect.appendChild(new Option(device, device)));
       deviceSelect.value = data.devices.includes(previous) ? previous : '';
 
@@ -550,7 +556,7 @@
         stage.classList.remove('is-empty');
         if (refreshImage || !img.getAttribute('src')) {
           img.onload = () => { draw(); };
-          img.onerror = () => { notice('底图加载失败，请尝试重新上传农场底图。', true); };
+          img.onerror = () => { notice(tr('map.image_load_failed'), true); };
           img.src = '/farm-map/image?v=' + (++imageVersion);
         }
         draw();
@@ -562,30 +568,30 @@
         draw();
       }
       if (initialLoad) {
-        notice(data.has_map ? '农场底图已加载，可从右侧选择工具开始编辑。' : '请先上传 JPG 底图，然后开始绘制分区。');
+        notice(data.has_map ? tr('map.initial_loaded') : tr('map.initial_upload'));
         initialLoad = false;
       }
     } catch (error) {
-      notice('地图加载失败：' + error.message, true);
+      notice(tr('map.load_failed', { message: error.message }), true);
     }
   }
 
   async function saveShape(payload) {
-    const name = prompt('区域名称');
+    const name = prompt(tr('map.prompt_zone_name'));
     if (name === null) return false;
     const trimmed = name.trim();
     if (!trimmed) {
-      notice('区域名称不能为空', true);
+      notice(tr('map.name_required'), true);
       return false;
     }
     try {
       await api('/api/farm-map/zones', 'POST', Object.assign({}, payload, { name: trimmed }));
       poly = [];
       await load();
-      notice(payload.shape === 'polygon' ? '多边形区域已保存' : '区域已保存');
+      notice(payload.shape === 'polygon' ? tr('map.polygon_saved') : tr('map.zone_saved'));
       return true;
     } catch (error) {
-      notice('保存区域失败：' + error.message, true);
+      notice(tr('map.save_zone_failed', { message: error.message }), true);
       return false;
     }
   }
@@ -593,7 +599,7 @@
   async function finishPolygon() {
     if (modeSelect.value !== 'polygon') return;
     if (poly.length < 3) {
-      notice('至少需要 3 个顶点才能完成多边形', true);
+      notice(tr('map.need_three_points'), true);
       return;
     }
     if (polygonSaving) return;
@@ -607,32 +613,32 @@
   }
 
   async function renameZone(zone) {
-    const name = prompt('修改区域名称', zone.name);
+    const name = prompt(tr('map.prompt_rename'), zone.name);
     if (name === null) return;
     const trimmed = name.trim();
     if (!trimmed) {
-      notice('区域名称不能为空', true);
+      notice(tr('map.name_required'), true);
       return;
     }
     try {
       await api('/api/farm-map/zones/' + zone.id, 'PATCH', { name: trimmed });
       selectedZoneId = zone.id;
       await load();
-      notice('区域名称已更新');
+      notice(tr('map.name_updated'));
     } catch (error) {
-      notice('重命名失败：' + error.message, true);
+      notice(tr('map.rename_failed', { message: error.message }), true);
     }
   }
 
   async function deleteZone(zone) {
-    if (!confirm('删除区域 ' + zone.name + '？设备标记将保留。')) return;
+    if (!confirm(tr('map.delete_confirm', { name: zone.name }))) return;
     try {
       await api('/api/farm-map/zones/' + zone.id, 'DELETE');
       selectedZoneId = null;
       await load();
-      notice('区域已删除，设备位置已保留');
+      notice(tr('map.deleted'));
     } catch (error) {
-      notice('删除失败：' + error.message, true);
+      notice(tr('map.delete_failed', { message: error.message }), true);
     }
   }
 
@@ -699,7 +705,7 @@
     }
     if (mode === 'zone' || mode === 'circle' || mode === 'ellipse') {
       event.preventDefault();
-      const preview = element('div', 'zone-preview', mode === 'zone' ? '矩形预览' : mode === 'circle' ? '圆形预览' : '椭圆预览');
+      const preview = element('div', 'zone-preview', mode === 'zone' ? tr('map.preview_rect') : mode === 'circle' ? tr('map.preview_circle') : tr('map.preview_ellipse'));
       if (mode !== 'zone') preview.style.borderRadius = '50%';
       Object.assign(preview.style, { left: p.x * 100 + '%', top: p.y * 100 + '%', width: '0%', height: '0%' });
       layer.appendChild(preview);
@@ -750,9 +756,9 @@
           await api('/api/farm-map/zones/' + finish.zoneId + '/move', 'POST', finish.delta);
           selectedZoneId = finish.zoneId;
           await load();
-          notice('区域位置已保存');
+          notice(tr('map.move_saved'));
         } catch (error) {
-          notice('移动失败：' + error.message, true);
+          notice(tr('map.move_failed', { message: error.message }), true);
           selectedZoneId = finish.zoneId;
           await load();
         }
@@ -768,9 +774,9 @@
           selectedDevice = finish.device;
           await api('/api/farm-map/positions', 'PUT', { device: finish.device, x: finish.current.x, y: finish.current.y });
           await load();
-          notice('设备位置已保存：' + finish.device);
+          notice(tr('map.device_saved', { device: finish.device }));
         } catch (error) {
-          notice('保存设备位置失败：' + error.message, true);
+          notice(tr('map.device_save_failed', { message: error.message }), true);
           await load();
         }
       }
@@ -785,14 +791,14 @@
       if (finish.mode === 'ellipse') {
         const rx = Math.abs(p.x - finish.start.x) / 2;
         const ry = Math.abs(p.y - finish.start.y) / 2;
-        if (rx < 0.0025 || ry < 0.0025) throw new Error('椭圆太小，请拖出更大的范围');
+        if (rx < 0.0025 || ry < 0.0025) throw new Error(tr('map.ellipse_too_small'));
         await saveShape({ shape: 'ellipse', x: (finish.start.x + p.x) / 2, y: (finish.start.y + p.y) / 2, rx, ry });
       } else if (finish.mode === 'circle') {
         const r = Math.min(
           Math.hypot((p.x - finish.start.x) * stage.clientWidth / Math.max(1, stage.clientHeight), p.y - finish.start.y),
           finish.start.x, finish.start.y, 1 - finish.start.x, 1 - finish.start.y
         );
-        if (r < 0.005) throw new Error('圆形半径太小，请拖出更大的范围');
+        if (r < 0.005) throw new Error(tr('map.circle_too_small'));
         await saveShape({ shape: 'circle', x: finish.start.x, y: finish.start.y, r });
       } else {
         const geo = {
@@ -801,7 +807,7 @@
           w: Math.abs(finish.start.x - p.x),
           h: Math.abs(finish.start.y - p.y)
         };
-        if (geo.w < 0.005 || geo.h < 0.005) throw new Error('区域太小，请拖出更大的范围');
+        if (geo.w < 0.005 || geo.h < 0.005) throw new Error(tr('map.zone_too_small'));
         await saveShape({ shape: 'rect', x: geo.x, y: geo.y, w: geo.w, h: geo.h });
       }
     } catch (error) {
@@ -822,7 +828,7 @@
     }
     if (shouldReload) {
       await load();
-      notice('拖动已取消');
+      notice(tr('map.drag_cancelled'));
     }
   });
 
@@ -832,18 +838,18 @@
     if (mode === 'polygon') {
       const p = point(event);
       if (poly.length >= 60) {
-        notice('多边形最多支持 60 个顶点', true);
+        notice(tr('map.too_many_vertices'), true);
         return;
       }
       poly.push([p.x, p.y]);
       drawPolyPreview();
-      notice('已添加 ' + poly.length + ' 个顶点' + (poly.length >= 3 ? '，可点击“完成多边形”保存。' : '，至少需要 3 个顶点。'));
+      notice(poly.length >= 3 ? tr('map.vertices_more', { count: poly.length }) : tr('map.vertices_need_more', { count: poly.length }));
       return;
     }
     if (mode === 'device') {
       const device = deviceSelect.value;
       if (!device) {
-        notice('请先选择要标记的设备', true);
+        notice(tr('map.select_device_first'), true);
         return;
       }
       const p = point(event);
@@ -851,9 +857,9 @@
         selectedDevice = device;
         await api('/api/farm-map/positions', 'PUT', { device, x: p.x, y: p.y });
         await load();
-        notice('设备位置已保存：' + device);
+        notice(tr('map.device_saved', { device }));
       } catch (error) {
-        notice('保存设备位置失败：' + error.message, true);
+        notice(tr('map.device_save_failed', { message: error.message }), true);
       }
     }
   });
@@ -897,31 +903,31 @@
   });
   mapFile.addEventListener('change', () => {
     const file = mapFile.files && mapFile.files[0];
-    fileLabel.textContent = file ? file.name : '选择 JPG 图片';
+    fileLabel.textContent = file ? file.name : tr('map.select_file');
   });
 
   $('uploadForm').addEventListener('submit', async (event) => {
     event.preventDefault();
     const file = mapFile.files && mapFile.files[0];
     if (!file) {
-      notice('请先选择 JPG 图片', true);
+      notice(tr('map.choose_file_first'), true);
       return;
     }
-    if (!confirm('上传新地图将清空旧区域和位置标记，继续？')) return;
+    if (!confirm(tr('map.upload_confirm'))) return;
     const form = new FormData();
     form.append('map', file);
     try {
       await api('/api/farm-map/upload', 'POST', form);
       mapFile.value = '';
-      fileLabel.textContent = '选择 JPG 图片';
+      fileLabel.textContent = tr('map.select_file');
       uploadPanel.open = false;
       selectedZoneId = null;
       selectedDevice = null;
       poly = [];
       await load(true);
-      notice('地图已上传，旧区域与设备位置已清空');
+      notice(tr('map.upload_saved'));
     } catch (error) {
-      notice('地图上传失败：' + error.message, true);
+      notice(tr('map.upload_failed', { message: error.message }), true);
     }
   });
 

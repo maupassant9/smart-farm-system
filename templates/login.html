@@ -1,36 +1,36 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="{{ html_lang }}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#12382a">
-  <title>登录控制台 · XX农场</title>
+  <title>{{ t('login.title') }} · {{ t('brand.name') }}</title>
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='farm-platform.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='farm-login.css') }}">
 </head>
 <body class="login-page">
-  <a class="skip-link" href="#loginForm">跳到登录表单</a>
+  <a class="skip-link" href="#loginForm">{{ t('common.skip_main') }}</a>
   {% include "_icons.html" %}
 
   <main class="login-shell">
-    <section class="login-showcase" aria-label="平台介绍">
+    <section class="login-showcase" aria-label="{{ t('login.showcase_aria') }}">
       <div class="login-brand">
         <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-sprout"></use></svg></span>
         <span class="brand-copy">
-          <strong>XX农场</strong>
-          <small>FARM CONTROL PLATFORM</small>
+          <strong>{{ t('brand.name') }}</strong>
+          <small>{{ t('brand.control_platform') }}</small>
         </span>
       </div>
 
       <div class="login-showcase-copy">
-        <span class="login-kicker"><span class="login-kicker-dot"></span> SMART FARM CONTROL</span>
-        <h1>让每一块土地，<br>都有数据可依。</h1>
-        <p>连接田间传感器与控制器，在一块屏幕上感知、判断并行动。</p>
+        <span class="login-kicker"><span class="login-kicker-dot"></span> {{ t('login.kicker') }}</span>
+        <h1>{{ t('login.headline_1') }}<br>{{ t('login.headline_2') }}</h1>
+        <p>{{ t('login.intro') }}</p>
         <ul class="login-feature-list">
-          <li><span class="login-feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-activity"></use></svg></span><span><strong>实时感知</strong><small>汇集田间传感器数据</small></span></li>
-          <li><span class="login-feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-toggle"></use></svg></span><span><strong>远程控制</strong><small>开关指令直接下发设备</small></span></li>
-          <li><span class="login-feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg></span><span><strong>空间管理</strong><small>在地图上管理地块与点位</small></span></li>
+          <li><span class="login-feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-activity"></use></svg></span><span><strong>{{ t('login.feature_1_title') }}</strong><small>{{ t('login.feature_1_desc') }}</small></span></li>
+          <li><span class="login-feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-toggle"></use></svg></span><span><strong>{{ t('login.feature_2_title') }}</strong><small>{{ t('login.feature_2_desc') }}</small></span></li>
+          <li><span class="login-feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg></span><span><strong>{{ t('login.feature_3_title') }}</strong><small>{{ t('login.feature_3_desc') }}</small></span></li>
         </ul>
       </div>
 
@@ -69,18 +69,31 @@
         </svg>
       </div>
 
-      <p class="login-showcase-foot">XX农场 · 把田间数据变成从容的决策</p>
+      <p class="login-showcase-foot">{{ t('brand.hero_foot') }}</p>
     </section>
 
     <section class="login-panel">
+      <form class="language-form login-language-form" method="post" action="{{ url_for('set_language') }}">
+        <input type="hidden" name="next" value="{{ request.full_path if request.query_string else request.path }}">
+        <label class="sr-only" for="languageSelectLogin">{{ t('common.language') }}</label>
+        <span class="language-switcher">
+          <svg class="icon" aria-hidden="true"><use href="#i-globe"></use></svg>
+          <select id="languageSelectLogin" name="lang" onchange="this.form.submit()" aria-label="{{ t('common.language') }}">
+            {% for code, label in languages %}
+            <option value="{{ code }}"{% if code == current_lang %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </span>
+        <noscript><button class="language-apply" type="submit">{{ t('common.apply') }}</button></noscript>
+      </form>
       <div class="login-card">
         <div class="login-mobile-brand">
           <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-sprout"></use></svg></span>
-          <span><strong>XX农场</strong><small>FARM CONTROL</small></span>
+          <span><strong>{{ t('brand.name') }}</strong><small>{{ t('brand.control') }}</small></span>
         </div>
-        <span class="login-eyebrow">管理员入口</span>
-        <h2>登录控制台</h2>
-        <p class="login-subtitle">使用管理员账号进入农场运营中心</p>
+        <span class="login-eyebrow">{{ t('login.admin_entry') }}</span>
+        <h2>{{ t('login.heading') }}</h2>
+        <p class="login-subtitle">{{ t('login.subtitle') }}</p>
 
         {% if error %}
         <div class="login-alert login-alert-error" role="alert">
@@ -92,7 +105,7 @@
         {% if remaining %}
         <div class="login-alert login-alert-warning" role="alert">
           <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
-          <p id="lock-hint" aria-live="off">已失败 {{ failures }} 次，当前已锁定，剩余 <strong id="countdown">{{ remaining }}</strong> 秒。</p>
+          <p id="lock-hint" aria-live="off">{{ t('login.lock_prefix', failures=failures) }}<strong id="countdown">{{ remaining }}</strong>{{ t('login.lock_suffix') }}</p>
         </div>
         {% elif hint %}
         <p class="login-hint" aria-live="polite">
@@ -105,41 +118,47 @@
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
           <input type="hidden" name="next" value="{{ next_url }}">
           <div class="login-field">
-            <label for="username">用户名</label>
+            <label for="username">{{ t('login.username') }}</label>
             <div class="login-input-wrap">
               <svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg>
-              <input id="username" name="username" autocomplete="username" placeholder="请输入管理员用户名" required autofocus>
+              <input id="username" name="username" autocomplete="username" placeholder="{{ t('login.username_placeholder') }}" required autofocus>
             </div>
           </div>
           <div class="login-field">
-            <label for="password">密码</label>
+            <label for="password">{{ t('login.password') }}</label>
             <div class="login-input-wrap">
               <svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>
-              <input id="password" name="password" type="password" autocomplete="current-password" placeholder="请输入登录密码" required>
-              <button id="togglePassword" class="login-password-toggle" type="button" aria-label="显示密码" aria-pressed="false">
+              <input id="password" name="password" type="password" autocomplete="current-password" placeholder="{{ t('login.password_placeholder') }}" required>
+              <button id="togglePassword" class="login-password-toggle" type="button" aria-label="{{ t('login.show_password') }}" aria-pressed="false">
                 <svg class="icon" aria-hidden="true"><use id="passwordToggleIcon" href="#i-eye"></use></svg>
               </button>
             </div>
           </div>
           <button id="login-button" class="btn btn-primary btn-lg login-submit" type="submit"{% if remaining %} disabled{% endif %}>
-            <span id="loginButtonLabel">进入控制台</span>
+            <span id="loginButtonLabel">{{ t('login.submit') }}</span>
             <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
           </button>
         </form>
 
-        {% if remaining %}<p id="unlock-status" class="login-hint login-unlock-status" role="status">锁定结束后可重新登录。</p>{% endif %}
+        {% if remaining %}<p id="unlock-status" class="login-hint login-unlock-status" role="status">{{ t('login.unlock_after') }}</p>{% endif %}
 
         <div class="login-security-note">
           <svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>
-          <span>登录会话经过加密保护，账号由系统管理员配置</span>
+          <span>{{ t('login.security_note') }}</span>
         </div>
       </div>
-      <p class="login-panel-foot">© XX农场 · 智能控制平台</p>
+      <p class="login-panel-foot">{{ t('login.copyright') }}</p>
     </section>
   </main>
 
   <script>
   (() => {
+    const loginI18n = {
+      unlockHint: {{ t('client.login.unlock_hint')|tojson }},
+      unlockStatus: {{ t('client.login.unlock_status')|tojson }},
+      showPassword: {{ t('client.login.show_password')|tojson }},
+      hidePassword: {{ t('client.login.hide_password')|tojson }}
+    };
     const password = document.getElementById('password');
     const toggle = document.getElementById('togglePassword');
     const toggleIcon = document.getElementById('passwordToggleIcon');
@@ -148,7 +167,7 @@
         const show = password.type === 'password';
         password.type = show ? 'text' : 'password';
         toggleIcon.setAttribute('href', show ? '#i-eye-off' : '#i-eye');
-        toggle.setAttribute('aria-label', show ? '隐藏密码' : '显示密码');
+        toggle.setAttribute('aria-label', show ? loginI18n.hidePassword : loginI18n.showPassword);
         toggle.setAttribute('aria-pressed', String(show));
         password.focus({ preventScroll: true });
       });
@@ -168,8 +187,8 @@
       if (left === 0) {
         clearInterval(timer);
         if (button) button.disabled = false;
-        if (hint) hint.textContent = '锁定时间已结束，可以重新尝试登录。';
-        if (status) status.textContent = '请重新输入用户名和密码。';
+        if (hint) hint.textContent = loginI18n.unlockHint;
+        if (status) status.textContent = loginI18n.unlockStatus;
         const username = document.getElementById('username');
         if (username) username.focus({ preventScroll: true });
       }

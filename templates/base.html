@@ -1,67 +1,67 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="{{ html_lang }}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#12382a">
-  <title>{% block title %}农场总览{% endblock %} · XX农场</title>
+  <title>{% block title %}{{ t('nav.overview') }}{% endblock %} · {{ t('brand.name') }}</title>
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='farm-platform.css') }}">
   {% block styles %}{% endblock %}
 </head>
 <body class="app-page">
-  <a class="skip-link" href="#main-content">跳到主要内容</a>
+  <a class="skip-link" href="#main-content">{{ t('common.skip_main') }}</a>
   {% include "_icons.html" %}
 
   <div class="app-shell">
-    <aside class="sidebar" id="sidebar" aria-label="侧边导航">
-      <button class="sidebar-close" id="sidebarClose" type="button" aria-label="关闭导航">
+    <aside class="sidebar" id="sidebar" aria-label="{{ t('nav.sidebar_aria') }}">
+      <button class="sidebar-close" id="sidebarClose" type="button" aria-label="{{ t('common.close_nav') }}">
         <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
       </button>
-      <a class="brand" href="{{ url_for('farm_overview_page') }}" aria-label="XX农场 · 返回农场总览">
+      <a class="brand" href="{{ url_for('farm_overview_page') }}" aria-label="{{ t('brand.return_overview') }}">
         <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-sprout"></use></svg></span>
         <span class="brand-copy">
-          <strong>XX农场</strong>
-          <small>FARM CONTROL</small>
+          <strong>{{ t('brand.name') }}</strong>
+          <small>{{ t('brand.control') }}</small>
         </span>
       </a>
 
       <div class="farm-context">
         <span class="farm-context-icon"><svg class="icon" aria-hidden="true"><use href="#i-field"></use></svg></span>
         <span class="farm-context-copy">
-          <small>当前工作区</small>
-          <strong>农场运营控制台</strong>
+          <small>{{ t('nav.workspace_label') }}</small>
+          <strong>{{ t('nav.workspace') }}</strong>
         </span>
         <span class="farm-context-dot" aria-hidden="true"></span>
       </div>
 
-      <nav class="side-nav" aria-label="功能导航">
-        <p class="side-label">运营中心</p>
+      <nav class="side-nav" aria-label="{{ t('nav.functions_aria') }}">
+        <p class="side-label">{{ t('nav.section_ops') }}</p>
         <a class="side-link" href="{{ url_for('farm_overview_page') }}"{% if active_page == 'overview' %} aria-current="page"{% endif %}>
           <svg class="icon" aria-hidden="true"><use href="#i-dashboard"></use></svg>
-          <span>农场总览</span>
+          <span>{{ t('nav.overview') }}</span>
         </a>
         <a class="side-link" href="{{ url_for('index') }}"{% if active_page == 'monitor' %} aria-current="page"{% endif %}>
           <svg class="icon" aria-hidden="true"><use href="#i-activity"></use></svg>
-          <span>实时监测</span>
+          <span>{{ t('nav.monitor') }}</span>
         </a>
         <a class="side-link" href="{{ url_for('switches_page') }}"{% if active_page == 'switches' %} aria-current="page"{% endif %}>
           <svg class="icon" aria-hidden="true"><use href="#i-toggle"></use></svg>
-          <span>开关控制</span>
+          <span>{{ t('nav.switches') }}</span>
         </a>
 
-        <p class="side-label">数据与资产</p>
+        <p class="side-label">{{ t('nav.section_assets') }}</p>
         <a class="side-link" href="{{ url_for('tables_page') }}"{% if active_page == 'tables' %} aria-current="page"{% endif %}>
           <svg class="icon" aria-hidden="true"><use href="#i-database"></use></svg>
-          <span>历史数据</span>
+          <span>{{ t('nav.tables') }}</span>
         </a>
         <a class="side-link" href="{{ url_for('manage_registry') }}"{% if active_page == 'devices' %} aria-current="page"{% endif %}>
           <svg class="icon" aria-hidden="true"><use href="#i-chip"></use></svg>
-          <span>设备管理</span>
+          <span>{{ t('nav.devices') }}</span>
         </a>
         <a class="side-link" href="{{ url_for('farm_map_page') }}"{% if active_page == 'map' %} aria-current="page"{% endif %}>
           <svg class="icon" aria-hidden="true"><use href="#i-map"></use></svg>
-          <span>农场地图</span>
+          <span>{{ t('nav.map') }}</span>
         </a>
       </nav>
 
@@ -69,40 +69,53 @@
         <div class="sidebar-note">
           <span class="sidebar-note-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg></span>
           <div>
-            <strong>ESP32 数据通道</strong>
-            <span>API Key 鉴权接入</span>
+            <strong>{{ t('nav.data_channel') }}</strong>
+            <span>{{ t('nav.data_channel_caption') }}</span>
           </div>
         </div>
         <form method="post" action="{{ url_for('logout') }}" class="side-logout-form">
           <input type="hidden" name="csrf_token" value="{{ logout_csrf_token if logout_csrf_token is defined else session.get('csrf_token', '') }}">
           <button class="side-logout-button" type="submit">
             <svg class="icon" aria-hidden="true"><use href="#i-logout"></use></svg>
-            <span>退出登录</span>
+            <span>{{ t('nav.logout') }}</span>
           </button>
         </form>
       </div>
     </aside>
 
-    <button class="sidebar-scrim" id="sidebarScrim" type="button" tabindex="-1" aria-label="关闭导航"></button>
+    <button class="sidebar-scrim" id="sidebarScrim" type="button" tabindex="-1" aria-label="{{ t('common.close_nav') }}"></button>
 
     <div class="workspace">
       <header class="topbar">
-        <button class="menu-button" id="menuToggle" type="button" aria-label="打开导航" aria-controls="sidebar" aria-expanded="false">
+        <button class="menu-button" id="menuToggle" type="button" aria-label="{{ t('common.open_nav') }}" aria-controls="sidebar" aria-expanded="false">
           <svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg>
         </button>
         <div class="topbar-copy">
-          <span class="eyebrow">{% block eyebrow %}农场控制台{% endblock %}</span>
-          <h1>{% block page_title %}农场总览{% endblock %}</h1>
+          <span class="eyebrow">{% block eyebrow %}{{ t('nav.overview') }}{% endblock %}</span>
+          <h1>{% block page_title %}{{ t('nav.overview') }}{% endblock %}</h1>
         </div>
         <div class="topbar-tools">
           {% block top_actions %}{% endblock %}
-          <div class="topbar-date" aria-label="当前日期">
+          <div class="topbar-date" aria-label="{{ t('common.date_aria') }}">
             <svg class="icon" aria-hidden="true"><use href="#i-calendar"></use></svg>
-            <span id="topbarDate">今日</span>
+            <span id="topbarDate">{{ t('common.today') }}</span>
           </div>
-          <div class="health-chip" id="healthChip" data-health-url="{{ url_for('health') }}" title="服务连接状态">
+          <form class="language-form" method="post" action="{{ url_for('set_language') }}">
+            <input type="hidden" name="next" value="{{ request.full_path if request.query_string else request.path }}">
+            <label class="sr-only" for="languageSelect">{{ t('common.language') }}</label>
+            <span class="language-switcher">
+              <svg class="icon" aria-hidden="true"><use href="#i-globe"></use></svg>
+              <select id="languageSelect" name="lang" onchange="this.form.submit()" aria-label="{{ t('common.language') }}">
+                {% for code, label in languages %}
+                <option value="{{ code }}"{% if code == current_lang %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </span>
+            <noscript><button class="language-apply" type="submit">{{ t('common.apply') }}</button></noscript>
+          </form>
+          <div class="health-chip" id="healthChip" data-health-url="{{ url_for('health') }}" title="{{ t('common.health_title') }}">
             <span class="health-dot" aria-hidden="true"></span>
-            <span id="healthLabel">系统在线</span>
+            <span id="healthLabel">{{ t('common.system_online') }}</span>
           </div>
         </div>
       </header>
@@ -112,14 +125,18 @@
       </main>
 
       <footer class="page-footer">
-        <span>XX农场 · 智能控制平台</span>
-        <span>ESP32 物联网监测与远程控制</span>
+        <span>{{ t('brand.footer') }}</span>
+        <span>{{ t('brand.footer_right') }}</span>
       </footer>
     </div>
   </div>
 
   <div class="toast-region" id="toastRegion" role="status" aria-live="polite"></div>
 
+  <script>
+    window.FARM_I18N = {{ client_catalog|tojson }};
+    window.FARM_LOCALE = {{ html_lang|tojson }};
+  </script>
   <script src="{{ url_for('static', filename='farm-platform.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>
