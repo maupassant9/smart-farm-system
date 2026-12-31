@@ -318,8 +318,10 @@
     "rename": "Renomear",
     "delete": "Excluir interruptor",
     "empty_title": "Nenhum componente de saída registrado ainda",
-    "empty_desc": "Registre seu primeiro componente de saída no Gerenciamento de Dispositivos para controlar remotamente o estado do dispositivo aqui."
-  },
+    "empty_desc": "Registre seu primeiro componente de saída no Gerenciamento de Dispositivos para controlar remotamente o estado do dispositivo aqui.",
+    "analog_value": "Valor analógico",
+    "send_analog": "Enviar"
+},
   "map": {
     "eyebrow": "Dados e Ativos · MAPA DA FAZENDA",
     "lead": "Envie um mapa base da fazenda, desenhe zonas de talhões sobre ele e marque as posições reais dos dispositivos. Zonas e posições também aparecem na Visão Geral da Fazenda, em modo somente leitura.",

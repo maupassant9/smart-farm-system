@@ -318,8 +318,10 @@
     "rename": "Renommer",
     "delete": "Supprimer l'interrupteur",
     "empty_title": "Aucun composant de sortie enregistré pour le moment",
-    "empty_desc": "Enregistrez votre premier composant de sortie dans la gestion des appareils, puis contrôlez à distance l'état de l'appareil ici."
-  },
+    "empty_desc": "Enregistrez votre premier composant de sortie dans la gestion des appareils, puis contrôlez à distance l'état de l'appareil ici.",
+    "analog_value": "Valeur analogique",
+    "send_analog": "Envoyer"
+},
   "map": {
     "eyebrow": "Données et actifs · CARTE DE LA FERME",
     "lead": "Importez un fond de carte de la ferme, tracez-y des zones de parcelles et indiquez la position réelle des appareils. Les zones et les positions sont également affichées dans la Vue d'ensemble de la ferme, en lecture seule.",

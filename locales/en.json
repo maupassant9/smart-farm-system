@@ -318,8 +318,10 @@
     "rename": "Rename",
     "delete": "Delete switch",
     "empty_title": "No output components registered yet",
-    "empty_desc": "Register your first output component in Device Management, then you can remotely control the device status here."
-  },
+    "empty_desc": "Register your first output component in Device Management, then you can remotely control the device status here.",
+    "analog_value": "Analog Value",
+    "send_analog": "Send"
+},
   "map": {
     "eyebrow": "Data & Assets · FARM MAP",
     "lead": "Upload a farm base map, draw plot zones on it and mark the actual device positions. Zones and positions are also shown in the read-only Farm Overview.",
