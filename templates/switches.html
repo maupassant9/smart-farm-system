@@ -6,11 +6,6 @@
 {% block styles %}<link rel="stylesheet" href="{{ url_for('static', filename='farm-pages.css') }}">{% endblock %}
 
 {% block content %}
-{% set counts = namespace(open=0, pending=0) %}
-{% for s in switches %}
-  {% if s.desired %}{% set counts.open = counts.open + 1 %}{% endif %}
-  {% if s.version > s.acknowledged_version %}{% set counts.pending = counts.pending + 1 %}{% endif %}
-{% endfor %}
 
 <div class="page-lead">
   <p>{{ t('switches.lead') }}</p>
@@ -29,11 +24,11 @@
   </article>
   <article class="metric-tile">
     <span class="metric-icon is-lime"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg></span>
-    <div class="metric-copy"><small>{{ t('switches.metric_on') }}</small><strong>{{ counts.open }}<em>{{ t('switches.unit_switches') }}</em></strong></div>
+    <div class="metric-copy"><small>{{ t('switches.metric_on') }}</small><strong>{{ registered_analog_count }}<em>{{ t('switches.unit_switches') }}</em></strong></div>
   </article>
   <article class="metric-tile">
     <span class="metric-icon is-amber"><svg class="icon" aria-hidden="true"><use href="#i-clock-fast"></use></svg></span>
-    <div class="metric-copy"><small>{{ t('switches.metric_pending') }}</small><strong>{{ counts.pending }}<em>{{ t('switches.unit_pending') }}</em></strong></div>
+    <div class="metric-copy"><small>{{ t('switches.metric_pending') }}</small><strong>{{ pending_confirmation_count }}<em>{{ t('switches.unit_pending') }}</em></strong></div>
   </article>
 </div>
 

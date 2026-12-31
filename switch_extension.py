@@ -75,7 +75,17 @@ def install_switches(app, db_path):
             rows = [dict(x) for x in db.execute('SELECT * FROM registered_switches ORDER BY device,name')]
         with connect() as db:
             analogs = [dict(r) for r in db.execute('SELECT * FROM registered_analogs ORDER BY device,name')]
-        return render_template('switches.html', switches=rows, analogs=analogs)
+        # Keep switch registration count unchanged; combine pending counts across both kinds.
+        registered_switch_count = len(rows)
+        registered_analog_count = len(analogs)
+        pending_confirmation_count = (
+            sum(int(s['version']) > int(s['acknowledged_version']) for s in rows)
+            + sum(int(a['version']) > int(a['acknowledged_version']) for a in analogs)
+        )
+        return render_template('switches.html', switches=rows, analogs=analogs,
+                               registered_switch_count=registered_switch_count,
+                               registered_analog_count=registered_analog_count,
+                               pending_confirmation_count=pending_confirmation_count)
 
     @app.get('/api/switches')
     def switches_list():
