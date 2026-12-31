@@ -317,8 +317,8 @@
     "new_name_aria": "Nouveau nom de l'interrupteur",
     "rename": "Renommer",
     "delete": "Supprimer l'interrupteur",
-    "empty_title": "Aucun interrupteur enregistré pour le moment",
-    "empty_desc": "Utilisez le formulaire « Ajouter un interrupteur » ci-dessus pour enregistrer un premier point de commande, puis pilotez les états des appareils à distance depuis cet écran."
+    "empty_title": "Aucun composant de sortie enregistré pour le moment",
+    "empty_desc": "Enregistrez votre premier composant de sortie dans la gestion des appareils, puis contrôlez à distance l'état de l'appareil ici."
   },
   "map": {
     "eyebrow": "Données et actifs · CARTE DE LA FERME",

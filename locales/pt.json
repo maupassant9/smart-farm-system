@@ -317,8 +317,8 @@
     "new_name_aria": "Novo nome do interruptor",
     "rename": "Renomear",
     "delete": "Excluir interruptor",
-    "empty_title": "Nenhum interruptor registrado ainda",
-    "empty_desc": "Use o formulário “Adicionar interruptor” acima para registrar o primeiro ponto de controle e depois altere os estados dos dispositivos remotamente aqui."
+    "empty_title": "Nenhum componente de saída registrado ainda",
+    "empty_desc": "Registre seu primeiro componente de saída no Gerenciamento de Dispositivos para controlar remotamente o estado do dispositivo aqui."
   },
   "map": {
     "eyebrow": "Dados e Ativos · MAPA DA FAZENDA",

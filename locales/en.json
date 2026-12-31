@@ -317,8 +317,8 @@
     "new_name_aria": "New switch name",
     "rename": "Rename",
     "delete": "Delete switch",
-    "empty_title": "No switches registered yet",
-    "empty_desc": "Use the “Add switch” form above to register your first control point, then toggle device states remotely from here."
+    "empty_title": "No output components registered yet",
+    "empty_desc": "Register your first output component in Device Management, then you can remotely control the device status here."
   },
   "map": {
     "eyebrow": "Data & Assets · FARM MAP",
