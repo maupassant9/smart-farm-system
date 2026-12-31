@@ -1,6 +1,7 @@
 """Smart Farm switch extension. Register with install_switches(app, db_path).
 Existing sensor routes and readings schema are not modified.
 """
+import math
 import hmac
 import os
 import sqlite3
@@ -25,6 +26,25 @@ def install_switches(app, db_path):
           PRIMARY KEY(device,name), CHECK(desired IN (0,1)),
           CHECK(reported IS NULL OR reported IN (0,1)))''')
 
+    with connect() as db:
+        db.execute('''CREATE TABLE IF NOT EXISTS registered_analogs (
+          device TEXT NOT NULL, name TEXT NOT NULL,
+          min_value REAL NOT NULL, max_value REAL NOT NULL,
+          desired REAL, reported REAL, version INTEGER NOT NULL DEFAULT 0,
+          acknowledged_version INTEGER NOT NULL DEFAULT 0,
+          updated_at REAL NOT NULL, reported_at REAL,
+          PRIMARY KEY(device,name), CHECK(min_value < max_value))''')
+    def permitted(db, device, component):
+        row = db.execute('SELECT device_type FROM registered_devices WHERE name=?',(device,)).fetchone()
+        if not row: abort(404, t('messages.device_not_found'))
+        if row['device_type'] not in (('input','mixed') if component=='sensor' else ('output','mixed')):
+            abort(400, t('messages.device_type_forbidden'))
+    def finite_number(value):
+        if isinstance(value, bool): abort(400, t('messages.analog_invalid'))
+        try: result = float(value)
+        except (TypeError,ValueError,OverflowError): abort(400, t('messages.analog_invalid'))
+        if not math.isfinite(result): abort(400, t('messages.analog_invalid'))
+        return result
     def admin():
         # Existing app uses session['logged_in']; change if your app uses another key.
         if not session.get('logged_in'):
@@ -53,7 +73,9 @@ def install_switches(app, db_path):
         admin()
         with connect() as db:
             rows = [dict(x) for x in db.execute('SELECT * FROM registered_switches ORDER BY device,name')]
-        return render_template('switches.html', switches=rows)
+        with connect() as db:
+            analogs = [dict(r) for r in db.execute('SELECT * FROM registered_analogs ORDER BY device,name')]
+        return render_template('switches.html', switches=rows, analogs=analogs)
 
     @app.get('/api/switches')
     def switches_list():
@@ -73,7 +95,8 @@ def install_switches(app, db_path):
                 # Require existing registered device in sensor registry, or an existing switch-only device.
                 known = db.execute('SELECT 1 FROM sensor_registry WHERE device=? LIMIT 1', (device,)).fetchone()
                 known_switch = db.execute('SELECT 1 FROM registered_switches WHERE device=? LIMIT 1', (device,)).fetchone()
-                # New switch-only devices are permitted; registration is admin-only.
+                # Only registered output-capable devices may have switches.
+                permitted(db, device, 'output')
                 db.execute('INSERT INTO registered_switches(device,name,updated_at) VALUES(?,?,?)', (device,name,time.time()))
             elif action == 'rename':
                 new_name = text(request.form.get('new_name'))
@@ -124,4 +147,63 @@ def install_switches(app, db_path):
             if version != row['version']: return jsonify(ok=False,reason='stale'),409
             db.execute('''UPDATE registered_switches SET reported=?,reported_at=?,acknowledged_version=?
                           WHERE device=? AND name=?''', (int(state),time.time(),version,device,name))
+        return jsonify(ok=True)
+
+    @app.post('/analogs/manage')
+    def analogs_manage():
+        admin(); csrf()
+        action = request.form.get('action')
+        device = text(request.form.get('device'))
+        name = text(request.form.get('name'))
+        with connect() as db:
+            if action == 'add':
+                permitted(db, device, 'output')
+                minimum = finite_number(request.form.get('min_value'))
+                maximum = finite_number(request.form.get('max_value'))
+                if minimum >= maximum: abort(400, t('messages.analog_range_invalid'))
+                db.execute('INSERT INTO registered_analogs(device,name,min_value,max_value,updated_at) VALUES(?,?,?,?,?)',
+                           (device,name,minimum,maximum,time.time()))
+            elif action == 'delete':
+                if request.form.get('confirmation') != device + '/' + name: abort(400,t('messages.delete_confirm_mismatch'))
+                cur = db.execute('DELETE FROM registered_analogs WHERE device=? AND name=?',(device,name))
+                if not cur.rowcount: abort(404)
+            else: abort(400)
+        return redirect(url_for('manage_registry'))
+
+    @app.post('/api/analogs/control')
+    def analogs_control():
+        admin(); csrf()
+        data = request.get_json(silent=True) or {}
+        device = text(data.get('device')); name = text(data.get('name'))
+        value = finite_number(data.get('value'))
+        with connect() as db:
+            row = db.execute('SELECT min_value,max_value FROM registered_analogs WHERE device=? AND name=?',(device,name)).fetchone()
+            if not row: abort(404)
+            if not row['min_value'] <= value <= row['max_value']: abort(400,t('messages.analog_out_of_range'))
+            db.execute('UPDATE registered_analogs SET desired=?,version=version+1,updated_at=? WHERE device=? AND name=?',
+                       (value,time.time(),device,name))
+            version = db.execute('SELECT version FROM registered_analogs WHERE device=? AND name=?',(device,name)).fetchone()['version']
+        return jsonify(ok=True,version=version,status='pending')
+
+    @app.get('/api/device/analogs')
+    def device_analog_commands():
+        device_auth(); device=text(request.args.get('device'))
+        with connect() as db:
+            rows=[dict(r) for r in db.execute('SELECT name,desired AS value,version FROM registered_analogs WHERE device=? AND version>acknowledged_version ORDER BY name',(device,))]
+        return jsonify(commands=rows)
+
+    @app.post('/api/device/analogs/ack')
+    def device_analog_ack():
+        device_auth()
+        data=request.get_json(silent=True) or {}
+        device=text(data.get('device')); name=text(data.get('name'))
+        version=data.get('version'); value=finite_number(data.get('value'))
+        if type(version) is not int or version < 0: abort(400)
+        with connect() as db:
+            row=db.execute('SELECT version,min_value,max_value FROM registered_analogs WHERE device=? AND name=?',(device,name)).fetchone()
+            if not row: abort(404)
+            if version != row['version']: return jsonify(ok=False,reason='stale'),409
+            if not row['min_value'] <= value <= row['max_value']: abort(400,t('messages.analog_out_of_range'))
+            db.execute('UPDATE registered_analogs SET reported=?,reported_at=?,acknowledged_version=? WHERE device=? AND name=?',
+                       (value,time.time(),version,device,name))
         return jsonify(ok=True)

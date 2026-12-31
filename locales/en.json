@@ -260,7 +260,21 @@
     "delete_sensor_title": "Permanently delete sensor and its data",
     "confirm_sensor_label": "Enter “device name/sensor name” to confirm deletion",
     "confirm_sensor_placeholder": "e.g. ESP32-01/temperature",
-    "delete_sensor_btn": "Permanently delete sensor and its data"
+    "delete_sensor_btn": "Permanently delete sensor and its data",
+    "device_type": "Device type",
+    "type_input": "Input device",
+    "type_output": "Output device",
+    "type_mixed": "Input/output device",
+    "add_component": "Add component",
+    "component_type": "Component type",
+    "component_name": "Component name",
+    "kind_sensor": "Sensor",
+    "kind_switch": "Switch output",
+    "kind_analog": "Analog output",
+    "min_value": "Minimum",
+    "max_value": "Maximum",
+    "delete_component": "Delete component",
+    "confirm_component": "Enter device/component to confirm"
   },
   "switches": {
     "eyebrow": "Operations · REMOTE CONTROL",
@@ -301,7 +315,10 @@
     "rename": "Rename",
     "delete": "Delete switch",
     "empty_title": "No switches registered yet",
-    "empty_desc": "Use the “Add switch” form above to register your first control point, then toggle device states remotely from here."
+    "empty_desc": "Use the “Add switch” form above to register your first control point, then toggle device states remotely from here.",
+    "analog_value": "Analog value",
+    "analog_target": "Target value",
+    "send_analog": "Send analog value"
   },
   "map": {
     "eyebrow": "Data & Assets · FARM MAP",
@@ -393,7 +410,12 @@
     "unknown_action": "Unknown action",
     "delete_confirm_mismatch": "The name entered for deletion does not match",
     "switch_name_length": "Name must be 1–64 characters",
-    "switch_name_exists": "That target name is already taken"
+    "switch_name_exists": "That target name is already taken",
+    "device_type_invalid": "Select a valid device type",
+    "device_type_forbidden": "Component not allowed for this device type",
+    "analog_invalid": "Analog value must be a finite number",
+    "analog_range_invalid": "Minimum must be below maximum",
+    "analog_out_of_range": "Value outside allowed range"
   },
   "client": {
     "shell": {
@@ -483,11 +505,13 @@
       "no_sensors_for_device": "This device has no sensors",
       "select_device_first": "Select a device first",
       "mismatch_alert": "The confirmation names do not match. No data was deleted.",
-      "delete_confirm": "This will permanently delete all measurement records for {target}. Continue?"
+      "delete_confirm": "This will permanently delete all measurement records for {target}. Continue?",
+      "invalid_component": "Invalid device type or analog range"
     },
     "switches": {
       "control_failed": "Control request failed: {message}",
-      "delete_confirm": "Delete this switch registration?"
+      "delete_confirm": "Delete this switch registration?",
+      "analog_out_of_range": "Value outside allowed range"
     },
     "map": {
       "hint_idle": "By default, click to select a plot or hold and drag to pan; double-click to rename, press Delete to delete.",

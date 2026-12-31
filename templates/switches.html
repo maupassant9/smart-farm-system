@@ -47,7 +47,7 @@
   </aside>
 </div>
 
-{% if switches %}
+{% if switches or analogs %}
 <div class="switch-grid">
   {% for s in switches %}
   {% set pending = s.version > s.acknowledged_version %}
@@ -121,7 +121,26 @@
     <p>{{ t('switches.empty_desc') }}</p>
   </div>
 </section>
-{% endif %}
+  {% endif %}
+  {% for a in analogs %}
+  <article class="switch-card">
+    <div class="switch-top"><span class="switch-device">{{ a.device }}</span>
+      <span class="switch-state-badge">{{ t('devices.kind_analog') }}</span></div>
+    <h3 class="switch-title">{{ a.name }}</h3>
+    <p class="switch-meta">{{ t('devices.min_value') }}: {{ a.min_value }} · {{ t('devices.max_value') }}: {{ a.max_value }}</p>
+    <div class="switch-readout"><div class="switch-readout-copy">
+      <span class="switch-readout-label">{{ t('switches.actual_label') }}</span>
+      <strong>{{ a.reported if a.reported is not none else t('switches.reported_none') }}</strong>
+      <small>{{ t('switches.analog_target') }}: {{ a.desired if a.desired is not none else '—' }}</small>
+    </div></div>
+    <form class="analog-control-form" data-device="{{ a.device }}" data-name="{{ a.name }}">
+      <div class="field"><label>{{ t('switches.analog_value') }}</label>
+        <input type="number" step="any" min="{{ a.min_value }}" max="{{ a.max_value }}" required></div>
+      <button class="btn btn-primary" type="submit">{{ t('switches.send_analog') }}</button>
+    </form>
+    <p class="switch-meta">{{ t('switches.target_version',version=a.version) }} · {{ t('switches.ack_version',version=a.acknowledged_version) }}</p>
+  </article>
+  {% endfor %}
 {% endblock %}
 
 {% block scripts %}
@@ -168,7 +187,7 @@
 
   window.setInterval(() => {
     if (document.hidden) return;
-    if (document.querySelector('.switch-manage[open], .rename-form input:focus')) return;
+    if (document.querySelector('.switch-manage[open], .rename-form input:focus, .analog-control-form input:focus')) return;
     if (document.querySelector('dialog[open]')) return;
     location.reload();
   }, refreshMs);

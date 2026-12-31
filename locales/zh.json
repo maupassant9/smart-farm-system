@@ -260,7 +260,21 @@
     "delete_sensor_title": "永久删除传感器及其数据",
     "confirm_sensor_label": "输入“设备名称/传感器名称”以确认删除",
     "confirm_sensor_placeholder": "例如 ESP32-01/temperature",
-    "delete_sensor_btn": "永久删除传感器及其数据"
+    "delete_sensor_btn": "永久删除传感器及其数据",
+    "device_type": "设备类型",
+    "type_input": "输入型设备",
+    "type_output": "输出型设备",
+    "type_mixed": "输入输出混合型设备",
+    "add_component": "添加功能组件",
+    "component_type": "组件类型",
+    "component_name": "组件名称",
+    "kind_sensor": "传感器",
+    "kind_switch": "开关输出",
+    "kind_analog": "模拟输出",
+    "min_value": "最小值",
+    "max_value": "最大值",
+    "delete_component": "删除功能组件",
+    "confirm_component": "输入“设备名称/组件名称”确认删除"
   },
   "switches": {
     "eyebrow": "运营中心 · REMOTE CONTROL",
@@ -301,7 +315,10 @@
     "rename": "重命名",
     "delete": "删除开关",
     "empty_title": "尚未注册开关",
-    "empty_desc": "使用上方“添加开关”表单注册第一个控制点，然后就可以在这里远程切换设备状态。"
+    "empty_desc": "使用上方“添加开关”表单注册第一个控制点，然后就可以在这里远程切换设备状态。",
+    "analog_value": "模拟输出值",
+    "analog_target": "目标值",
+    "send_analog": "发送模拟量"
   },
   "map": {
     "eyebrow": "数据与资产 · FARM MAP",
@@ -393,7 +410,12 @@
     "unknown_action": "未知操作",
     "delete_confirm_mismatch": "删除确认名称不匹配",
     "switch_name_length": "名称长度应为 1～64 个字符",
-    "switch_name_exists": "目标名称已存在"
+    "switch_name_exists": "目标名称已存在",
+    "device_type_invalid": "请选择有效的设备类型",
+    "device_type_forbidden": "此设备类型不允许该组件",
+    "analog_invalid": "模拟值必须是有限数字",
+    "analog_range_invalid": "最小值必须小于最大值",
+    "analog_out_of_range": "模拟值超出允许范围"
   },
   "client": {
     "shell": {
@@ -483,11 +505,13 @@
       "no_sensors_for_device": "该设备暂无传感器",
       "select_device_first": "请先选择设备",
       "mismatch_alert": "确认名称不匹配，未删除任何数据。",
-      "delete_confirm": "此操作将永久删除 {target} 对应的全部测量记录，确定继续吗？"
+      "delete_confirm": "此操作将永久删除 {target} 对应的全部测量记录，确定继续吗？",
+      "invalid_component": "设备类型或模拟值范围无效"
     },
     "switches": {
       "control_failed": "控制请求失败：{message}",
-      "delete_confirm": "确认删除此开关注册信息？"
+      "delete_confirm": "确认删除此开关注册信息？",
+      "analog_out_of_range": "模拟值超出允许范围"
     },
     "map": {
       "hint_idle": "默认状态下，单击选中地块、按住拖动可平移；双击可改名，按 Delete 可删除。",

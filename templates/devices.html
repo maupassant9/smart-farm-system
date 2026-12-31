@@ -64,25 +64,26 @@
         </div>
         <button class="btn btn-primary" type="submit">{{ t('devices.register_device') }}</button>
       </form>
-      <form method="post" action="{{ url_for('manage_registry') }}" class="action-form">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-        <input type="hidden" name="action" value="add_sensor">
-        <h3><span class="form-index">02</span>{{ t('devices.add_sensor') }}</h3>
-        <div class="field">
-          <label for="sensor-device">{{ t('devices.choose_device') }}</label>
-          <select id="sensor-device" name="device" required>
-            <option value="">{{ t('common.select') }}</option>
-            {% for device in devices %}
-            <option value="{{ device }}">{{ device }}</option>
-            {% endfor %}
-          </select>
-        </div>
-        <div class="field">
-          <label for="sensor-name">{{ t('devices.sensor_name') }}</label>
-          <input id="sensor-name" name="sensor" maxlength="64" placeholder="{{ t('devices.sensor_placeholder') }}" required>
-        </div>
-        <button class="btn btn-primary" type="submit">{{ t('devices.register_sensor') }}</button>
-      </form>
+        <form method="post" action="{{ url_for('manage_registry') }}" class="action-form" id="component-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="action" value="add_sensor">
+          <h3><span class="form-index">02</span>{{ t('devices.add_component') }}</h3>
+          <div class="field"><label for="component-device">{{ t('devices.choose_device') }}</label>
+            <select id="component-device" name="device" required><option value="">{{ t('common.select') }}</option>
+              {% for device in devices %}<option value="{{ device }}" data-type="{{ device_types[device] }}">{{ device }}</option>{% endfor %}
+            </select></div>
+          <div class="field"><label for="component-kind">{{ t('devices.component_type') }}</label>
+            <select id="component-kind" required>
+              <option value="sensor">{{ t('devices.kind_sensor') }}</option>
+              <option value="switch">{{ t('devices.kind_switch') }}</option>
+              <option value="analog">{{ t('devices.kind_analog') }}</option>
+            </select></div>
+          <div class="field"><label for="component-name">{{ t('devices.component_name') }}</label>
+            <input id="component-name" name="sensor" maxlength="64" required></div>
+          <div class="field" id="analog-min-field" hidden><label for="analog-min">{{ t('devices.min_value') }}</label><input id="analog-min" type="number" step="any" name="min_value"></div>
+          <div class="field" id="analog-max-field" hidden><label for="analog-max">{{ t('devices.max_value') }}</label><input id="analog-max" type="number" step="any" name="max_value"></div>
+          <button class="btn btn-primary" type="submit">{{ t('devices.add_component') }}</button>
+        </form>
     </div>
   </section>
 
@@ -143,30 +144,7 @@
   </section>
 </div>
 
-  <section class="panel action-panel" aria-labelledby="addSwitchTitle">
-    <header class="panel-head">
-      <div>
-        <h2 id="addSwitchTitle">{{ t('switches.add_title') }}</h2>
-        <p>{{ t('switches.add_desc') }}</p>
-      </div>
-    </header>
-    <form class="action-form" method="post" action="{{ url_for('switches_manage') }}">
-      <input type="hidden" name="csrf_token" value="{{ session.get('csrf_token', '') }}">
-      <input type="hidden" name="action" value="add">
-      <div class="field">
-        <label for="add-switch-device">{{ t('switches.device_name') }}</label>
-        <input id="add-switch-device" name="device" placeholder="{{ t('switches.device_placeholder') }}" required maxlength="64">
-      </div>
-      <div class="field">
-        <label for="add-switch-name">{{ t('switches.switch_name') }}</label>
-        <input id="add-switch-name" name="name" placeholder="{{ t('switches.switch_name_placeholder') }}" required maxlength="64">
-      </div>
-      <button class="btn btn-primary" type="submit">
-        <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
-        {{ t('switches.register') }}
-      </button>
-    </form>
-  </section>
+
 <section class="panel registry-panel" aria-labelledby="registryTitle">
   <header class="panel-head">
     <div>
@@ -252,45 +230,21 @@
         <button class="btn btn-danger" type="submit">{{ t('devices.delete_device_btn') }}</button>
       </form>
 
-      <form method="post" action="{{ url_for('manage_registry') }}" class="danger-form delete-form" data-kind="sensor">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-        <input type="hidden" name="action" value="delete_sensor">
-        <h3>{{ t('devices.delete_sensor_title') }}</h3>
-        <div class="field">
-          <label for="delete-sensor-device">{{ t('common.device') }}</label>
-          <select id="delete-sensor-device" name="device" required>
-            <option value="">{{ t('common.select_device') }}</option>
-            {% for device in devices %}
-            <option value="{{ device }}">{{ device }}</option>
-            {% endfor %}
-          </select>
-        </div>
-        <div class="field">
-          <label for="delete-sensor">{{ t('common.sensor') }}</label>
-          <select id="delete-sensor" name="sensor" required>
-            <option value="">{{ t('common.select_device_first') }}</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="delete-sensor-confirm">{{ t('devices.confirm_sensor_label') }}</label>
-          <input id="delete-sensor-confirm" name="confirmation" autocomplete="off" required placeholder="{{ t('devices.confirm_sensor_placeholder') }}">
-        </div>
-        <button class="btn btn-danger" type="submit">{{ t('devices.delete_sensor_btn') }}</button>
-      </form>
-      <form class="danger-form" method="post" action="{{ url_for('switches_manage') }}" onsubmit='return confirm({{ t('client.switches.delete_confirm')|tojson }})'>
-        <input type="hidden" name="csrf_token" value="{{ session.get('csrf_token', '') }}">
-        <input type="hidden" name="action" value="delete">
-        <h3>{{ t('switches.delete') }}</h3>
-        <div class="field">
-          <label for="delete-switch-device">{{ t('switches.device_name') }}</label>
-          <input id="delete-switch-device" name="device" placeholder="{{ t('switches.device_placeholder') }}" required maxlength="64">
-        </div>
-        <div class="field">
-          <label for="delete-switch-name">{{ t('switches.switch_name') }}</label>
-          <input id="delete-switch-name" name="name" placeholder="{{ t('switches.switch_name_placeholder') }}" required maxlength="64">
-        </div>
-        <button class="btn btn-danger" type="submit">{{ t('switches.delete') }}</button>
-      </form>
+        <form method="post" action="{{ url_for('manage_registry') }}" class="danger-form" id="delete-component-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="action" value="delete_sensor">
+          <h3>{{ t('devices.delete_component') }}</h3>
+          <div class="field"><label for="delete-component-device">{{ t('common.device') }}</label>
+            <select id="delete-component-device" name="device" required><option value="">{{ t('common.select') }}</option>
+            {% for device in devices %}<option value="{{ device }}">{{ device }}</option>{% endfor %}</select></div>
+          <div class="field"><label for="delete-component-kind">{{ t('devices.component_type') }}</label>
+            <select id="delete-component-kind"><option value="sensor">{{ t('devices.kind_sensor') }}</option><option value="switch">{{ t('devices.kind_switch') }}</option><option value="analog">{{ t('devices.kind_analog') }}</option></select></div>
+          <div class="field"><label for="delete-component-name">{{ t('devices.component_name') }}</label>
+            <input id="delete-component-name" name="sensor" maxlength="64" required></div>
+          <div class="field"><label for="delete-component-confirm">{{ t('devices.confirm_component') }}</label>
+            <input id="delete-component-confirm" name="confirmation" required autocomplete="off"></div>
+          <button class="btn btn-danger" type="submit">{{ t('devices.delete_component') }}</button>
+        </form>
     </div>
   </div>
 </details>
@@ -348,6 +302,54 @@
       }
     });
   });
+    const deviceTypes = {{ device_types|tojson }};
+    const componentForm = document.getElementById('component-form');
+    const componentDevice = document.getElementById('component-device');
+    const componentKind = document.getElementById('component-kind');
+    const componentName = document.getElementById('component-name');
+    const minimum = document.getElementById('analog-min');
+    const maximum = document.getElementById('analog-max');
+    const componentAction = componentForm.elements.namedItem('action');
+    const componentCsrf = componentForm.elements.namedItem('csrf_token').value;
+    function updateComponent() {
+      const type = deviceTypes[componentDevice.value];
+      for (const option of componentKind.options) {
+        option.disabled = option.value === 'sensor' ? !['input','mixed'].includes(type) : !['output','mixed'].includes(type);
+      }
+      if (componentKind.selectedOptions[0].disabled) componentKind.value = type === 'output' ? 'switch' : 'sensor';
+      const analog = componentKind.value === 'analog';
+      minimum.parentElement.hidden = maximum.parentElement.hidden = !analog;
+      minimum.required = maximum.required = analog;
+      componentName.name = componentKind.value === 'sensor' ? 'sensor' : 'name';
+      componentAction.value = componentKind.value === 'sensor' ? 'add_sensor' : 'add';
+      componentForm.action = componentKind.value === 'sensor' ? {{ url_for('manage_registry')|tojson }} :
+        (analog ? {{ url_for('analogs_manage')|tojson }} : {{ url_for('switches_manage')|tojson }});
+    }
+    componentDevice.addEventListener('change', updateComponent);
+    componentKind.addEventListener('change', updateComponent);
+    componentForm.addEventListener('submit', (event) => {
+      if (!deviceTypes[componentDevice.value] || componentKind.selectedOptions[0].disabled ||
+          (componentKind.value === 'analog' && !(Number.isFinite(minimum.valueAsNumber) && Number.isFinite(maximum.valueAsNumber) && minimum.valueAsNumber < maximum.valueAsNumber))) {
+        event.preventDefault(); alert(tr('devices.invalid_component'));
+      }
+    });
+    updateComponent();
+    const deleteForm = document.getElementById('delete-component-form');
+    const deleteKind = document.getElementById('delete-component-kind');
+    const deleteName = document.getElementById('delete-component-name');
+    function updateDeleteKind() {
+      const kind = deleteKind.value;
+      deleteName.name = kind === 'sensor' ? 'sensor' : 'name';
+      deleteForm.elements.namedItem('action').value = kind === 'sensor' ? 'delete_sensor' : 'delete';
+      deleteForm.action = kind === 'sensor' ? {{ url_for('manage_registry')|tojson }} :
+        (kind === 'analog' ? {{ url_for('analogs_manage')|tojson }} : {{ url_for('switches_manage')|tojson }});
+    }
+    deleteKind.addEventListener('change', updateDeleteKind);
+    deleteForm.addEventListener('submit', (event) => {
+      const expected = deleteForm.elements.namedItem('device').value + '/' + deleteName.value;
+      if (deleteForm.elements.namedItem('confirmation').value !== expected || !confirm(tr('devices.delete_confirm', {target:expected}))) event.preventDefault();
+    });
+    updateDeleteKind();
 })();
 </script>
 {% endblock %}

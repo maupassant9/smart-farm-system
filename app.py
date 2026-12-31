@@ -86,7 +86,7 @@ def set_language():
 
 @app.before_request
 def require_login():
-    if request.endpoint in {"login", "upload", "health", "static", "device_switch_commands", "device_switch_ack", "set_language"}:
+    if request.endpoint in {"login", "upload", "health", "static", "device_switch_commands", "device_switch_ack", "device_analog_commands", "device_analog_ack", "set_language"}:
         return None
     if not session.get("logged_in"):
         if request.path.startswith("/api/"):
@@ -286,6 +286,20 @@ with sqlite3.connect(DB_PATH) as _db:
 
 
 
+def migrate_device_types():
+    """Idempotent classification of existing devices, preserving registrations."""
+    with sqlite3.connect(DB_PATH, timeout=30) as db:
+        columns = {r[1] for r in db.execute("PRAGMA table_info(registered_devices)")}
+        if 'device_type' not in columns:
+            db.execute("ALTER TABLE registered_devices ADD COLUMN device_type TEXT")
+        db.execute("INSERT OR IGNORE INTO registered_devices(name) SELECT DISTINCT device FROM registered_switches")
+        db.execute("""UPDATE registered_devices SET device_type = CASE
+            WHEN EXISTS(SELECT 1 FROM sensor_registry s WHERE s.device=registered_devices.name)
+             AND EXISTS(SELECT 1 FROM registered_switches w WHERE w.device=registered_devices.name) THEN 'mixed'
+            WHEN EXISTS(SELECT 1 FROM registered_switches w WHERE w.device=registered_devices.name) THEN 'output'
+            ELSE 'input' END WHERE device_type IS NULL OR device_type NOT IN ('input','output','mixed')""")
+migrate_device_types()
+
 def migrate_to_single_table():
     """Idempotently import historical per-sensor tables, if any, into readings."""
     with sqlite3.connect(DB_PATH,timeout=30) as db:
@@ -457,16 +471,20 @@ def valid_registry_name(name):
     return name
 
 
-def registry_change(db,action,device,sensor="",new_name=""):
+def registry_change(db,action,device,sensor="",new_name="",device_type=""):
     device=valid_registry_name(device)
     if action in ("add_sensor","rename_sensor","delete_sensor"):sensor=valid_registry_name(sensor)
     if action in ("rename_device","rename_sensor"):new_name=valid_registry_name(new_name)
     db.execute("BEGIN IMMEDIATE")
     try:
         if action=="add_device":
-            db.execute("INSERT INTO registered_devices(name) VALUES(?)",(device,))
+            if device_type not in ('input','output','mixed'):
+                raise ValueError(t('messages.device_type_invalid'))
+            db.execute("INSERT INTO registered_devices(name,device_type) VALUES(?,?)",(device,device_type))
         elif action=="add_sensor":
             if not db.execute("SELECT 1 FROM registered_devices WHERE name=?",(device,)).fetchone():raise ValueError(t("messages.register_device_first"))
+            if db.execute("SELECT device_type FROM registered_devices WHERE name=?",(device,)).fetchone()[0] not in ('input','mixed'):
+                raise ValueError(t('messages.device_type_forbidden'))
             ensure_sensor_table(db,device,sensor)
         elif action=="rename_device":
             if device==new_name:raise ValueError(t("messages.same_name"))
@@ -475,6 +493,8 @@ def registry_change(db,action,device,sensor="",new_name=""):
             db.execute("UPDATE registered_devices SET name=? WHERE name=?",(new_name,device))
             db.execute("UPDATE readings SET device=? WHERE device=?",(new_name,device))
             db.execute("UPDATE sensor_registry SET device=? WHERE device=?",(new_name,device))
+            db.execute("UPDATE registered_switches SET device=? WHERE device=?",(new_name,device))
+            db.execute("UPDATE registered_analogs SET device=? WHERE device=?",(new_name,device))
         elif action=="rename_sensor":
             if sensor==new_name:raise ValueError(t("messages.same_name"))
             if not db.execute("SELECT 1 FROM sensor_registry WHERE device=? AND sensor=?",(device,sensor)).fetchone():raise ValueError(t("messages.sensor_not_found"))
@@ -489,6 +509,8 @@ def registry_change(db,action,device,sensor="",new_name=""):
             if not db.execute("SELECT 1 FROM registered_devices WHERE name=?",(device,)).fetchone():raise ValueError(t("messages.device_not_found"))
             db.execute("DELETE FROM readings WHERE device=?",(device,))
             db.execute("DELETE FROM sensor_registry WHERE device=?",(device,))
+            db.execute("DELETE FROM registered_switches WHERE device=?",(device,))
+            db.execute("DELETE FROM registered_analogs WHERE device=?",(device,))
             db.execute("DELETE FROM registered_devices WHERE name=?",(device,))
         else:raise ValueError(t("messages.unknown_action"))
         db.commit()
@@ -522,12 +544,13 @@ def manage_registry():
             registry_change(db, request.form.get("action", ""),
                             request.form.get("device", ""),
                             request.form.get("sensor", ""),
-                            request.form.get("new_name", ""))
+                            request.form.get("new_name", ""),request.form.get("device_type", ""))
             return redirect(url_for("manage_registry", message=t("devices.saved_short")))
         except (ValueError, sqlite3.IntegrityError, sqlite3.OperationalError) as exc:
             error = str(exc)
     devices = [r["name"] for r in db.execute("SELECT name FROM registered_devices ORDER BY name")]
-    return render_template("devices.html", devices=devices, registry=sensor_catalog(db),
+    device_types = {r['name']:r['device_type'] for r in db.execute("SELECT name,device_type FROM registered_devices")}
+    return render_template("devices.html", devices=devices, device_types=device_types, registry=sensor_catalog(db),
                            csrf_token=session["csrf_token"], message=message, error=error)
 
 if __name__ == "__main__":

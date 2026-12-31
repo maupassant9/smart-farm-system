@@ -260,7 +260,21 @@
     "delete_sensor_title": "Excluir sensor e dados permanentemente",
     "confirm_sensor_label": "Digite “nome do dispositivo/nome do sensor” para confirmar a exclusão",
     "confirm_sensor_placeholder": "ex.: ESP32-01/temperature",
-    "delete_sensor_btn": "Excluir sensor e dados permanentemente"
+    "delete_sensor_btn": "Excluir sensor e dados permanentemente",
+    "device_type": "Tipo de dispositivo",
+    "type_input": "Dispositivo de entrada",
+    "type_output": "Dispositivo de saída",
+    "type_mixed": "Dispositivo de entrada e saída",
+    "add_component": "Adicionar componente",
+    "component_type": "Tipo de componente",
+    "component_name": "Nome do componente",
+    "kind_sensor": "Sensor",
+    "kind_switch": "Saída digital",
+    "kind_analog": "Saída analógica",
+    "min_value": "Mínimo",
+    "max_value": "Máximo",
+    "delete_component": "Excluir componente",
+    "confirm_component": "Digite dispositivo/componente para confirmar"
   },
   "switches": {
     "eyebrow": "Operações · CONTROLE REMOTO",
@@ -301,7 +315,10 @@
     "rename": "Renomear",
     "delete": "Excluir interruptor",
     "empty_title": "Nenhum interruptor registrado ainda",
-    "empty_desc": "Use o formulário “Adicionar interruptor” acima para registrar o primeiro ponto de controle e depois altere os estados dos dispositivos remotamente aqui."
+    "empty_desc": "Use o formulário “Adicionar interruptor” acima para registrar o primeiro ponto de controle e depois altere os estados dos dispositivos remotamente aqui.",
+    "analog_value": "Valor analógico",
+    "analog_target": "Valor desejado",
+    "send_analog": "Enviar valor analógico"
   },
   "map": {
     "eyebrow": "Dados e Ativos · MAPA DA FAZENDA",
@@ -393,7 +410,12 @@
     "unknown_action": "Ação desconhecida",
     "delete_confirm_mismatch": "O nome informado para confirmação da exclusão não corresponde",
     "switch_name_length": "O nome deve ter de 1 a 64 caracteres",
-    "switch_name_exists": "Esse nome desejado já está em uso"
+    "switch_name_exists": "Esse nome desejado já está em uso",
+    "device_type_invalid": "Selecione um tipo válido",
+    "device_type_forbidden": "Componente não permitido para este tipo",
+    "analog_invalid": "O valor deve ser um número finito",
+    "analog_range_invalid": "O mínimo deve ser menor que o máximo",
+    "analog_out_of_range": "Valor fora do intervalo permitido"
   },
   "client": {
     "shell": {
@@ -483,11 +505,13 @@
       "no_sensors_for_device": "Este dispositivo não tem sensores",
       "select_device_first": "Selecione um dispositivo primeiro",
       "mismatch_alert": "Os nomes de confirmação não coincidem. Nenhum dado foi excluído.",
-      "delete_confirm": "Esta ação excluirá permanentemente todos os registros de medição de {target}. Deseja continuar?"
+      "delete_confirm": "Esta ação excluirá permanentemente todos os registros de medição de {target}. Deseja continuar?",
+      "invalid_component": "Tipo de dispositivo ou intervalo inválido"
     },
     "switches": {
       "control_failed": "Falha na solicitação de controle: {message}",
-      "delete_confirm": "Excluir o registro deste interruptor?"
+      "delete_confirm": "Excluir o registro deste interruptor?",
+      "analog_out_of_range": "Valor fora do intervalo permitido"
     },
     "map": {
       "hint_idle": "Por padrão, clique para selecionar um talhão ou mantenha pressionado e arraste para mover a visualização; clique duas vezes para renomear e pressione Delete para excluir.",
