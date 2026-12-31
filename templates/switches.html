@@ -129,11 +129,9 @@
       <small>{{ t('switches.analog_target') }}: {{ a.desired if a.desired is not none else '—' }}</small>
     </div></div>
     <form class="analog-control-form" data-device="{{ a.device }}" data-name="{{ a.name }}">
-      <div class="segmented-control" role="group">
-        <label for="analog-{{ loop.index }}">{{ t('switches.analog_value') }}</label>
-        <input id="analog-{{ loop.index }}" type="number" step="any" min="{{ a.min_value }}" max="{{ a.max_value }}" required>
-        <button class="btn btn-primary" type="submit">{{ t('switches.send_analog') }}</button>
-      </div>
+      <div class="field"><label>{{ t('switches.analog_value') }}</label>
+        <input type="number" step="any" min="{{ a.min_value }}" max="{{ a.max_value }}" required></div>
+      <button class="btn btn-primary" type="submit">{{ t('switches.send_analog') }}</button>
     </form>
     <p class="switch-meta">{{ t('switches.target_version',version=a.version) }} · {{ t('switches.ack_version',version=a.acknowledged_version) }}</p>
   </article>
