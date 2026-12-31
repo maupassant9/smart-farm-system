@@ -38,30 +38,6 @@
 </div>
 
 <div class="switch-intro-grid">
-  <section class="panel add-switch-panel" aria-labelledby="addSwitchTitle">
-    <header class="panel-head">
-      <div>
-        <h2 id="addSwitchTitle">{{ t('switches.add_title') }}</h2>
-        <p>{{ t('switches.add_desc') }}</p>
-      </div>
-    </header>
-    <form class="add-switch-form" method="post" action="{{ url_for('switches_manage') }}">
-      <input type="hidden" name="csrf_token" value="{{ session.get('csrf_token', '') }}">
-      <input type="hidden" name="action" value="add">
-      <div class="field">
-        <label for="add-switch-device">{{ t('switches.device_name') }}</label>
-        <input id="add-switch-device" name="device" placeholder="{{ t('switches.device_placeholder') }}" required maxlength="64">
-      </div>
-      <div class="field">
-        <label for="add-switch-name">{{ t('switches.switch_name') }}</label>
-        <input id="add-switch-name" name="name" placeholder="{{ t('switches.switch_name_placeholder') }}" required maxlength="64">
-      </div>
-      <button class="btn btn-primary" type="submit">
-        <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
-        {{ t('switches.register') }}
-      </button>
-    </form>
-  </section>
   <aside class="panel control-note">
     <span class="control-note-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg></span>
     <div>
@@ -132,16 +108,6 @@
           <input name="new_name" placeholder="{{ t('switches.new_name_placeholder') }}" aria-label="{{ t('switches.new_name_aria') }}" required maxlength="64">
           <button class="btn btn-secondary btn-sm" type="submit">{{ t('switches.rename') }}</button>
         </form>
-        <form class="delete-form" method="post" action="{{ url_for('switches_manage') }}" onsubmit='return confirm({{ t('client.switches.delete_confirm')|tojson }})'>
-          <input type="hidden" name="csrf_token" value="{{ session.get('csrf_token', '') }}">
-          <input type="hidden" name="action" value="delete">
-          <input type="hidden" name="device" value="{{ s.device }}">
-          <input type="hidden" name="name" value="{{ s.name }}">
-          <button class="btn btn-danger-soft btn-sm" type="submit">
-            <svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg>
-            {{ t('switches.delete') }}
-          </button>
-        </form>
       </div>
     </details>
   </article>
@@ -202,7 +168,7 @@
 
   window.setInterval(() => {
     if (document.hidden) return;
-    if (document.querySelector('.switch-manage[open], .add-switch-form input:focus, .rename-form input:focus')) return;
+    if (document.querySelector('.switch-manage[open], .rename-form input:focus')) return;
     if (document.querySelector('dialog[open]')) return;
     location.reload();
   }, refreshMs);

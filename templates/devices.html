@@ -143,6 +143,30 @@
   </section>
 </div>
 
+  <section class="panel action-panel" aria-labelledby="addSwitchTitle">
+    <header class="panel-head">
+      <div>
+        <h2 id="addSwitchTitle">{{ t('switches.add_title') }}</h2>
+        <p>{{ t('switches.add_desc') }}</p>
+      </div>
+    </header>
+    <form class="action-form" method="post" action="{{ url_for('switches_manage') }}">
+      <input type="hidden" name="csrf_token" value="{{ session.get('csrf_token', '') }}">
+      <input type="hidden" name="action" value="add">
+      <div class="field">
+        <label for="add-switch-device">{{ t('switches.device_name') }}</label>
+        <input id="add-switch-device" name="device" placeholder="{{ t('switches.device_placeholder') }}" required maxlength="64">
+      </div>
+      <div class="field">
+        <label for="add-switch-name">{{ t('switches.switch_name') }}</label>
+        <input id="add-switch-name" name="name" placeholder="{{ t('switches.switch_name_placeholder') }}" required maxlength="64">
+      </div>
+      <button class="btn btn-primary" type="submit">
+        <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+        {{ t('switches.register') }}
+      </button>
+    </form>
+  </section>
 <section class="panel registry-panel" aria-labelledby="registryTitle">
   <header class="panel-head">
     <div>
@@ -252,6 +276,20 @@
           <input id="delete-sensor-confirm" name="confirmation" autocomplete="off" required placeholder="{{ t('devices.confirm_sensor_placeholder') }}">
         </div>
         <button class="btn btn-danger" type="submit">{{ t('devices.delete_sensor_btn') }}</button>
+      </form>
+      <form class="danger-form" method="post" action="{{ url_for('switches_manage') }}" onsubmit='return confirm({{ t('client.switches.delete_confirm')|tojson }})'>
+        <input type="hidden" name="csrf_token" value="{{ session.get('csrf_token', '') }}">
+        <input type="hidden" name="action" value="delete">
+        <h3>{{ t('switches.delete') }}</h3>
+        <div class="field">
+          <label for="delete-switch-device">{{ t('switches.device_name') }}</label>
+          <input id="delete-switch-device" name="device" placeholder="{{ t('switches.device_placeholder') }}" required maxlength="64">
+        </div>
+        <div class="field">
+          <label for="delete-switch-name">{{ t('switches.switch_name') }}</label>
+          <input id="delete-switch-name" name="name" placeholder="{{ t('switches.switch_name_placeholder') }}" required maxlength="64">
+        </div>
+        <button class="btn btn-danger" type="submit">{{ t('switches.delete') }}</button>
       </form>
     </div>
   </div>
