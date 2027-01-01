@@ -161,6 +161,40 @@
     control(button.dataset.device, button.dataset.name, button.dataset.state === 'true');
   });
 
+  document.querySelectorAll('.analog-control-form').forEach((form) => {
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const input = form.querySelector('input[type="number"]');
+      const button = form.querySelector('button[type="submit"]');
+      const value = input.valueAsNumber;
+      if (!Number.isFinite(value)) {
+        input.reportValidity();
+        return;
+      }
+
+      button.disabled = true;
+      try {
+        const response = await fetch('/api/analogs/control', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+          body: JSON.stringify({ device: form.dataset.device, name: form.dataset.name, value })
+        });
+        if (!response.ok) {
+          let detail = '';
+          try { detail = (await response.text()).slice(0, 120); } catch (error) { detail = ''; }
+          throw new Error('HTTP ' + response.status + (detail ? ' · ' + detail : ''));
+        }
+        location.reload();
+      } catch (error) {
+        button.disabled = false;
+        const message = tr('switches.control_failed', { message: error.message });
+        if (window.FarmUI) window.FarmUI.toast(message, 'error');
+        else alert(message);
+      }
+    });
+  });
+
   const refreshNow = document.getElementById('refreshNow');
   if (refreshNow) refreshNow.addEventListener('click', () => location.reload());
 
