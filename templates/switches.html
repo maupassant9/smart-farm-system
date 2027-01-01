@@ -92,9 +92,18 @@
   </article>
   {% endfor %}
   {% for a in analogs %}
+  {% set analog_pending = a.version > a.acknowledged_version %}
+  {% set analog_mismatch = (not analog_pending) and (a.reported is not none) and (a.reported != a.desired) %}
   <article class="switch-card">
     <div class="switch-top"><span class="switch-device">{{ a.device }}</span>
-      <span class="switch-state-badge">{{ t('devices.kind_analog') }}</span></div>
+      {% if analog_pending %}
+      <span class="switch-state-badge is-pending">{{ t('switches.badge_pending') }}</span>
+      {% elif analog_mismatch %}
+      <span class="switch-state-badge is-pending">{{ t('switches.badge_sync') }}</span>
+      {% else %}
+      <span class="switch-state-badge">{{ t('switches.badge_confirmed') }}</span>
+      {% endif %}
+    </div>
     <h3 class="switch-title">{{ a.name }}</h3>
     <p class="switch-meta">{{ t('devices.min_value') }}: {{ a.min_value }} · {{ t('devices.max_value') }}: {{ a.max_value }}</p>
     <div class="switch-readout"><div class="switch-readout-copy">
