@@ -342,11 +342,6 @@
     }
   }
 
-  if (renameDevice && renameSensor) {
-    renameDevice.addEventListener('change', () => {
-      fillSensorSelect(renameSensor, renameDevice.value, tr('devices.choose_sensor'), renameDevice.value ? tr('devices.no_sensors_for_device') : tr('devices.select_device_first'));
-    });
-  }
   if (deleteDevice && deleteSensor) {
     deleteDevice.addEventListener('change', () => {
       fillSensorSelect(deleteSensor, deleteDevice.value, tr('devices.choose_sensor'), deleteDevice.value ? tr('devices.no_sensors_for_device') : tr('devices.select_device_first'));
