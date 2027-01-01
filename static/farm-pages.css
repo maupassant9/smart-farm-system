@@ -774,7 +774,7 @@
 .control-note-icon .icon { width: 18px; height: 18px; }
 .control-note h2 { margin: 1px 0 4px; color: var(--ink); font-size: 14px; font-weight: 700; }
 .control-note p { margin: 0; color: var(--ink-soft); font-size: 12px; line-height: 1.75; }
-.switch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 306px), 1fr)); gap: 16px; }
+.switch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 306px), 1fr)); gap: 16px; }
 .switch-card {
   position: relative;
   display: flex;
@@ -856,6 +856,11 @@
 .rename-form { display: flex; flex-wrap: wrap; gap: 6px; }
 .rename-form input { flex: 1 1 120px; min-width: 0; min-height: 36px; padding: 7px 10px; color: var(--ink); background: #fff; border: 1px solid var(--line-strong); border-radius: 10px; font-size: 12px; outline: none; }
 .rename-form input:focus { border-color: var(--green-600); box-shadow: 0 0 0 3px rgba(42, 127, 84, .12); }
+.analog-control-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
+.analog-control-form .field-label { flex: 1 0 100%; }
+.analog-control-form input { flex: 1 1 120px; min-width: 0; min-height: 36px; padding: 7px 10px; color: var(--ink); background: #fff; border: 1px solid var(--line-strong); border-radius: 10px; font-size: 12px; outline: none; }
+.analog-control-form input:focus { border-color: var(--green-600); box-shadow: 0 0 0 3px rgba(42, 127, 84, .12); }
+.analog-control-form .btn { flex: 0 0 auto; }
 .switch-manage-body .delete-form { margin: 0; }
 .switch-manage-body .delete-form .btn { width: 100%; }
 .switch-empty { padding: 8px 0 2px; }

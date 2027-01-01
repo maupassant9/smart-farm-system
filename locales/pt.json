@@ -320,7 +320,8 @@
     "empty_title": "Nenhum componente de saída registrado ainda",
     "empty_desc": "Registre seu primeiro componente de saída no Gerenciamento de Dispositivos para controlar remotamente o estado do dispositivo aqui.",
     "analog_value": "Valor analógico",
-    "send_analog": "Enviar"
+    "send_analog": "Enviar",
+    "analog_target": "Alvo"
 },
   "map": {
     "eyebrow": "Dados e Ativos · MAPA DA FAZENDA",

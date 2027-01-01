@@ -320,7 +320,8 @@
     "empty_title": "尚未注册输出类组件",
     "empty_desc": "使用设备管理注册第一个输出类组件，然后就可以在这里远程控制设备状态。",
     "analog_value": "模拟量",
-    "send_analog": "发送"
+    "send_analog": "发送",
+    "analog_target": "目标"
 },
   "map": {
     "eyebrow": "数据与资产 · FARM MAP",

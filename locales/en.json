@@ -320,7 +320,8 @@
     "empty_title": "No output components registered yet",
     "empty_desc": "Register your first output component in Device Management, then you can remotely control the device status here.",
     "analog_value": "Analog Value",
-    "send_analog": "Send"
+    "send_analog": "Send",
+    "analog_target": "Target"
 },
   "map": {
     "eyebrow": "Data & Assets · FARM MAP",

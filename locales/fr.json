@@ -320,7 +320,8 @@
     "empty_title": "Aucun composant de sortie enregistré pour le moment",
     "empty_desc": "Enregistrez votre premier composant de sortie dans la gestion des appareils, puis contrôlez à distance l'état de l'appareil ici.",
     "analog_value": "Valeur analogique",
-    "send_analog": "Envoyer"
+    "send_analog": "Envoyer",
+    "analog_target": "Cible"
 },
   "map": {
     "eyebrow": "Données et actifs · CARTE DE LA FERME",

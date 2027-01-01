@@ -107,16 +107,6 @@
     </details>
   </article>
   {% endfor %}
-</div>
-{% else %}
-<section class="panel">
-  <div class="empty-state">
-    <span class="empty-state-icon"><svg class="icon" aria-hidden="true"><use href="#i-toggle"></use></svg></span>
-    <strong>{{ t('switches.empty_title') }}</strong>
-    <p>{{ t('switches.empty_desc') }}</p>
-  </div>
-</section>
-  {% endif %}
   {% for a in analogs %}
   <article class="switch-card">
     <div class="switch-top"><span class="switch-device">{{ a.device }}</span>
@@ -136,6 +126,16 @@
     <p class="switch-meta">{{ t('switches.target_version',version=a.version) }} · {{ t('switches.ack_version',version=a.acknowledged_version) }}</p>
   </article>
   {% endfor %}
+</div>
+{% else %}
+<section class="panel">
+  <div class="empty-state">
+    <span class="empty-state-icon"><svg class="icon" aria-hidden="true"><use href="#i-toggle"></use></svg></span>
+    <strong>{{ t('switches.empty_title') }}</strong>
+    <p>{{ t('switches.empty_desc') }}</p>
+  </div>
+</section>
+{% endif %}
 {% endblock %}
 
 {% block scripts %}
