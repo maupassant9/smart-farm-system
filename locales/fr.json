@@ -232,7 +232,7 @@
     "sensor_placeholder": "ex. : temperature",
     "register_sensor": "Enregistrer le capteur",
     "rename_title": "Gérer les noms",
-    "rename_desc": "Le renommage met également à jour les mesures, sans perte d'historique.",
+    "rename_desc": "Modifiez les noms des appareils, capteurs, interrupteurs et sorties analogiques. L'historique est conservé lorsque vous renommez un capteur.",
     "rename_device": "Renommer l'appareil",
     "old_device": "Appareil actuel",
     "new_device_name": "Nouveau nom de l'appareil",
@@ -241,6 +241,10 @@
     "old_sensor": "Capteur actuel",
     "new_sensor_name": "Nouveau nom du capteur",
     "save_sensor_name": "Enregistrer le nom du capteur",
+    "rename_component": "Renommer le composant",
+    "old_component": "Composant actuel",
+    "new_component_name": "Nouveau nom du composant",
+    "save_component_name": "Enregistrer le nom du composant",
     "registry_title": "Appareils et capteurs enregistrés",
     "registry_desc": "Les noms des appareils et des capteurs doivent correspondre à ceux envoyés par l'ESP32.",
     "registry_count": "{devices} appareils · {sensors} capteurs",
@@ -413,7 +417,8 @@
     "unknown_action": "Action inconnue",
     "delete_confirm_mismatch": "Le nom saisi pour la suppression ne correspond pas",
     "switch_name_length": "Le nom doit comporter de 1 à 64 caractères",
-    "switch_name_exists": "Ce nom cible est déjà utilisé"
+    "switch_name_exists": "Ce nom cible est déjà utilisé",
+    "analog_name_exists": "Ce nom de sortie analogique est déjà utilisé"
   },
   "client": {
     "shell": {
@@ -508,6 +513,8 @@
     "devices": {
       "choose_sensor": "Sélectionnez un capteur",
       "no_sensors_for_device": "Cet appareil n'a aucun capteur",
+      "choose_component": "Sélectionnez un composant",
+      "no_components_for_device": "Cet appareil ne possède aucun composant de ce type",
       "select_device_first": "Sélectionnez d'abord un appareil",
       "mismatch_alert": "Les noms de confirmation ne correspondent pas. Aucune donnée n'a été supprimée.",
       "delete_confirm": "Cette action supprimera définitivement toutes les mesures associées à {target}. Voulez-vous continuer ?",

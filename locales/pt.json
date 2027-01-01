@@ -232,7 +232,7 @@
     "sensor_placeholder": "ex.: temperature",
     "register_sensor": "Registrar sensor",
     "rename_title": "Gerenciar nomes",
-    "rename_desc": "Renomear também atualiza as leituras, sem perder o histórico.",
+    "rename_desc": "Altere os nomes de dispositivos, sensores, interruptores e saídas analógicas. O histórico é preservado ao renomear um sensor.",
     "rename_device": "Renomear dispositivo",
     "old_device": "Dispositivo atual",
     "new_device_name": "Novo nome do dispositivo",
@@ -241,6 +241,10 @@
     "old_sensor": "Sensor atual",
     "new_sensor_name": "Novo nome do sensor",
     "save_sensor_name": "Salvar nome do sensor",
+    "rename_component": "Renomear componente",
+    "old_component": "Componente atual",
+    "new_component_name": "Novo nome do componente",
+    "save_component_name": "Salvar nome do componente",
     "registry_title": "Dispositivos e sensores registrados",
     "registry_desc": "Os nomes de dispositivos e sensores devem corresponder ao que o ESP32 envia.",
     "registry_count": "{devices} dispositivos · {sensors} sensores",
@@ -413,7 +417,8 @@
     "unknown_action": "Ação desconhecida",
     "delete_confirm_mismatch": "O nome informado para confirmação da exclusão não corresponde",
     "switch_name_length": "O nome deve ter de 1 a 64 caracteres",
-    "switch_name_exists": "Esse nome desejado já está em uso"
+    "switch_name_exists": "Esse nome desejado já está em uso",
+    "analog_name_exists": "Esse nome de saída analógica já está em uso"
   },
   "client": {
     "shell": {
@@ -508,6 +513,8 @@
     "devices": {
       "choose_sensor": "Selecione um sensor",
       "no_sensors_for_device": "Este dispositivo não tem sensores",
+      "choose_component": "Selecione um componente",
+      "no_components_for_device": "Este dispositivo não tem componentes deste tipo",
       "select_device_first": "Selecione um dispositivo primeiro",
       "mismatch_alert": "Os nomes de confirmação não coincidem. Nenhum dado foi excluído.",
       "delete_confirm": "Esta ação excluirá permanentemente todos os registros de medição de {target}. Deseja continuar?",

@@ -89,22 +89,6 @@
       <span>{{ t('switches.ack_version', version=s.acknowledged_version) }}</span>
     </p>
 
-    <details class="switch-manage">
-      <summary>
-        <span>{{ t('switches.manage') }}</span>
-        <svg class="icon" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
-      </summary>
-      <div class="switch-manage-body">
-        <form class="rename-form" method="post" action="{{ url_for('switches_manage') }}">
-          <input type="hidden" name="csrf_token" value="{{ session.get('csrf_token', '') }}">
-          <input type="hidden" name="action" value="rename">
-          <input type="hidden" name="device" value="{{ s.device }}">
-          <input type="hidden" name="name" value="{{ s.name }}">
-          <input name="new_name" placeholder="{{ t('switches.new_name_placeholder') }}" aria-label="{{ t('switches.new_name_aria') }}" required maxlength="64">
-          <button class="btn btn-secondary btn-sm" type="submit">{{ t('switches.rename') }}</button>
-        </form>
-      </div>
-    </details>
   </article>
   {% endfor %}
   {% for a in analogs %}
@@ -182,7 +166,7 @@
 
   window.setInterval(() => {
     if (document.hidden) return;
-    if (document.querySelector('.switch-manage[open], .rename-form input:focus, .analog-control-form input:focus')) return;
+    if (document.querySelector('.analog-control-form input:focus')) return;
     if (document.querySelector('dialog[open]')) return;
     location.reload();
   }, refreshMs);

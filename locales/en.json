@@ -232,7 +232,7 @@
     "sensor_placeholder": "e.g. temperature",
     "register_sensor": "Register sensor",
     "rename_title": "Manage names",
-    "rename_desc": "Renaming also updates readings, and history is preserved.",
+    "rename_desc": "Change device, sensor, switch, and analog component names. Sensor history is preserved when a sensor is renamed.",
     "rename_device": "Rename device",
     "old_device": "Current device",
     "new_device_name": "New device name",
@@ -241,6 +241,10 @@
     "old_sensor": "Current sensor",
     "new_sensor_name": "New sensor name",
     "save_sensor_name": "Save sensor name",
+    "rename_component": "Rename component",
+    "old_component": "Current component",
+    "new_component_name": "New component name",
+    "save_component_name": "Save component name",
     "registry_title": "Registered devices & sensors",
     "registry_desc": "Device and sensor names must match what the ESP32 sends.",
     "registry_count": "{devices} devices · {sensors} sensors",
@@ -413,7 +417,8 @@
     "unknown_action": "Unknown action",
     "delete_confirm_mismatch": "The name entered for deletion does not match",
     "switch_name_length": "Name must be 1–64 characters",
-    "switch_name_exists": "That target name is already taken"
+    "switch_name_exists": "That target name is already taken",
+    "analog_name_exists": "That analog component name is already in use"
   },
   "client": {
     "shell": {
@@ -508,6 +513,8 @@
     "devices": {
       "choose_sensor": "Select a sensor",
       "no_sensors_for_device": "This device has no sensors",
+      "choose_component": "Select a component",
+      "no_components_for_device": "This device has no components of this type",
       "select_device_first": "Select a device first",
       "mismatch_alert": "The confirmation names do not match. No data was deleted.",
       "delete_confirm": "This will permanently delete all measurement records for {target}. Continue?",

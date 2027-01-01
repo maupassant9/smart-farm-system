@@ -110,7 +110,7 @@ def install_switches(app, db_path):
                 db.execute('INSERT INTO registered_switches(device,name,updated_at) VALUES(?,?,?)', (device,name,time.time()))
             elif action == 'rename':
                 new_name = text(request.form.get('new_name'))
-                if db.execute('SELECT 1 FROM registered_switches WHERE device=? AND name=?', (device,new_name)).fetchone():
+                if new_name != name and db.execute('SELECT 1 FROM registered_switches WHERE device=? AND name=?', (device,new_name)).fetchone():
                     abort(409, t('messages.switch_name_exists'))
                 cur = db.execute('UPDATE registered_switches SET name=? WHERE device=? AND name=?', (new_name,device,name))
                 if not cur.rowcount: abort(404)
@@ -118,7 +118,7 @@ def install_switches(app, db_path):
                 cur = db.execute('DELETE FROM registered_switches WHERE device=? AND name=?', (device,name))
                 if not cur.rowcount: abort(404)
             else: abort(400)
-        return redirect(url_for('switches_page' if action == 'rename' else 'manage_registry'))
+        return redirect(url_for('manage_registry'))
 
     @app.post('/api/switches/control')
     def switches_control():
@@ -177,6 +177,15 @@ def install_switches(app, db_path):
                 if request.form.get('confirmation') != device + '/' + name: abort(400,t('messages.delete_confirm_mismatch'))
                 cur = db.execute('DELETE FROM registered_analogs WHERE device=? AND name=?',(device,name))
                 if not cur.rowcount: abort(404)
+            elif action == 'rename':
+                new_name = text(request.form.get('new_name'))
+                if not db.execute('SELECT 1 FROM registered_analogs WHERE device=? AND name=?', (device,name)).fetchone():
+                    abort(404)
+                if new_name != name:
+                    if db.execute('SELECT 1 FROM registered_analogs WHERE device=? AND name=?', (device,new_name)).fetchone():
+                        abort(409, t('messages.analog_name_exists'))
+                    db.execute('UPDATE registered_analogs SET name=? WHERE device=? AND name=?',
+                               (new_name,device,name))
             else: abort(400)
         return redirect(url_for('manage_registry'))
 

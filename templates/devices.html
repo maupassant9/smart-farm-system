@@ -124,13 +124,13 @@
         </div>
         <button class="btn btn-secondary" type="submit">{{ t('devices.save_device_name') }}</button>
       </form>
-      <form method="post" action="{{ url_for('manage_registry') }}" class="action-form">
+      <form method="post" action="{{ url_for('manage_registry') }}" class="action-form" id="rename-component-form">
         <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         <input type="hidden" name="action" value="rename_sensor">
-        <h3><span class="form-index">04</span>{{ t('devices.rename_sensor') }}</h3>
+        <h3><span class="form-index">04</span>{{ t('devices.rename_component') }}</h3>
         <div class="field">
-          <label for="rename-sensor-device">{{ t('common.device') }}</label>
-          <select id="rename-sensor-device" name="device" required>
+          <label for="rename-component-device">{{ t('common.device') }}</label>
+          <select id="rename-component-device" name="device" required>
             <option value="">{{ t('common.select') }}</option>
             {% for device in devices %}
             <option value="{{ device }}">{{ device }}</option>
@@ -138,16 +138,24 @@
           </select>
         </div>
         <div class="field">
-          <label for="old-sensor">{{ t('devices.old_sensor') }}</label>
-          <select id="old-sensor" name="sensor" required>
+          <label for="rename-component-kind">{{ t('devices.component_type') }}</label>
+          <select id="rename-component-kind" required>
+            <option value="sensor">{{ t('devices.kind_sensor') }}</option>
+            <option value="switch">{{ t('devices.kind_switch') }}</option>
+            <option value="analog">{{ t('devices.kind_analog') }}</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="old-component">{{ t('devices.old_component') }}</label>
+          <select id="old-component" name="sensor" required>
             <option value="">{{ t('common.select_device_first') }}</option>
           </select>
         </div>
         <div class="field">
-          <label for="new-sensor">{{ t('devices.new_sensor_name') }}</label>
-          <input id="new-sensor" name="new_name" maxlength="64" required>
+          <label for="new-component">{{ t('devices.new_component_name') }}</label>
+          <input id="new-component" name="new_name" maxlength="64" required>
         </div>
-        <button class="btn btn-secondary" type="submit">{{ t('devices.save_sensor_name') }}</button>
+        <button class="btn btn-secondary" type="submit">{{ t('devices.save_component_name') }}</button>
       </form>
     </div>
   </section>
@@ -276,10 +284,48 @@
   'use strict';
   const tr = (key, values) => window.FarmUI.t(key, values);
   const registry = {{ registry|tojson }};
-  const renameDevice = document.getElementById('rename-sensor-device');
-  const renameSensor = document.getElementById('old-sensor');
+  const registeredSwitches = {{ registered_switches|tojson }};
+  const registeredAnalogs = {{ registered_analogs|tojson }};
+  const renameForm = document.getElementById('rename-component-form');
+  const renameDevice = document.getElementById('rename-component-device');
+  const renameKind = document.getElementById('rename-component-kind');
+  const renameComponent = document.getElementById('old-component');
   const deleteDevice = document.getElementById('delete-sensor-device');
   const deleteSensor = document.getElementById('delete-sensor');
+
+  function fillComponentSelect() {
+    const device = renameDevice.value;
+    const kind = renameKind.value;
+    const components = kind === 'sensor' ? registry :
+      (kind === 'switch' ? registeredSwitches : registeredAnalogs);
+    const matches = components
+      .filter((item) => item.device === device)
+      .map((item) => kind === 'sensor' ? item.sensor : item.name);
+    renameComponent.replaceChildren();
+    const initial = document.createElement('option');
+    initial.value = '';
+    initial.textContent = device ? (matches.length ? tr('devices.choose_component') : tr('devices.no_components_for_device')) :
+      tr('devices.select_device_first');
+    renameComponent.appendChild(initial);
+    for (const name of matches) {
+      const option = document.createElement('option');
+      option.value = name;
+      option.textContent = name;
+      renameComponent.appendChild(option);
+    }
+
+    const action = renameKind.value === 'sensor' ? 'rename_sensor' : 'rename';
+    renameForm.elements.namedItem('action').value = action;
+    renameComponent.name = renameKind.value === 'sensor' ? 'sensor' : 'name';
+    renameForm.action = renameKind.value === 'sensor' ? {{ url_for('manage_registry')|tojson }} :
+      (renameKind.value === 'analog' ? {{ url_for('analogs_manage')|tojson }} : {{ url_for('switches_manage')|tojson }});
+  }
+
+  if (renameForm && renameDevice && renameKind && renameComponent) {
+    renameDevice.addEventListener('change', fillComponentSelect);
+    renameKind.addEventListener('change', fillComponentSelect);
+    fillComponentSelect();
+  }
 
   function fillSensorSelect(select, device, placeholder, emptyText) {
     select.replaceChildren();
