@@ -36,7 +36,7 @@
   </article>
   <article class="metric-tile">
     <span class="metric-icon is-lime"><svg class="icon" aria-hidden="true"><use href="#i-activity"></use></svg></span>
-    <div class="metric-copy"><small>{{ t('devices.metric_sensors') }}</small><strong>{{ registry|length }}<em>{{ t('devices.unit_sensors') }}</em></strong></div>
+    <div class="metric-copy"><small>{{ t('devices.metric_components') }}</small><strong>{{ (registry|length) + (registered_switches|length) + (registered_analogs|length) }}<em>{{ t('devices.unit_components') }}</em></strong></div>
   </article>
   <div class="metric-rule">
     <svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>
