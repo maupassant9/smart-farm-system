@@ -24,6 +24,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+DEFAULT_URL = 'https://smart-farm-system-pgxrd0zl-maupassant9.cloady.io'
+DEFAULT_KEY = 'sf_ptrrlH2ygBAecITkeZlai3Fnd2o65Lxb'
 
 class OutputSimulatorApp:
     def __init__(self, root: tk.Tk) -> None:
@@ -51,11 +53,11 @@ class OutputSimulatorApp:
         conn_frame.pack(fill="x", padx=10, pady=6)
 
         ttk.Label(conn_frame, text="服务器地址:").grid(row=0, column=0, sticky="w", **pad)
-        self.base_url_var = tk.StringVar(value="http://127.0.0.1:8000")
+        self.base_url_var = tk.StringVar(value=DEFAULT_URL)
         ttk.Entry(conn_frame, textvariable=self.base_url_var, width=32).grid(row=0, column=1, sticky="ew", **pad)
 
         ttk.Label(conn_frame, text="API Key:").grid(row=0, column=2, sticky="w", **pad)
-        self.api_key_var = tk.StringVar(value="change-me")
+        self.api_key_var = tk.StringVar(value=DEFAULT_KEY)
         ttk.Entry(conn_frame, textvariable=self.api_key_var, width=22).grid(row=0, column=3, sticky="ew", **pad)
 
         ttk.Label(conn_frame, text="设备名 (device):").grid(row=1, column=0, sticky="w", **pad)

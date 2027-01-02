@@ -166,9 +166,13 @@ def install_switches(app, db_path):
         device = text(data.get('device')); name = text(data.get('name'))
         state = data.get('state')
         if type(state) is not bool: abort(400)
+        now = time.time()
         with connect() as db:
-            cur = db.execute('''UPDATE registered_switches SET reported=?,reported_at=?
-                                WHERE device=? AND name=?''', (int(state), time.time(), device, name))
+            cur = db.execute('''UPDATE registered_switches
+                                SET reported=?,reported_at=?,
+                                    desired=CASE WHEN version=acknowledged_version THEN ? ELSE desired END,
+                                    updated_at=CASE WHEN version=acknowledged_version THEN ? ELSE updated_at END
+                                WHERE device=? AND name=?''', (int(state), now, int(state), now, device, name))
             if not cur.rowcount: abort(404)
         return jsonify(ok=True)
 
@@ -246,10 +250,15 @@ def install_switches(app, db_path):
         data = request.get_json(silent=True) or {}
         device = text(data.get('device')); name = text(data.get('name'))
         value = finite_number(data.get('value'))
+        now = time.time()
         with connect() as db:
             row = db.execute('SELECT min_value,max_value FROM registered_analogs WHERE device=? AND name=?', (device, name)).fetchone()
             if not row: abort(404)
             if not row['min_value'] <= value <= row['max_value']: abort(400, t('messages.analog_out_of_range'))
-            db.execute('UPDATE registered_analogs SET reported=?,reported_at=? WHERE device=? AND name=?',
-                       (value, time.time(), device, name))
+            db.execute('''UPDATE registered_analogs
+                          SET reported=?,reported_at=?,
+                              desired=CASE WHEN version=acknowledged_version THEN ? ELSE desired END,
+                              updated_at=CASE WHEN version=acknowledged_version THEN ? ELSE updated_at END
+                          WHERE device=? AND name=?''',
+                       (value, now, value, now, device, name))
         return jsonify(ok=True)
