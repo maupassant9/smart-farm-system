@@ -159,6 +159,19 @@ def install_switches(app, db_path):
                           WHERE device=? AND name=?''', (int(state),time.time(),version,device,name))
         return jsonify(ok=True)
 
+    @app.post('/api/device/switches/report')
+    def device_switch_report():
+        device_auth()
+        data = request.get_json(silent=True) or {}
+        device = text(data.get('device')); name = text(data.get('name'))
+        state = data.get('state')
+        if type(state) is not bool: abort(400)
+        with connect() as db:
+            cur = db.execute('''UPDATE registered_switches SET reported=?,reported_at=?
+                                WHERE device=? AND name=?''', (int(state), time.time(), device, name))
+            if not cur.rowcount: abort(404)
+        return jsonify(ok=True)
+
     @app.post('/analogs/manage')
     def analogs_manage():
         admin(); csrf()
@@ -225,4 +238,18 @@ def install_switches(app, db_path):
             if not row['min_value'] <= value <= row['max_value']: abort(400,t('messages.analog_out_of_range'))
             db.execute('UPDATE registered_analogs SET reported=?,reported_at=?,acknowledged_version=? WHERE device=? AND name=?',
                        (value,time.time(),version,device,name))
+        return jsonify(ok=True)
+
+    @app.post('/api/device/analogs/report')
+    def device_analog_report():
+        device_auth()
+        data = request.get_json(silent=True) or {}
+        device = text(data.get('device')); name = text(data.get('name'))
+        value = finite_number(data.get('value'))
+        with connect() as db:
+            row = db.execute('SELECT min_value,max_value FROM registered_analogs WHERE device=? AND name=?', (device, name)).fetchone()
+            if not row: abort(404)
+            if not row['min_value'] <= value <= row['max_value']: abort(400, t('messages.analog_out_of_range'))
+            db.execute('UPDATE registered_analogs SET reported=?,reported_at=? WHERE device=? AND name=?',
+                       (value, time.time(), device, name))
         return jsonify(ok=True)

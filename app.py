@@ -86,7 +86,7 @@ def set_language():
 
 @app.before_request
 def require_login():
-    if request.endpoint in {"login", "upload", "health", "static", "device_switch_commands", "device_switch_ack", "device_analog_commands", "device_analog_ack", "set_language"}:
+    if request.endpoint in {"login", "upload", "health", "static", "device_switch_commands", "device_switch_ack", "device_switch_report", "device_analog_commands", "device_analog_ack", "device_analog_report", "set_language"}:
         return None
     if not session.get("logged_in"):
         if request.path.startswith("/api/"):
