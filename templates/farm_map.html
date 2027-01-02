@@ -93,6 +93,10 @@
           <option value="">{{ t('map.select_device') }}</option>
         </select>
       </label>
+      <label class="device-picker" for="zoneColor">
+        <span>{{ t('map.zone_color') }}</span>
+        <input type="color" id="zoneColor" value="#1a774e">
+      </label>
       <button id="finishPolygon" class="btn btn-primary btn-block" type="button" hidden>
         <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
         {{ t('map.finish_polygon') }}
@@ -111,10 +115,14 @@
       <p id="selectionEmpty" class="selection-empty">{{ t('map.selection_empty') }}</p>
       <div id="selectionContent" hidden>
         <div class="selected-zone-head">
-          <span class="selected-zone-swatch" aria-hidden="true"></span>
+          <span class="selected-zone-swatch" id="selectedZoneSwatch" aria-hidden="true"></span>
           <strong id="selectedZoneName"></strong>
         </div>
         <p class="selected-zone-meta" id="selectedZoneMeta"></p>
+        <label class="device-picker" for="selectedZoneColor">
+          <span>{{ t('map.zone_color') }}</span>
+          <input type="color" id="selectedZoneColor" value="#1a774e">
+        </label>
         <div class="selection-actions">
           <button class="btn btn-secondary btn-sm" type="button" id="renameZoneBtn">
             <svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg>{{ t('map.rename') }}
@@ -174,6 +182,9 @@
   const modeSelect = $('mode');
   const modeButtons = $('modeButtons');
   const deviceSelect = $('device');
+  const zoneColorInput = $('zoneColor');
+  const selectedZoneColorInput = $('selectedZoneColor');
+  const selectedZoneSwatch = $('selectedZoneSwatch');
   const noticeNode = $('notice');
   const stageEmpty = $('stageEmpty');
   const uploadPanel = $('uploadPanel');
@@ -267,6 +278,19 @@
     return svg;
   }
 
+  const DEFAULT_ZONE_COLOR = '#1a774e';
+  function normalizeColor(value) {
+    const color = String(value || '').trim().toLowerCase();
+    return /^#[0-9a-f]{6}$/.test(color) ? color : DEFAULT_ZONE_COLOR;
+  }
+  function hexToRgba(hex, alpha) {
+    const clean = normalizeColor(hex).slice(1);
+    const r = parseInt(clean.slice(0, 2), 16);
+    const g = parseInt(clean.slice(2, 4), 16);
+    const b = parseInt(clean.slice(4, 6), 16);
+    return 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
+  }
+
   function parseGeometry(zone) {
     let geo = {};
     try { geo = JSON.parse(zone.geometry || '{}'); } catch (error) { geo = {}; }
@@ -344,6 +368,8 @@
     const shape = zone.shape || 'rect';
     const geo = parseGeometry(zone);
     const active = zone.id === selectedZoneId;
+    const color = normalizeColor(zone.color);
+    const fill = hexToRgba(color, 0.28);
     if (shape === 'rect') {
       const box = element('div', 'editor-zone' + (active ? ' zone-selected' : ''), zone.name);
       Object.assign(box.style, {
@@ -352,6 +378,10 @@
         width: geo.w * 100 + '%',
         height: geo.h * 100 + '%'
       });
+      if (!active) {
+        box.style.background = fill;
+        box.style.borderColor = color;
+      }
       layer.appendChild(box);
       return;
     }
@@ -373,8 +403,8 @@
       shapeNode.setAttribute('ry', (shape === 'ellipse' ? geo.ry : geo.r) * 1000);
       anchor = [geo.x, geo.y];
     }
-    shapeNode.setAttribute('fill', active ? 'rgba(255,206,92,.34)' : 'rgba(61,154,104,.28)');
-    shapeNode.setAttribute('stroke', active ? '#d27a1e' : '#19764e');
+    shapeNode.setAttribute('fill', active ? 'rgba(255,206,92,.34)' : fill);
+    shapeNode.setAttribute('stroke', active ? '#d27a1e' : color);
     shapeNode.setAttribute('stroke-width', active ? '3' : '2');
     if (active) shapeNode.setAttribute('stroke-dasharray', '14 7');
     shapeNode.setAttribute('vector-effect', 'non-scaling-stroke');
@@ -480,10 +510,14 @@
   function updateSelectionPanel() {
     const zone = data.zones.find((item) => item.id === selectedZoneId);
     if (zone) {
+      const color = normalizeColor(zone.color);
       $('selectionEmpty').hidden = true;
       $('selectionContent').hidden = false;
       $('selectedZoneName').textContent = zone.name;
       $('selectedZoneMeta').textContent = tr('map.selected_zone_meta', { shape: SHAPE_NAMES[zone.shape || 'rect'] || tr('map.shape_area') });
+      selectedZoneColorInput.value = color;
+      selectedZoneSwatch.style.background = hexToRgba(color, 0.4);
+      selectedZoneSwatch.style.borderColor = color;
     } else {
       $('selectionContent').hidden = true;
       $('selectionEmpty').hidden = false;
@@ -609,7 +643,7 @@
       return false;
     }
     try {
-      await api('/api/farm-map/zones', 'POST', Object.assign({}, payload, { name: trimmed }));
+      await api('/api/farm-map/zones', 'POST', Object.assign({}, payload, { name: trimmed, color: normalizeColor(zoneColorInput.value) }));
       poly = [];
       await load();
       notice(payload.shape === 'polygon' ? tr('map.polygon_saved') : tr('map.zone_saved'));
@@ -935,9 +969,25 @@
     }
   });
 
+  async function updateZoneColor(zone, color) {
+    const normalized = normalizeColor(color);
+    try {
+      await api('/api/farm-map/zones/' + zone.id, 'PATCH', { color: normalized });
+      selectedZoneId = zone.id;
+      await load();
+      notice(tr('map.color_updated'));
+    } catch (error) {
+      notice(tr('map.color_failed', { message: error.message }), true);
+    }
+  }
+
   $('renameZoneBtn').addEventListener('click', async () => {
     const zone = data.zones.find((item) => item.id === selectedZoneId);
     if (zone) await renameZone(zone);
+  });
+  selectedZoneColorInput.addEventListener('change', async () => {
+    const zone = data.zones.find((item) => item.id === selectedZoneId);
+    if (zone) await updateZoneColor(zone, selectedZoneColorInput.value);
   });
   $('deleteZoneBtn').addEventListener('click', async () => {
     const zone = data.zones.find((item) => item.id === selectedZoneId);

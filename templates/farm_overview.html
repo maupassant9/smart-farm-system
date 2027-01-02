@@ -293,10 +293,25 @@
     ];
   }
 
+  const DEFAULT_ZONE_COLOR = '#1a774e';
+  function normalizeColor(value) {
+    const color = String(value || '').trim().toLowerCase();
+    return /^#[0-9a-f]{6}$/.test(color) ? color : DEFAULT_ZONE_COLOR;
+  }
+  function hexToRgba(hex, alpha) {
+    const clean = normalizeColor(hex).slice(1);
+    const r = parseInt(clean.slice(0, 2), 16);
+    const g = parseInt(clean.slice(2, 4), 16);
+    const b = parseInt(clean.slice(4, 6), 16);
+    return 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
+  }
+
   function drawZone(zone, layer) {
     let geometry = {};
     try { geometry = JSON.parse(zone.geometry || '{}'); } catch (error) { geometry = {}; }
     const shape = zone.shape || 'rect';
+    const color = normalizeColor(zone.color);
+    const fill = hexToRgba(color, 0.28);
     if (!Object.keys(geometry).length) geometry = zone;
 
     if (shape === 'rect') {
@@ -306,7 +321,9 @@
         left: number(geometry.x) * 100 + '%',
         top: number(geometry.y) * 100 + '%',
         width: number(geometry.w) * 100 + '%',
-        height: number(geometry.h) * 100 + '%'
+        height: number(geometry.h) * 100 + '%',
+        background: fill,
+        borderColor: color
       });
       box.textContent = zone.name;
       layer.appendChild(box);
@@ -335,8 +352,8 @@
       element.setAttribute('ry', ry * 1000);
       anchor = [number(geometry.x), number(geometry.y)];
     }
-    element.setAttribute('fill', 'rgba(61,154,104,.28)');
-    element.setAttribute('stroke', '#1a774e');
+    element.setAttribute('fill', fill);
+    element.setAttribute('stroke', color);
     element.setAttribute('stroke-width', '2');
     element.setAttribute('vector-effect', 'non-scaling-stroke');
     svg.appendChild(element);
@@ -393,6 +410,9 @@
         const swatch = document.createElement('span');
         swatch.className = 'zone-swatch';
         swatch.setAttribute('aria-hidden', 'true');
+        const zoneColor = normalizeColor(zone.color);
+        swatch.style.background = hexToRgba(zoneColor, 0.4);
+        swatch.style.borderColor = zoneColor;
         const name = document.createElement('span');
         name.textContent = zone.name;
         item.append(swatch, name);

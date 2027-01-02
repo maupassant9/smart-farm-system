@@ -401,7 +401,9 @@
     "error_move_distance": "Distance de déplacement non valide",
     "error_zone_outside": "La zone dépasse de la carte",
     "error_device_outside": "La position de l'appareil est en dehors de la carte",
-    "error_device_unregistered": "L'appareil n'est pas enregistré"
+    "error_device_unregistered": "L'appareil n'est pas enregistré",
+    "zone_color": "Couleur de la zone",
+    "error_zone_color": "Couleur de zone invalide"
   },
   "messages": {
     "login_locked_hint": "Trop d'échecs ({failures}). Compte verrouillé. Réessayez dans {remaining} secondes.",
@@ -585,7 +587,9 @@
       "select_file": "Choisir une image JPG",
       "delete_device_confirm": "Supprimer le marqueur de {device} ? Cela retire uniquement le marqueur de la carte ; l'appareil et ses interrupteurs restent enregistrés.",
       "device_deleted": "Marqueur de l'appareil supprimé : {device}",
-      "device_delete_failed": "Impossible de supprimer le marqueur de l'appareil : {message}"
+      "device_delete_failed": "Impossible de supprimer le marqueur de l'appareil : {message}",
+      "color_updated": "Couleur de la zone mise à jour",
+      "color_failed": "Échec de la mise à jour de la couleur : {message}"
     }
   }
 }

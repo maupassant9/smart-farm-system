@@ -401,7 +401,9 @@
     "error_move_distance": "Distância de movimento inválida",
     "error_zone_outside": "A zona está fora do mapa",
     "error_device_outside": "A posição do dispositivo está fora do mapa",
-    "error_device_unregistered": "O dispositivo não está registrado"
+    "error_device_unregistered": "O dispositivo não está registrado",
+    "zone_color": "Cor da zona",
+    "error_zone_color": "Cor da zona inválida"
   },
   "messages": {
     "login_locked_hint": "Muitas tentativas falharam ({failures}). Conta bloqueada. Tente novamente em {remaining} segundos.",
@@ -585,7 +587,9 @@
       "select_file": "Escolher imagem JPG",
       "delete_device_confirm": "Excluir o marcador de {device}? Isso remove apenas o marcador do mapa; o dispositivo e seus interruptores continuam registrados.",
       "device_deleted": "Marcador do dispositivo excluído: {device}",
-      "device_delete_failed": "Falha ao excluir o marcador do dispositivo: {message}"
+      "device_delete_failed": "Falha ao excluir o marcador do dispositivo: {message}",
+      "color_updated": "Cor da zona atualizada",
+      "color_failed": "Falha ao atualizar a cor: {message}"
     }
   }
 }

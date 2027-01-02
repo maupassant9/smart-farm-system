@@ -401,7 +401,9 @@
     "error_move_distance": "移动距离无效",
     "error_zone_outside": "区域超出地图",
     "error_device_outside": "设备位置超出地图",
-    "error_device_unregistered": "设备未注册"
+    "error_device_unregistered": "设备未注册",
+    "zone_color": "地块颜色",
+    "error_zone_color": "地块颜色格式无效"
   },
   "messages": {
     "login_locked_hint": "已失败 {failures} 次，当前已锁定，请在 {remaining} 秒后重试。",
@@ -585,7 +587,9 @@
       "select_file": "选择 JPG 图片",
       "delete_device_confirm": "删除设备标记 {device}？这只会移除地图上的标记，不会删除设备或开关注册信息。",
       "device_deleted": "设备标记已删除：{device}",
-      "device_delete_failed": "删除设备标记失败：{message}"
+      "device_delete_failed": "删除设备标记失败：{message}",
+      "color_updated": "地块颜色已更新",
+      "color_failed": "修改颜色失败：{message}"
     }
   }
 }

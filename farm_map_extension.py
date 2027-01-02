@@ -4,6 +4,7 @@ Requires existing Flask session['logged_in'] and session['csrf_token'].
 import json
 import hmac
 import os
+import re
 import sqlite3
 import time
 from pathlib import Path
@@ -11,6 +12,8 @@ from flask import Response, abort, jsonify, render_template, request, session
 from i18n import t
 
 MAX_BYTES = 8 * 1024 * 1024
+DEFAULT_ZONE_COLOR = '#1a774e'
+COLOR_RE = re.compile(r'^#[0-9a-fA-F]{6}$')
 
 def install_farm_map(app, db_path):
     db_path = Path(db_path)
@@ -29,6 +32,8 @@ def install_farm_map(app, db_path):
             db.execute("ALTER TABLE farm_zones ADD COLUMN shape TEXT NOT NULL DEFAULT 'rect'")
         if 'geometry' not in cols:
             db.execute("ALTER TABLE farm_zones ADD COLUMN geometry TEXT NOT NULL DEFAULT '{}'")
+        if 'color' not in cols:
+            db.execute(f"ALTER TABLE farm_zones ADD COLUMN color TEXT NOT NULL DEFAULT '{DEFAULT_ZONE_COLOR}'")
         db.execute('CREATE TABLE IF NOT EXISTS farm_device_positions (device TEXT PRIMARY KEY, x REAL NOT NULL, y REAL NOT NULL)')
 
     def guard(write=False):
@@ -127,6 +132,14 @@ def install_farm_map(app, db_path):
             db.execute('DELETE FROM farm_device_positions')
         return jsonify(ok=True)
 
+    def zone_color(value, default=DEFAULT_ZONE_COLOR):
+        if value is None or value == '':
+            return default
+        color = str(value).strip().lower()
+        if not COLOR_RE.match(color):
+            abort(400, t('map.error_zone_color'))
+        return color
+
     def zone_payload(d):
         name = str(d.get('name') or '').strip()
         if not 1 <= len(name) <= 60: abort(400, t('map.error_zone_name'))
@@ -155,10 +168,12 @@ def install_farm_map(app, db_path):
     @app.post('/api/farm-map/zones')
     def farm_map_zone_add():
         guard(True)
-        name,shape,geo=zone_payload(request.get_json(silent=True) or {})
+        d = request.get_json(silent=True) or {}
+        name,shape,geo=zone_payload(d)
+        color=zone_color(d.get('color'))
         with connect() as db:
-            cur=db.execute('INSERT INTO farm_zones(name,x,y,w,h,shape,geometry) VALUES(?,?,?,?,?,?,?)',
-                (name,geo.get('x',0),geo.get('y',0),geo.get('w',0),geo.get('h',0),shape,json.dumps(geo)))
+            cur=db.execute('INSERT INTO farm_zones(name,x,y,w,h,shape,geometry,color) VALUES(?,?,?,?,?,?,?,?)',
+                (name,geo.get('x',0),geo.get('y',0),geo.get('w',0),geo.get('h',0),shape,json.dumps(geo),color))
         return jsonify(ok=True,id=cur.lastrowid)
 
     @app.patch('/api/farm-map/zones/<int:zone_id>')
@@ -169,13 +184,25 @@ def install_farm_map(app, db_path):
             row=db.execute('SELECT * FROM farm_zones WHERE id=?',(zone_id,)).fetchone()
             if not row: abort(404)
             if 'shape' not in d and 'points' not in d and 'x' not in d:
-                name=str(d.get('name') or '').strip()
-                if not 1<=len(name)<=60:abort(400)
-                db.execute('UPDATE farm_zones SET name=? WHERE id=?',(name,zone_id))
+                updates = []
+                params = []
+                if 'name' in d:
+                    name=str(d.get('name') or '').strip()
+                    if not 1<=len(name)<=60:abort(400)
+                    updates.append('name=?')
+                    params.append(name)
+                if 'color' in d:
+                    updates.append('color=?')
+                    params.append(zone_color(d.get('color'), row['color'] or DEFAULT_ZONE_COLOR))
+                if not updates:
+                    abort(400)
+                params.append(zone_id)
+                db.execute(f"UPDATE farm_zones SET {', '.join(updates)} WHERE id=?", params)
             else:
                 name,shape,geo=zone_payload(d)
-                db.execute('UPDATE farm_zones SET name=?,shape=?,geometry=?,x=?,y=?,w=?,h=? WHERE id=?',
-                    (name,shape,json.dumps(geo),geo.get('x',0),geo.get('y',0),geo.get('w',0),geo.get('h',0),zone_id))
+                color=zone_color(d.get('color'), row['color'] or DEFAULT_ZONE_COLOR)
+                db.execute('UPDATE farm_zones SET name=?,shape=?,geometry=?,x=?,y=?,w=?,h=?,color=? WHERE id=?',
+                    (name,shape,json.dumps(geo),geo.get('x',0),geo.get('y',0),geo.get('w',0),geo.get('h',0),color,zone_id))
         return jsonify(ok=True)
 
     def inside_zone(shape, geo, x, y):

@@ -401,7 +401,9 @@
     "error_move_distance": "Invalid move distance",
     "error_zone_outside": "Zone extends beyond the map",
     "error_device_outside": "Device position is outside the map",
-    "error_device_unregistered": "Device is not registered"
+    "error_device_unregistered": "Device is not registered",
+    "zone_color": "Zone color",
+    "error_zone_color": "Invalid zone color"
   },
   "messages": {
     "login_locked_hint": "Too many failed attempts ({failures}). Account locked. Try again in {remaining} seconds.",
@@ -585,7 +587,9 @@
       "select_file": "Choose JPG image",
       "delete_device_confirm": "Delete the map marker for {device}? This only removes the marker; the device and its switches stay registered.",
       "device_deleted": "Device marker deleted: {device}",
-      "device_delete_failed": "Failed to delete device marker: {message}"
+      "device_delete_failed": "Failed to delete device marker: {message}",
+      "color_updated": "Zone color updated",
+      "color_failed": "Failed to update color: {message}"
     }
   }
 }
